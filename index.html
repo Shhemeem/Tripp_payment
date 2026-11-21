@@ -346,8 +346,38 @@
         margin: 0 !important;
       }
 
-      body>*:not(#boardingPassModal):not(#masterReportPreviewModal) {
+      body>*:not(#boardingPassModal):not(#masterReportPreviewModal):not(#consentVaultModal) {
         display: none !important;
+      }
+
+      #consentVaultModal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        z-index: 99999 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      #consentVaultModal > div {
+        max-width: 100% !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      #consentPrintableContainer {
+        background: #ffffff !important;
+        border: 2px solid #334155 !important;
+        box-shadow: none !important;
+        padding: 8mm !important;
+        color: #0f172a !important;
+        border-radius: 8px !important;
       }
 
       #masterReportPreviewModal {
@@ -10879,9 +10909,9 @@
   </div>
 
   <!-- MODAL: DIGITAL UNDERTAKING & PERMISSION FORM -->
-  <div id="consentVaultModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+  <div id="consentVaultModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 no-print">
         <div class="flex items-center gap-2">
           <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
             <i data-lucide="file-text" class="w-5 h-5"></i>
@@ -10896,20 +10926,27 @@
         </button>
       </div>
 
-      <div id="consentPrintableContainer" class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs text-slate-800 leading-relaxed">
+      <div id="consentPrintableContainer" class="p-6 rounded-2xl bg-white border border-slate-300 space-y-4 text-xs text-slate-900 leading-relaxed">
         <!-- Rendered undertaking form -->
       </div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+      <div class="flex items-center justify-between pt-3 border-t border-slate-100 no-print flex-wrap gap-2">
         <button type="button" onclick="closeConsentVaultModal()"
           class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
           Close
         </button>
-        <button type="button" onclick="printStudentConsentForm()"
-          class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-          <i data-lucide="printer" class="w-4 h-4"></i>
-          <span>Print / Save PDF Undertaking</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnDownloadConsentPdf" onclick="downloadConsentFormPDF()"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            <span>Download Official PDF</span>
+          </button>
+          <button type="button" onclick="printStudentConsentForm()"
+            class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print Form</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -36276,6 +36313,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       openConsentVaultModal,
       closeConsentVaultModal,
       printStudentConsentForm,
+      downloadConsentFormPDF,
       openEditTripModal,
       closeEditTripModal,
       handleEditTripSubmit,
@@ -37573,6 +37611,8 @@ Generated: ${new Date().toLocaleString()}
 
 
     // --- 6. DIGITAL DOCUMENTS & PERMISSION UNDERTAKING FORM ---
+    let activeConsentStudent = null;
+
     function openStudentPermissionFormModal() {
       openConsentVaultModal(loggedInParticipant?.id);
     }
@@ -37587,42 +37627,117 @@ Generated: ${new Date().toLocaleString()}
         dept: 'Computer Science',
         phone: '9876543210',
         guardianPhone: '9876543211',
-        accessCode: 'TP-SAMPLE'
+        accessCode: 'TP-SAMPLE',
+        amountPaid: 1500,
+        receiptCode: 'RCP-SAMPLE'
       };
 
+      activeConsentStudent = student;
+
+      const collegeName = tripConfig.receiverName ? `${tripConfig.receiverName} Tour Committee` : 'College Tour Committee & Student Welfare Desk';
+      const tripTitle = tripConfig.tripTitle || 'Annual College Industrial & Leisure Tour';
+      const dest = tripConfig.destination || 'Kerala Highlands & Coastal Circuit';
+      const tripDate = tripConfig.tripDate || new Date().toISOString().split('T')[0];
+
       container.innerHTML = `
-        <div class="border-b border-slate-200 pb-3 text-center space-y-1">
-          <h3 class="font-display font-black text-sm uppercase text-slate-900">COLLEGE EDUCATIONAL & LEISURE TOUR UNDERTAKING</h3>
-          <p class="text-[11px] text-slate-500 font-bold">${escapeHtml(tripConfig.tripTitle || 'Annual College Tour')}</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 text-[11px] bg-white p-3 rounded-xl border border-slate-200">
-          <div><strong>Student Name:</strong> ${escapeHtml(student.studentName)}</div>
-          <div><strong>Department:</strong> ${escapeHtml(student.dept || 'General')}</div>
-          <div><strong>Student Mobile:</strong> ${escapeHtml(student.phone || 'N/A')}</div>
-          <div><strong>Parent/Guardian Mobile:</strong> ${escapeHtml(student.guardianPhone || student.phone || 'N/A')}</div>
-          <div><strong>Trip Pass Code:</strong> <span class="font-mono font-bold text-indigo-700">${escapeHtml(student.accessCode || student.id || '')}</span></div>
-          <div><strong>Destination:</strong> ${escapeHtml(tripConfig.destination || 'Tour Location')}</div>
-        </div>
-
-        <div class="space-y-1.5 text-[11px] text-slate-700">
-          <p class="font-extrabold text-slate-900">DECLARATION AND CONSENT COVENANTS:</p>
-          <ol class="list-decimal pl-4 space-y-1">
-            <li>I confirm that I am participating in this college tour voluntarily with explicit consent from my parent / legal guardian.</li>
-            <li>I will strictly abide by all travel guidelines, hotel curfews, coach boarding schedules, and safety instructions issued by the tour coordinators.</li>
-            <li>I declare that I am physically fit to participate in the journey and have disclosed any pertinent medical conditions to the tour coordinators.</li>
-            <li>I consent to live location tracking during transit for safety, emergency coordination, and parent reassurance.</li>
-          </ol>
-        </div>
-
-        <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
-          <div>
-            <p class="text-slate-500 font-bold">Parent / Guardian Verification:</p>
-            <p class="font-extrabold text-emerald-700">Verified by Mobile OTP / Acknowledged</p>
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; line-height: 1.5;">
+          <!-- Formal College Header -->
+          <div style="text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 6px;">
+              <span style="font-size: 26px;">🏛️</span>
+              <div>
+                <h2 style="font-size: 15px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; margin: 0; color: #0f172a;">
+                  ${escapeHtml(collegeName)}
+                </h2>
+                <p style="font-size: 11px; font-weight: 700; color: #475569; margin: 2px 0 0 0; text-transform: uppercase; letter-spacing: 1px;">
+                  Official Student Travel Undertaking & Guardian Consent Declaration
+                </p>
+              </div>
+            </div>
+            <div style="display: inline-block; background: #0f172a; color: #ffffff; padding: 3px 12px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;">
+              Tour Reference: ${escapeHtml(tripTitle)} · Academic Year 2026-27
+            </div>
           </div>
-          <div class="text-right">
-            <p class="text-slate-500 font-bold">Digital Timestamp:</p>
-            <p class="font-mono text-slate-700">${new Date().toLocaleDateString()} - Encrypted Record</p>
+
+          <!-- Student & Parent Information Grid Table -->
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11px;">
+            <tbody>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 6px 10px; width: 22%; font-weight: 700; color: #475569; background: #f8fafc;">Student Full Name:</td>
+                <td style="padding: 6px 10px; width: 28%; font-weight: 800; color: #0f172a;">${escapeHtml(student.studentName || 'Student')}</td>
+                <td style="padding: 6px 10px; width: 22%; font-weight: 700; color: #475569; background: #f8fafc;">Department / Class:</td>
+                <td style="padding: 6px 10px; width: 28%; font-weight: 800; color: #0f172a;">${escapeHtml(student.dept || 'General')}</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Student Contact No:</td>
+                <td style="padding: 6px 10px; font-weight: 800; color: #0f172a;">${escapeHtml(student.phone || 'N/A')}</td>
+                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Parent / Guardian Phone:</td>
+                <td style="padding: 6px 10px; font-weight: 800; color: #0f172a;">${escapeHtml(student.guardianPhone || student.phone || 'N/A')}</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Official Pass Code:</td>
+                <td style="padding: 6px 10px; font-family: monospace; font-weight: 800; color: #4338ca;">${escapeHtml(student.accessCode || student.id || '')}</td>
+                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Tour Departure Date:</td>
+                <td style="padding: 6px 10px; font-weight: 800; color: #0f172a;">${escapeHtml(tripDate)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Destination & Stays:</td>
+                <td style="padding: 6px 10px; font-weight: 800; color: #0f172a;" colspan="3">${escapeHtml(dest)} (Official Accommodations & Coach Transit)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Official Undertaking Declaration Clauses -->
+          <div style="margin-bottom: 16px;">
+            <p style="font-size: 11px; font-weight: 900; text-transform: uppercase; color: #0f172a; margin: 0 0 8px 0; border-left: 3px solid #0f172a; padding-left: 8px;">
+              Rules, Regulations & Code of Conduct Undertaking
+            </p>
+            <ol style="margin: 0; padding-left: 20px; font-size: 10.5px; color: #334155; line-height: 1.6;">
+              <li style="margin-bottom: 4px;"><strong>Voluntary Participation & Parent Consent:</strong> I confirm that I am participating in this educational and leisure tour voluntarily. My parent/legal guardian has been briefed on all trip itineraries, safety arrangements, and expenditure, and has granted full consent for my participation.</li>
+              <li style="margin-bottom: 4px;"><strong>Strict Code of Conduct:</strong> I solemnly pledge to adhere strictly to all directions, timings, and schedules issued by the faculty coordinators, coach captains, and hotel staff throughout transit, resort stay, and site visits.</li>
+              <li style="margin-bottom: 4px;"><strong>Prohibited Activities & Curfew:</strong> I agree to strictly observe all hotel room curfews. I understand that leaving the hotel/camp premises without prior written authorization from the lead faculty coordinator, venturing into unauthorized water bodies/deep forest areas, or possessing/consuming alcohol, tobacco, or restricted substances is strictly prohibited and shall invite immediate dismissal and disciplinary action.</li>
+              <li style="margin-bottom: 4px;"><strong>Medical Fitness Declaration:</strong> I hereby certify that I am medically and physically fit to undertake this journey. I have explicitly informed the organizers of any pre-existing medical conditions, chronic illnesses, or required regular medications.</li>
+              <li style="margin-bottom: 4px;"><strong>Transit GPS Telemetry Consent:</strong> I give my explicit consent to vehicle and group telemetry location monitoring during transit for safety tracking, parent reassurance, and emergency rescue preparedness.</li>
+              <li><strong>Emergency Authorization:</strong> In case of any unforeseen medical emergency or incident, I authorize the faculty coordinators to administer necessary first aid and arrange medical hospital care at the nearest recognized medical facility on my behalf.</li>
+            </ol>
+          </div>
+
+          <!-- Digital Verification Stamp Box -->
+          <div style="background: #f1f5f9; border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; font-size: 10px;">
+            <div>
+              <span style="font-weight: 800; color: #0f766e;">🛡️ DIGITAL PERMISSION VERIFICATION:</span>
+              <span style="color: #334155; margin-left: 6px;">Guardian Consent Recorded & Verified via TripPay Secure Portal</span>
+            </div>
+            <div style="font-family: monospace; font-weight: 700; color: #475569;">
+              TOKEN: ${(student.receiptCode || student.id || 'TP').slice(0, 12).toUpperCase()}-${Date.now().toString(36).toUpperCase()}
+            </div>
+          </div>
+
+          <!-- Formal Signatures Triple Block -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #cbd5e1; text-align: center; font-size: 10.5px;">
+            <div>
+              <div style="height: 38px; border-bottom: 1px dotted #64748b; margin-bottom: 6px; display: flex; align-items: flex-end; justify-content: center;">
+                <span style="font-family: 'Brush Script MT', cursive, sans-serif; font-size: 15px; color: #1e293b;">${escapeHtml(student.studentName)}</span>
+              </div>
+              <strong style="color: #0f172a; display: block;">Signature of Student</strong>
+              <span style="color: #64748b; font-size: 9.5px;">${escapeHtml(student.studentName)}</span>
+            </div>
+
+            <div>
+              <div style="height: 38px; border-bottom: 1px dotted #64748b; margin-bottom: 6px; display: flex; align-items: flex-end; justify-content: center;">
+                <span style="font-size: 11px; font-weight: 700; color: #059669;">[Verified by Guardian]</span>
+              </div>
+              <strong style="color: #0f172a; display: block;">Signature of Parent / Guardian</strong>
+              <span style="color: #64748b; font-size: 9.5px;">Ph: ${escapeHtml(student.guardianPhone || student.phone || 'N/A')}</span>
+            </div>
+
+            <div>
+              <div style="height: 38px; border-bottom: 1px dotted #64748b; margin-bottom: 6px; display: flex; align-items: flex-end; justify-content: center;">
+                <span style="font-size: 11px; font-weight: 800; color: #4338ca;">[Approved by Committee]</span>
+              </div>
+              <strong style="color: #0f172a; display: block;">Faculty Coordinator / Principal</strong>
+              <span style="color: #64748b; font-size: 9.5px;">Institutional Tour Authorization</span>
+            </div>
           </div>
         </div>
       `;
@@ -37636,8 +37751,101 @@ Generated: ${new Date().toLocaleString()}
       if (modal) modal.classList.add('hidden');
     }
 
+    async function downloadConsentFormPDF() {
+      const container = document.getElementById('consentPrintableContainer');
+      const btn = document.getElementById('btnDownloadConsentPdf');
+      if (!container) return;
+
+      const studentName = activeConsentStudent?.studentName || 'Student';
+      const cleanName = studentName.replace(/[^a-zA-Z0-9]/g, '_');
+      const filename = `Undertaking_${cleanName}_${currentTripId}_${Date.now()}.pdf`;
+
+      if (typeof html2pdf !== 'undefined') {
+        const origBtnHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span>Rendering PDF...</span>';
+        }
+        showToast('Generating high-resolution official undertaking PDF...', 'info');
+
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2.5, useCORS: true, letterRendering: true },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        try {
+          await html2pdf().set(opt).from(container).save();
+          showToast('Official Undertaking PDF downloaded successfully! 📄', 'success');
+        } catch (err) {
+          console.error('PDF error:', err);
+          showToast('Could not save PDF directly. Opening print window...', 'info');
+          printStudentConsentForm();
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origBtnHtml;
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+          }
+        }
+      } else {
+        printStudentConsentForm();
+      }
+    }
+
     function printStudentConsentForm() {
-      window.print();
+      const container = document.getElementById('consentPrintableContainer');
+      if (!container) {
+        window.print();
+        return;
+      }
+
+      // Open an isolated, clean print window so browser print is 100% pixel-perfect and free of background page artifacts
+      const printWin = window.open('', '_blank', 'width=850,height=1000');
+      if (!printWin) {
+        // Fallback to window.print if popup blocked
+        window.print();
+        return;
+      }
+
+      printWin.document.open();
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Student Tour Undertaking & Permission Form</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 12mm;
+            }
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+              margin: 0;
+              padding: 0;
+              background: #ffffff;
+              color: #0f172a;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            table {
+              border-collapse: collapse;
+            }
+            @media print {
+              .no-print { display: none !important; }
+            }
+          </style>
+        </head>
+        <body onload="setTimeout(function(){ window.print(); window.close(); }, 350)">
+          <div style="max-width: 780px; margin: 0 auto; padding: 10px;">
+            ${container.innerHTML}
+          </div>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
     }
 
 
