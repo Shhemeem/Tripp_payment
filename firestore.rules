@@ -4,7 +4,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // =========================================================================
-    // TRIPPAY PRODUCTION FIRESTORE SECURITY RULES
+    // TRIPPAY ENTERPRISE FIRESTORE SECURITY RULES
     // Deny-by-default architecture protecting all trip data, payments, and auth
     // =========================================================================
 
@@ -45,7 +45,7 @@ service cloud.firestore {
         allow read: if true;
         // Public can register, but status is locked to 'Pending Verification'
         allow create: if isPendingRegistration() || isAuthenticated();
-        // Only authenticated admins/staff can verify payments or update records
+        // Only authenticated admins/staff can verify payments, mark attendance, or update records
         allow update: if isAuthenticated();
         // Only authenticated admins can delete records
         allow delete: if isAuthenticated();
@@ -65,7 +65,11 @@ service cloud.firestore {
 
       // 6. Admin Accounts & Roles
       match /admin_users/{userId} {
-        allow read, write: if isAuthenticated(); // Zero unauthenticated exposure
+        // Only authenticated admins can view or modify admin records
+        allow read: if isAuthenticated();
+        // Allow unauthenticated registration requests only if status is strictly 'Pending Approval'
+        allow create: if (request.resource.data.status == 'Pending Approval' && request.resource.data.role == 'admin') || isAuthenticated();
+        allow update, delete: if isAuthenticated();
       }
 
       // 7. Master Boss Security
@@ -95,6 +99,50 @@ service cloud.firestore {
         allow create: if request.resource.data.rating is number;
         allow update, delete: if isAuthenticated();
       }
+
+      // 10. Trip Vendors
+      match /trip_vendors/{vendorId} {
+        allow read, write: if isAuthenticated();
+      }
+
+      // 11. Lost & Found Items
+      match /trip_lost_found/{itemId} {
+        allow read: if true; // Public students and managers can view items
+        allow create: if request.resource.data.itemName is string && request.resource.data.itemName.size() >= 2;
+        allow update, delete: if isAuthenticated(); // Only coordinators can resolve or delete items
+      }
+
+      // 12. Login History & Security Access Logs
+      match /login_history/{historyId} {
+        allow read: if isAuthenticated();
+        allow create: if true; // Record login attempts
+        allow update, delete: if false; // Immutable audit log
+      }
+
+      // 13. System Notifications & Broadcasts
+      match /notifications/{notifId} {
+        allow read: if true;
+        allow write: if isAuthenticated();
+      }
+
+      // 14. Live GPS Telemetry
+      match /trip_gps_telemetry/{telemetryId} {
+        allow read: if true;
+        allow write: if isAuthenticated();
+      }
+
+      // 15. Student Digital Consents & Permissions
+      match /trip_consents/{consentId} {
+        allow read: if true;
+        allow create: if request.resource.data.studentId is string;
+        allow update, delete: if isAuthenticated();
+      }
+
+      // 16. Accommodation & Hotel Rooms
+      match /trip_rooms/{roomId} {
+        allow read: if true;
+        allow write: if isAuthenticated();
+      }
     }
 
     // Default deny for all other unmatched documents
@@ -103,4 +151,3 @@ service cloud.firestore {
     }
   }
 }
-

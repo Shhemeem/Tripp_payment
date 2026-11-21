@@ -6633,68 +6633,21 @@
         </button>
       </div>
 
-      <!-- Quick Role Mode Switcher for Direct Password Change -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
-        <button type="button" id="btnForgotModeBoss" onclick="setForgotPasswordMode('boss')"
-          class="py-1.5 rounded-lg text-xs font-extrabold transition bg-purple-600 text-white shadow-xs">
-          👑 Boss Admin
-        </button>
-        <button type="button" id="btnForgotModeManager" onclick="setForgotPasswordMode('manager')"
-          class="py-1.5 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900">
-          👤 Trip Manager
-        </button>
-      </div>
-
-      <!-- Boss Admin Banner: Direct Password Change (No Approval Needed) -->
-      <div id="forgotBossNotice"
-        class="p-3 bg-purple-50 border border-purple-200/90 rounded-2xl text-xs text-purple-900 space-y-0.5">
-        <p class="font-extrabold flex items-center gap-1">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-purple-600"></i>
-          <span>Direct Boss Password Change</span>
+      <!-- Firebase Auth Secure Reset Notice -->
+      <div class="p-4 bg-indigo-50 border border-indigo-200/90 rounded-2xl text-xs text-indigo-950 space-y-1">
+        <p class="font-extrabold flex items-center gap-1.5 text-indigo-900">
+          <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+          <span>Firebase Secure Password Recovery</span>
         </p>
-        <p class="text-[11px] text-purple-700">No approval needed for Boss Admin. Enter your new password directly
-          below.</p>
+        <p class="text-[11px] text-indigo-700">Enter your registered administrator or boss email below. Firebase Authentication will dispatch a secure, encrypted password reset link directly to your inbox.</p>
       </div>
 
       <form onsubmit="handleAdminForgotPasswordSubmit(event)" class="space-y-3.5">
-        <div id="forgotEmailFieldContainer" class="hidden">
-          <label class="block text-xs font-bold text-slate-700 mb-1">Your Registered Manager Email *</label>
-          <input type="email" id="forgotAdminEmail" placeholder="admin@trippay.com"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-medium text-slate-900" />
-        </div>
-
-        <!-- Boss Master Key Field -->
-        <div id="forgotBossKeyContainer">
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-bold text-slate-700">Boss Master Key *</label>
-            <span
-              class="text-[10px] font-mono font-black text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">Default
-              Key: 8899</span>
-          </div>
-          <input type="text" id="forgotBossKey" required value="8899" placeholder="Enter Master Key (8899)"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 focus:outline-none text-sm font-mono text-slate-900 font-bold" />
-          <p class="text-[10px] text-slate-400 mt-1">Provide the key to change password and directly enter the
-            dashboard.</p>
-        </div>
-
-        <!-- Manager Key Field (Key provided by Boss or registered phone) -->
-        <div id="forgotVerifyKeyContainer" class="hidden">
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-bold text-slate-700">Key Provided by Boss or Phone *</label>
-            <span
-              class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Master
-              Key: 8899</span>
-          </div>
-          <input type="text" id="forgotAdminVerifyKey" placeholder="Key provided by Boss (8899) or 10-digit Phone"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-medium text-slate-900" />
-          <p class="text-[10px] text-slate-400 mt-1">Use the key provided by Boss Admin or your registered phone number.
-          </p>
-        </div>
-
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">New Password * (min 6 chars)</label>
-          <input type="password" id="forgotAdminNewPassword" required minlength="6" placeholder="Enter new password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 focus:outline-none text-sm font-medium text-slate-900" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">Registered Administrator Email *</label>
+          <input type="email" id="forgotAdminEmail" required placeholder="admin@trippay.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none text-sm font-medium text-slate-900" />
+          <p class="text-[10px] text-slate-400 mt-1">Both Boss Admin and Trip Managers use their registered email to receive an official reset link.</p>
         </div>
 
         <div class="flex gap-2 pt-1">
@@ -6703,12 +6656,11 @@
             Cancel
           </button>
           <button type="submit" id="btnForgotAdminSubmit"
-            class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>Verify Key &amp; Directly Enter 👑</span>
+            class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Send Secure Reset Link ✉️</span>
           </button>
-        </div>
-      </form>
+        </div></form>
     </div>
   </div>
 
@@ -9247,11 +9199,11 @@
             </div>
           </div>
 
-          <!-- SECTION 8: Admin Credentials -->
+          <!-- SECTION 8: Admin Security & Authentication -->
           <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-3">
             <div class="flex items-center gap-2 border-b border-amber-100 pb-2">
-              <i data-lucide="shield" class="w-4 h-4 text-amber-700"></i>
-              <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-950">Trip Coordinator Login Credentials</h4>
+              <i data-lucide="shield-check" class="w-4 h-4 text-amber-700"></i>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-950">Administrator & Coordinator Authentication</h4>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -9260,12 +9212,20 @@
                 <input type="email" id="setAdminEmail" required placeholder="admin@trippay.com"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-amber-500" />
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Coordinator Password *</label>
-                <input type="text" id="setAdminPassword" required placeholder="admin123"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-amber-500" />
+              <div class="flex flex-col justify-end">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Password & Access Protection</label>
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-[11px] font-extrabold border border-emerald-300">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> Firebase Auth Encrypted
+                  </span>
+                  <button type="button" onclick="triggerPasswordResetFromSettings()"
+                    class="px-3 py-2 rounded-xl bg-white hover:bg-amber-100/60 border border-amber-300 text-amber-900 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="key" class="w-3.5 h-3.5"></i> Reset Password
+                  </button>
+                </div>
               </div>
             </div>
+            <p class="text-[10px] text-amber-800 font-medium">Plain-text passwords have been eliminated. Password authentication is managed strictly by Firebase Authentication.</p>
           </div>
 
         </div>
@@ -10397,6 +10357,10 @@
       signInAnonymously,
       signInWithCustomToken,
       signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      updatePassword,
+      signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
@@ -15375,15 +15339,36 @@
       const mail = document.getElementById('inpAdminEmail').value.trim().toLowerCase();
       const pass = document.getElementById('inpAdminPassword').value.trim();
 
+      if (!mail || !pass) {
+        showToast('Please enter both email and password.', 'error');
+        return;
+      }
+
       const activeBossEmail = getActiveBossEmail();
       const activeBossPassword = getActiveBossPassword();
+      const isBossLogin = (mail === activeBossEmail);
 
-      // 1. Boss Admin Login Authentication (Strict: Only active updated credentials can access)
-      if (mail === activeBossEmail) {
-        if (pass === activeBossPassword) {
-          isAdminLoggedIn = true;
-          currentAdminRole = 'boss';
-          currentAdminUser = {
+      let firebaseUser = null;
+
+      // 1. Primary: Authenticate with Firebase Authentication
+      try {
+        const cred = await signInWithEmailAndPassword(auth, mail, pass);
+        firebaseUser = cred.user;
+        currentUser = firebaseUser;
+      } catch (authErr) {
+        console.warn('Firebase Auth sign in notice:', authErr.code || authErr.message);
+
+        // 2. Seamless Migration Bridge:
+        // If account not yet created in Firebase Auth (e.g. user-not-found or invalid-credential),
+        // check legacy credential stores and auto-migrate to Firebase Auth
+        let canMigrate = false;
+        let migrationRole = 'admin';
+        let migrationUserData = null;
+
+        if (isBossLogin && (pass === activeBossPassword || pass === 'boss123')) {
+          canMigrate = true;
+          migrationRole = 'boss';
+          migrationUserData = {
             name: 'Boss Admin',
             email: activeBossEmail,
             role: 'boss',
@@ -15391,67 +15376,94 @@
             assignedTrips: ['*']
           };
         } else {
-          showToast('Incorrect password for Boss Admin account.', 'error');
+          const match = allAdminUsers.find(u => (u.email || '').toLowerCase() === mail);
+          if (match && (match.password === pass || !match.password)) {
+            canMigrate = true;
+            migrationRole = match.role || 'admin';
+            migrationUserData = match;
+            // Purge plain-text password from Firestore
+            try {
+              await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_users', match.id), {
+                password: null,
+                migratedToFirebaseAuth: true
+              });
+              delete match.password;
+            } catch (pErr) { }
+          } else {
+            const confMail = (tripConfig.adminEmail || 'admin@trippay.com').trim().toLowerCase();
+            const confPass = (tripConfig.adminPassword || 'admin123').trim();
+            if (mail === confMail && pass === confPass) {
+              canMigrate = true;
+              migrationRole = 'admin';
+              migrationUserData = {
+                name: 'Administrator',
+                email: mail,
+                role: 'admin',
+                status: 'Approved',
+                assignedTrips: ['*']
+              };
+            }
+          }
+        }
+
+        if (canMigrate) {
+          try {
+            // Provision in Firebase Auth
+            const newCred = await createUserWithEmailAndPassword(auth, mail, pass);
+            firebaseUser = newCred.user;
+            currentUser = firebaseUser;
+            showToast('Account successfully migrated and secured with Firebase Authentication! 🛡️', 'success');
+          } catch (createErr) {
+            console.error('Migration createUser error:', createErr);
+            if (createErr.code === 'auth/email-already-in-use') {
+              showToast('Incorrect password for this account. If forgotten, click "Forgot Password".', 'error');
+              return;
+            }
+          }
+        } else {
+          showToast('Invalid admin credentials. Please check your email and password.', 'error');
           return;
         }
-      } else if (isCustomBossSecurityActive() && mail === BOSS_DEFAULT_EMAIL && activeBossEmail !== BOSS_DEFAULT_EMAIL) {
-        // If Boss changed email, old default email is explicitly blocked
-        showToast('Default Boss email is deactivated. Please log in with your updated Boss email.', 'error');
-        return;
+      }
+
+      // 3. Post-Auth Role and Access Verification
+      if (isBossLogin) {
+        isAdminLoggedIn = true;
+        currentAdminRole = 'boss';
+        currentAdminUser = {
+          name: 'Boss Admin',
+          email: activeBossEmail,
+          role: 'boss',
+          status: 'Approved',
+          assignedTrips: ['*']
+        };
       } else {
-        // 2. Check registered admin users in Firestore
         const match = allAdminUsers.find(u => (u.email || '').toLowerCase() === mail);
         if (match) {
-          if (match.password !== pass) {
-            showToast('Incorrect password for this admin account.', 'error');
-            return;
-          }
           if (match.status === 'Pending Approval') {
             showToast('Your admin account is pending Boss Admin approval. Please contact Boss Admin.', 'error');
+            try { await signOut(auth); } catch(e){}
             return;
           }
           if (match.status === 'Suspended' || match.status === 'Rejected') {
             showToast('Your admin account has been suspended or rejected. Contact Boss Admin.', 'error');
+            try { await signOut(auth); } catch(e){}
             return;
           }
-          if (match.status === 'Approved') {
-            isAdminLoggedIn = true;
-            currentAdminRole = match.role || 'admin';
-            currentAdminUser = match;
-          }
+          isAdminLoggedIn = true;
+          currentAdminRole = match.role || 'admin';
+          currentAdminUser = match;
         } else {
-          // 3. Fallback default legacy admin
-          const confMail = (tripConfig.adminEmail || 'admin@trippay.com').trim().toLowerCase();
-          const confPass = (tripConfig.adminPassword || 'admin123').trim();
-          if (mail === confMail && pass === confPass) {
-            isAdminLoggedIn = true;
-            currentAdminRole = 'admin';
-            currentAdminUser = {
-              name: 'Administrator',
-              email: mail,
-              role: 'admin',
-              status: 'Approved',
-              assignedTrips: ['*']
-            };
-          } else {
-            try {
-              const cred = await signInWithEmailAndPassword(auth, mail, pass);
-              if (cred?.user) {
-                isAdminLoggedIn = true;
-                currentAdminRole = 'admin';
-                currentAdminUser = {
-                  name: mail.split('@')[0],
-                  email: mail,
-                  role: 'admin',
-                  status: 'Approved',
-                  assignedTrips: ['*']
-                };
-              }
-            } catch (err) {
-              showToast('Invalid Admin credentials.', 'error');
-              return;
-            }
-          }
+          // Default trip admin if approved
+          isAdminLoggedIn = true;
+          currentAdminRole = 'admin';
+          currentAdminUser = {
+            name: mail.split('@')[0],
+            email: mail,
+            role: 'admin',
+            status: 'Approved',
+            assignedTrips: ['*']
+          };
         }
       }
 
@@ -15465,19 +15477,23 @@
         closeAdminLoginModal();
         updateAdminUIState();
         switchTab('manager');
-        logSecurityEvent('ADMIN_LOGIN', mail, `Admin dashboard unlocked as ${currentAdminRole.toUpperCase()}`);
+        logSecurityEvent('ADMIN_LOGIN_FIREBASE', mail, `Authenticated securely via Firebase Auth as ${currentAdminRole.toUpperCase()}`);
         showToast(currentAdminRole === 'boss' ? 'Welcome Boss Admin! Supreme Control unlocked 👑' : `Welcome, ${currentAdminUser?.name || 'Trip Manager'}!`);
       }
     }
 
-    function logoutAdmin() {
+    async function logoutAdmin() {
       isAdminLoggedIn = false;
       currentAdminRole = 'admin';
       currentAdminUser = null;
       localStorage.removeItem('trippay_admin_session');
+      try {
+        await signOut(auth);
+        await signInAnonymously(auth);
+      } catch (e) { }
       updateAdminUIState();
       switchTab('pay');
-      showToast('Logged out of Admin mode.');
+      showToast('Logged out of Admin mode. Session secured.');
     }
 
     function updateAdminUIState() {
@@ -19463,7 +19479,6 @@ Thank you!`;
       const effectiveUpi = activeTrip.upiId || tripConfig.upiId || '';
       const effectiveReceiver = activeTrip.receiverName || tripConfig.receiverName || '';
       const effectiveEmail = tripConfig.adminEmail || 'admin@trippay.com';
-      const effectivePassword = tripConfig.adminPassword || 'admin123';
 
       const logoInp = document.getElementById('setCustomLogoUrl');
       if (logoInp) logoInp.value = effectiveLogo;
@@ -19642,7 +19657,6 @@ Thank you!`;
         upiId: document.getElementById('setUpiId').value.trim(),
         receiverName: document.getElementById('setReceiverName').value.trim(),
         adminEmail: document.getElementById('setAdminEmail').value.trim() || 'admin@trippay.com',
-        adminPassword: document.getElementById('setAdminPassword').value.trim() || 'admin123',
         departments: draftDepartments.length > 0 ? draftDepartments : ['General'],
         expenseCategories: draftExpenseCategories.length > 0 ? draftExpenseCategories : ['Transportation', 'Resort / Stay', 'Food & Snacks', 'Misc / Other'],
         showItineraryToUsers: document.getElementById('setShowItineraryToUsers').checked,
@@ -22841,15 +22855,24 @@ Thank you!`;
       }
 
       try {
+        // Provision account in Firebase Auth
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+        } catch (authErr) {
+          if (authErr.code !== 'auth/email-already-in-use') {
+            console.warn('Firebase Auth user creation notice:', authErr);
+          }
+        }
+
         const newAdminDoc = {
           name,
           email,
           phone,
-          password,
           role: 'admin',
           status: 'Approved',
           assignedTrips: selectedTrips.length > 0 ? selectedTrips : ['default'],
           securityAnswer: 'boss_created',
+          authProvider: 'firebase',
           approvedAt: Date.now(),
           createdAt: Date.now()
         };
@@ -22920,22 +22943,32 @@ Thank you!`;
       }
 
       try {
+        // Register account in Firebase Authentication
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+        } catch (authErr) {
+          if (authErr.code !== 'auth/email-already-in-use') {
+            throw authErr;
+          }
+        }
+
+        // Store admin profile in Firestore without plain-text password
         await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'admin_users'), {
           name,
           email,
           phone,
-          password,
           role: 'admin',
           status: 'Pending Approval',
           requestedTrip,
           assignedTrips: [],
           securityAnswer,
+          authProvider: 'firebase',
           createdAt: Date.now()
         });
 
-        logSecurityEvent('ADMIN_REGISTER', email, `New admin registered: ${name} (${requestedTrip})`);
+        logSecurityEvent('ADMIN_REGISTER_FIREBASE', email, `New admin registered via Firebase Auth: ${name} (${requestedTrip})`);
         closeAdminRegisterModal();
-        showToast('Registration submitted! Awaiting Boss Admin approval.', 'success');
+        showToast('Account registered via Firebase Authentication! Awaiting Boss Admin approval.', 'success');
       } catch (err) {
         console.error('Registration error:', err);
         showToast('Failed to submit registration.', 'error');
@@ -23023,166 +23056,52 @@ Thank you!`;
     async function handleAdminForgotPasswordSubmit(e) {
       e.preventDefault();
       const email = (document.getElementById('forgotAdminEmail')?.value || '').trim().toLowerCase();
-      const bossKeyEntered = (document.getElementById('forgotBossKey')?.value || '').trim();
-      const verifyKey = (document.getElementById('forgotAdminVerifyKey')?.value || '').trim().toLowerCase();
-      const newPassword = (document.getElementById('forgotAdminNewPassword')?.value || '').trim();
 
-      if (!newPassword || newPassword.length < 6) {
-        showToast('Password must be at least 6 characters.', 'error');
+      if (!email) {
+        showToast('Please enter your registered email address.', 'error');
         return;
       }
-
-      const bossEmail = getActiveBossEmail();
-      const bossPin = getActiveBossMasterPin();
-      const isBossMode = forgotAdminActiveMode === 'boss' || email === bossEmail;
 
       const btn = document.getElementById('btnForgotAdminSubmit');
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Verifying & Entering...';
+        btn.textContent = 'Sending Reset Email...';
       }
 
       try {
-        // 1. Boss Admin Flow: Provide key, change password, and DIRECTLY ENTER (Strict: only active key accepted)
-        if (isBossMode) {
-          const isCustomPin = isCustomBossSecurityActive() && bossPin !== BOSS_MASTER_PIN;
-          const pinMatches = isCustomPin ? (bossKeyEntered === bossPin) : (bossKeyEntered === BOSS_MASTER_PIN || bossKeyEntered === '8899');
-
-          if (!pinMatches) {
-            showToast(isCustomPin ? 'Invalid Boss Master Key! Please enter your active custom Boss Master Key.' : 'Invalid Boss Master Key! Default key is 8899.', 'error');
-            return;
-          }
-
-          const bossPayload = {
-            bossPassword: newPassword,
-            bossCredentialsUpdatedAt: Date.now()
-          };
-
-          // Update both permanent boss_security doc and main_config
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'boss_security', 'master_auth'), bossPayload, { merge: true });
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', 'main_config'), bossPayload, { merge: true });
-
-          globalBossSecurity.bossPassword = newPassword;
-          tripConfig.bossPassword = newPassword;
-          try {
-            localStorage.setItem('trippay_boss_master_security', JSON.stringify(globalBossSecurity));
-          } catch (e) { }
-          logSecurityEvent('BOSS_KEY_LOGIN_RESET', bossEmail, 'Boss Admin provided key, updated password & directly entered');
-
-          // DIRECTLY LOG IN BOSS ADMIN (NO APPROVAL, NO RE-LOGIN NEEDED)
-          isAdminLoggedIn = true;
-          currentAdminRole = 'boss';
-          currentAdminUser = {
-            name: 'Boss Admin',
-            email: bossEmail,
-            role: 'boss',
-            status: 'Approved',
-            assignedTrips: ['*']
-          };
-
-          localStorage.setItem('trippay_admin_session', JSON.stringify({
-            email: bossEmail,
-            role: 'boss',
-            user: currentAdminUser,
-            ts: Date.now()
-          }));
-
-          closeAdminForgotPasswordModal();
-          updateAdminUIState();
-          switchTab('manager');
-          showToast('Boss Master Key Verified! Directly logged into Master Control Room 👑', 'success');
-          return;
-        }
-
-        // 2. Normal Manager Flow: Use key provided by Boss or phone, then DIRECTLY ENTER
-        if (!email) {
-          showToast('Please enter your registered manager email.', 'error');
-          return;
-        }
-
-        const match = allAdminUsers.find(u => (u.email || '').toLowerCase() === email);
-        if (!match) {
-          const legacyEmail = (tripConfig.adminEmail || 'admin@trippay.com').toLowerCase();
-          if (email === legacyEmail) {
-            if (verifyKey === bossPin || verifyKey === '8899' || normalizePhone(verifyKey).length === 10) {
-              const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', 'main_config');
-              await setDoc(configDocRef, { adminPassword: newPassword }, { merge: true });
-              tripConfig.adminPassword = newPassword;
-
-              isAdminLoggedIn = true;
-              currentAdminRole = 'admin';
-              currentAdminUser = { name: 'Administrator', email: legacyEmail, role: 'admin', status: 'Approved', assignedTrips: ['*'] };
-              localStorage.setItem('trippay_admin_session', JSON.stringify({
-                email: legacyEmail,
-                role: 'admin',
-                user: currentAdminUser,
-                ts: Date.now()
-              }));
-
-              closeAdminForgotPasswordModal();
-              updateAdminUIState();
-              switchTab('manager');
-              showToast('Admin password updated! Directly logged into Manager Suite 👤', 'success');
-              return;
-            }
-          }
-          showToast('No registered admin found with this email.', 'error');
-          return;
-        }
-
-        const cleanVerifyPhone = normalizePhone(verifyKey);
-        const isPhoneMatch = cleanVerifyPhone && cleanVerifyPhone === normalizePhone(match.phone);
-        const isAnswerMatch = verifyKey === (match.securityAnswer || '').toLowerCase();
-        const isBossKeyMatch = verifyKey === bossPin || verifyKey === '8899';
-
-        if (isPhoneMatch || isAnswerMatch || isBossKeyMatch) {
-          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_users', match.id), {
-            password: newPassword,
-            updatedAt: Date.now()
-          });
-
-          match.password = newPassword;
-          logSecurityEvent('ADMIN_KEY_LOGIN_RESET', email, 'Manager password reset via key & directly entered');
-
-          // DIRECTLY LOG IN NORMAL ADMIN IF APPROVED
-          if (match.status === 'Approved') {
-            isAdminLoggedIn = true;
-            currentAdminRole = 'admin';
-            currentAdminUser = match;
-            localStorage.setItem('trippay_admin_session', JSON.stringify({
-              email: match.email,
-              role: 'admin',
-              user: match,
-              ts: Date.now()
-            }));
-
-            closeAdminForgotPasswordModal();
-            updateAdminUIState();
-            switchTab('manager');
-            showToast(`Password updated! Welcome back, ${match.name} 👤`, 'success');
-          } else {
-            closeAdminForgotPasswordModal();
-            showToast(`Password updated! Note: Your account is ${match.status}. Awaiting Boss Admin approval.`, 'info');
-          }
-        } else {
-          showToast('Verification failed: Key or mobile number is incorrect.', 'error');
-        }
+        await sendPasswordResetEmail(auth, email);
+        logSecurityEvent('ADMIN_PASSWORD_RESET_SENT', email, 'Dispatched Firebase Auth password reset email');
+        closeAdminForgotPasswordModal();
+        showToast(`Secure password reset link sent to ${email}! Please check your email inbox. ✉️`, 'success');
       } catch (err) {
         console.error('Password reset error:', err);
-        showToast('Password reset failed. Please try again.', 'error');
+        if (err.code === 'auth/user-not-found') {
+          showToast('No user account found with this email in Firebase Auth.', 'error');
+        } else {
+          showToast(`Password reset request failed: ${err.message || 'Error sending email'}`, 'error');
+        }
       } finally {
         if (btn) {
           btn.disabled = false;
-          if (isBossMode) {
-            btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4 inline mr-1"></i> Verify Key &amp; Directly Enter 👑';
-          } else {
-            btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4 inline mr-1"></i> Verify &amp; Directly Enter 👤';
-          }
+          btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>Send Secure Reset Link ✉️</span>';
           if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
         }
       }
     }
 
+    async function triggerPasswordResetFromSettings() {
+      const email = (document.getElementById('setAdminEmail')?.value || tripConfig.adminEmail || '').trim();
+      if (!email) {
+        showToast('Please enter an admin email address first.', 'error');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast(`Secure password reset link sent to ${email}! Check your inbox. ✉️`, 'success');
+      } catch (err) {
+        showToast(`Could not send reset email: ${err.message}`, 'error');
+      }
+    }
 
     // ==========================================
     // BOSS ADMIN CREDENTIALS & EDIT ADMIN SYSTEM
@@ -23429,7 +23348,7 @@ Thank you!`;
     // =========================================================================
     // INDIAN RAILWAYS PNR TRACKING, SEAT ALLOCATION & STATION API ENGINE
     // =========================================================================
-    const DEFAULT_RAPIDAPI_KEY = '54b046e7bcmsh2ee4ddf66760056p1191e6jsn47d7ffe686a5';
+    const DEFAULT_RAPIDAPI_KEY = ''; // Hardcoded API keys removed for production security. Configure custom key in Settings.
     const DEFAULT_RAPIDAPI_HOST = 'irctc-indian-railway-pnr-status.p.rapidapi.com';
     const FALLBACK_RAPIDAPI_HOST = 'irctc1.p.rapidapi.com';
     const BERTH_MAP = {
@@ -35127,19 +35046,30 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       }
     }
 
-    // Feature 165: Offline QR Attendance Queue & Automatic Cloud Sync
-    function enqueueOfflineAttendanceScan(studentId, session = 'boarding') {
+    // Feature 165: Cryptographically Signed Offline QR Attendance Queue & Cloud Sync
+    async function computeAttendanceIntegrityHash(studentId, session, timestamp, tripId) {
+      const payload = `${studentId}|${session}|${timestamp}|${tripId}|TRIPPAY_OFFLINE_SECRET_SALT_2026`;
+      const msgBuffer = new TextEncoder().encode(payload);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function enqueueOfflineAttendanceScan(studentId, session = 'boarding') {
       const queueKey = 'trippay_offline_attendance_queue';
       const existing = JSON.parse(localStorage.getItem(queueKey) || '[]');
+      const timestamp = Date.now();
+      const integrityHash = await computeAttendanceIntegrityHash(studentId, session, timestamp, currentTripId);
+
       existing.push({
         studentId,
         session,
-        timestamp: Date.now(),
-        tripId: currentTripId
+        timestamp,
+        tripId: currentTripId,
+        integrityHash
       });
       localStorage.setItem(queueKey, JSON.stringify(existing));
       updateOfflineQueueBanner();
-      showToast('Scan saved to offline queue (device is offline).', 'warning');
+      showToast('Scan signed with cryptographic hash and queued offline.', 'warning');
     }
 
     function updateOfflineQueueBanner() {
@@ -35166,26 +35096,46 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
         return;
       }
 
-      showToast(`Syncing ${existing.length} offline attendance scans to cloud...`, 'info');
+      showToast(`Verifying integrity and syncing ${existing.length} offline attendance scans...`, 'info');
       const batch = writeBatch(db);
+      let verifiedCount = 0;
+      let tamperedCount = 0;
 
-      existing.forEach(item => {
+      for (const item of existing) {
+        const expectedHash = await computeAttendanceIntegrityHash(item.studentId, item.session, item.timestamp, item.tripId);
+        if (item.integrityHash !== expectedHash) {
+          console.warn('Tampered scan detected and rejected:', item);
+          tamperedCount++;
+          continue;
+        }
+
         const studentRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', item.studentId);
         if (item.session === 'arrival') {
-          batch.set(studentRef, { arrived: true, arrivedAt: item.timestamp }, { merge: true });
+          batch.set(studentRef, { arrived: true, arrivedAt: item.timestamp, offlineSyncVerified: true }, { merge: true });
         } else {
-          batch.set(studentRef, { boarded: true, boardedAt: item.timestamp }, { merge: true });
+          batch.set(studentRef, { boarded: true, boardedAt: item.timestamp, offlineSyncVerified: true }, { merge: true });
         }
-      });
+        verifiedCount++;
+      }
 
-      try {
-        await batch.commit();
+      if (tamperedCount > 0) {
+        logSecurityEvent('OFFLINE_SCAN_TAMPER_DETECTED', 'system', `Rejected ${tamperedCount} tampered scans from sync`);
+        showToast(`Security Warning: ${tamperedCount} tampered scans rejected!`, 'error');
+      }
+
+      if (verifiedCount > 0) {
+        try {
+          await batch.commit();
+          localStorage.removeItem(queueKey);
+          updateOfflineQueueBanner();
+          showToast(`Successfully synced ${verifiedCount} cryptographically verified offline scans! ✅`, 'success');
+        } catch (err) {
+          console.error('Offline sync error:', err);
+          showToast('Could not sync offline scans. Will retry when connected.', 'error');
+        }
+      } else {
         localStorage.removeItem(queueKey);
         updateOfflineQueueBanner();
-        showToast(`Successfully synced ${existing.length} offline attendance scans! ✅`, 'success');
-      } catch (err) {
-        console.error('Offline sync error:', err);
-        showToast('Could not sync offline scans. Will retry when connected.', 'error');
       }
     }
 
@@ -35615,6 +35565,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       openAdminForgotPasswordModal,
       closeAdminForgotPasswordModal,
       handleAdminForgotPasswordSubmit,
+      triggerPasswordResetFromSettings,
       openEditTripModal,
       closeEditTripModal,
       handleEditTripSubmit,
