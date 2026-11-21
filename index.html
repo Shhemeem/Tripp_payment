@@ -11120,7 +11120,7 @@
     let currentAdminUser = null;
     let unsubAdminUsers = null;
     const BOSS_DEFAULT_EMAIL = 'boss@trippay.com';
-    const BOSS_DEFAULT_PASS = 'boss123';
+    const BOSS_DEFAULT_PASS = ''; // Secured with Firebase Auth
     const BOSS_MASTER_PIN = '8899';
 
     // PERMANENT GLOBAL BOSS SECURITY STATE (Persistent across all trips, reloads & Firestore)
@@ -11168,7 +11168,6 @@
       upiId: 'mohdshemeemkp@oksbi',
       receiverName: 'Mohd Shemeem KP',
       adminEmail: 'admin@trippay.com',
-      adminPassword: 'admin123',
       customLogoUrl: DEFAULT_LOGO_URL,
       departments: ['BCA', 'B.Sc Computer Science', 'B.Com', 'BBA', 'BA English', 'B.Sc Psychology'],
       expenseCategories: ['Transportation', 'Resort / Stay', 'Food & Snacks', 'Entry & Permits', 'Toll & Fuel', 'Medical & First Aid', 'Campfire & DJ', 'Misc / Other'],
