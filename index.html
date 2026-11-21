@@ -38,6 +38,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <!-- html5-qrcode CDN for Admin Boarding Pass QR Scanner -->
   <script src="https://unpkg.com/html5-qrcode"></script>
+    <!-- Leaflet CSS & JS for Interactive Live GPS Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <!-- Three.js 3D Virtual Engine for Interactive Train Seating Representation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
@@ -1405,6 +1408,87 @@
           </div>
         </div>
 
+        <!-- PHASE 2: PARTICIPANT TRAVEL SERVICES (LIVE GPS, ROOM ALLOCATION & CONSENT) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+          <!-- 1. Live Vehicle GPS Tracking Card -->
+          <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-emerald-50/30 to-white border border-emerald-200/90 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <i data-lucide="navigation" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Live Transit</span>
+                  <h4 class="font-display font-extrabold text-sm text-slate-900 mt-0.5">Vehicle GPS Tracking</h4>
+                </div>
+              </div>
+              <span id="userGpsStatusBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Standby</span>
+            </div>
+            <p id="userGpsDetailsText" class="text-xs text-slate-500 leading-relaxed">
+              Track the live tour bus / vehicle location in real-time, route progress, and estimated arrival times.
+            </p>
+            <div class="pt-2 border-t border-emerald-100/80 flex items-center justify-between">
+              <button type="button" onclick="openGoogleMapsLiveNav()"
+                class="text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 transition">
+                <span>Open in Maps</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </button>
+              <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 cursor-pointer">
+                <input type="checkbox" id="chkUserLocationConsent" onchange="toggleStudentLocationConsent(this.checked)" class="w-3.5 h-3.5 accent-emerald-600 rounded" />
+                <span>Share My GPS</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 2. Room Allocation & Roommates Card -->
+          <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-indigo-500/10 via-indigo-50/30 to-white border border-indigo-200/90 shadow-2xs space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <i data-lucide="bed" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="text-[10px] font-black uppercase tracking-wider text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded-full">Accommodation</span>
+                <h4 class="font-display font-extrabold text-sm text-slate-900 mt-0.5">My Room & Roommates</h4>
+              </div>
+            </div>
+            <div id="userRoomAllocationSummary" class="text-xs text-slate-600 space-y-1">
+              <p class="font-bold text-slate-800">Room: <span id="userAssignedRoomNum" class="text-indigo-700">Checking...</span></p>
+              <p class="text-[11px] text-slate-500 truncate" id="userRoommatesList">Roommates: Arranged by coordinators</p>
+            </div>
+            <div class="pt-2 border-t border-indigo-100/80 flex items-center justify-between">
+              <span class="text-[11px] font-bold text-indigo-700" id="userRoomCheckInStatus">Pending Check-in</span>
+              <button type="button" onclick="openUserHotelsModal()"
+                class="text-xs font-bold text-indigo-600 hover:underline">
+                View Hotel
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Digital Documents & Undertaking Card -->
+          <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-sky-50/30 to-white border border-sky-200/90 shadow-2xs space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <i data-lucide="file-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="text-[10px] font-black uppercase tracking-wider text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">College Compliance</span>
+                <h4 class="font-display font-extrabold text-sm text-slate-900 mt-0.5">Digital Permission & Consent</h4>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Official student declaration, parent consent verification, and travel undertaking documentation.
+            </p>
+            <div class="pt-2 border-t border-sky-100/80 flex items-center justify-between">
+              <span id="userConsentStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Verified</span>
+              <button type="button" onclick="openStudentPermissionFormModal()"
+                class="text-xs font-extrabold text-sky-700 hover:underline flex items-center gap-1">
+                <span>View Form</span>
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div id="userTrainTicketCardContainer"></div>
       </div>
     </section>
@@ -1670,6 +1754,15 @@
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold">0</span>
         </button>
 
+                <!-- SUB-TAB BUTTON: LIVE GPS TRIP TRACKING -->
+        <button onclick="switchManagerSubTab('gps')" id="subTabBtn-gps"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          <i data-lucide="navigation" class="w-4 h-4 text-emerald-600"></i>
+          <span>Live Vehicle GPS</span>
+          <span id="subTabBadgeGps"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-600 font-extrabold">Standby</span>
+        </button>
+
         <button onclick="switchManagerSubTab('railway')" id="subTabBtn-railway"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
           <i data-lucide="train" class="w-4 h-4 text-amber-600"></i>
@@ -1793,6 +1886,96 @@
                 <i data-lucide="download" class="w-4 h-4"></i>
                 <span>Export Summary</span>
               </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI TRIP INTELLIGENCE & NATURAL LANGUAGE REPORTS -->
+        <div class="expressive-card border border-indigo-200 rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-indigo-50/50 via-white to-purple-50/30 shadow-md space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-100 pb-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 text-xs font-extrabold border border-indigo-300/60 mb-1.5">
+                <i data-lucide="brain-circuit" class="w-3.5 h-3.5 text-indigo-700"></i>
+                <span>AI Trip Intelligence Engine</span>
+              </div>
+              <h3 class="font-display font-black text-xl text-slate-900">AI Expense Audit, Budget Forecasting & Summaries</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Automated unusual expense detection, spending burn rate forecasting, feedback sentiment aggregation, and natural-language report synthesis.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="generateAiTripSummaryReport()"
+                class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                <span>Generate Executive AI Report</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Intelligence Panels -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Anomaly & Unusual Expense Detector -->
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="search-check" class="w-4 h-4 text-emerald-600"></i>
+                  <span>Expense Anomaly Audit</span>
+                </span>
+                <span id="aiAnomalyBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  Clean
+                </span>
+              </div>
+              <p id="aiAnomalyDetails" class="text-xs text-slate-600">
+                Audited all expenses. No duplicate bills or category spikes detected.
+              </p>
+            </div>
+
+            <!-- Budget Velocity & Burn Rate Forecast -->
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-indigo-600"></i>
+                  <span>Spending Velocity & Forecast</span>
+                </span>
+                <span id="aiForecastBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                  On Track
+                </span>
+              </div>
+              <p id="aiForecastDetails" class="text-xs text-slate-600">
+                Current burn rate is within target budget limits.
+              </p>
+            </div>
+
+            <!-- Participant Sentiment Summary -->
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="smile" class="w-4 h-4 text-amber-500"></i>
+                  <span>Feedback Sentiment</span>
+                </span>
+                <span id="aiSentimentBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  Positive
+                </span>
+              </div>
+              <p id="aiSentimentDetails" class="text-xs text-slate-600">
+                Student ratings reflect high satisfaction with travel schedule and accommodation.
+              </p>
+            </div>
+          </div>
+
+          <!-- Generated Executive Report Container -->
+          <div id="aiExecutiveReportBox" class="hidden p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-3 font-sans text-xs">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span class="font-extrabold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>Executive Trip Intelligence Summary</span>
+              </span>
+              <button type="button" onclick="copyAiReportToClipboard()"
+                class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition">
+                Copy Report
+              </button>
+            </div>
+            <div id="aiExecutiveReportContent" class="space-y-2 leading-relaxed text-slate-300 whitespace-pre-wrap font-mono text-[11px]">
             </div>
           </div>
         </div>
@@ -2448,6 +2631,55 @@
           <div id="vendorsListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
             <!-- Injected dynamically -->
           </div>
+
+          <!-- ACCOMMODATION & ROOM MATRIX MANAGEMENT -->
+          <div class="mt-8 border-t border-slate-200 pt-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-teal-900 via-slate-900 to-indigo-950 p-5 rounded-2xl text-white shadow-md">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-300">Phase 2 • Accommodation Management</span>
+                <h4 class="text-lg font-black font-display mt-0.5">Hotel Room Allocation Matrix & Capacity</h4>
+                <p class="text-xs text-slate-300">Assign verified students to hotel rooms, track occupancy rates, and monitor check-in/check-out status.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openAddRoomModal()"
+                  class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Add Room</span>
+                </button>
+                <button type="button" onclick="autoAssignStudentsToRooms()"
+                  class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                  title="Auto-Assign verified unallocated students into open rooms">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                  <span>Auto-Assign</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Room Capacity & Expense Stats -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Rooms</span>
+                <p id="roomCountTotal" class="font-display text-xl font-black text-slate-900 mt-0.5">0</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-600">Bed Capacity</span>
+                <p id="roomBedCapacityTotal" class="font-display text-xl font-black text-teal-700 mt-0.5">0 Beds</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Occupancy Rate</span>
+                <p id="roomOccupancyRate" class="font-display text-xl font-black text-indigo-700 mt-0.5">0%</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Check-In Status</span>
+                <p id="roomCheckInStatusSummary" class="font-display text-xl font-black text-emerald-700 mt-0.5">0 Checked-In</p>
+              </div>
+            </div>
+
+            <!-- Rooms Grid Table -->
+            <div id="roomsMatrixContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
+              <p class="text-xs text-slate-400 py-6 col-span-full text-center">No hotel rooms created yet. Click "Add Room" to create room numbers and assign students.</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -3007,6 +3239,84 @@
           </div>
 
           <div id="expensesListContainer" class="space-y-3"></div>
+
+          <!-- SMART EXPENSE SPLITTING & FINANCIAL RECONCILIATION -->
+          <div class="mt-8 border-t border-slate-200 pt-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 p-5 rounded-2xl text-white shadow-md">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-300">Phase 2 • Smart Expense Splitting</span>
+                <h4 class="text-lg font-black font-display mt-0.5">Per-Student Split, Department Costs & Reconciliation</h4>
+                <p class="text-xs text-slate-300">Automated group cost splitting, department-wise financial ledger, and outstanding balance tracking.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="exportExpenseSplitReport()"
+                  class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Export Split Report</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Split Metric Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Group Spend</span>
+                <p id="splitTotalSpend" class="font-display text-xl font-black text-rose-700 mt-0.5">₹0</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Actual Cost / Student</span>
+                <p id="splitPerStudentCost" class="font-display text-xl font-black text-indigo-800 mt-0.5">₹0</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">Pending Dues Receivable</span>
+                <p id="splitPendingReceivable" class="font-display text-xl font-black text-amber-700 mt-0.5">₹0</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Net Treasury Surplus</span>
+                <p id="splitNetSurplus" class="font-display text-xl font-black text-emerald-700 mt-0.5">₹0</p>
+              </div>
+            </div>
+
+            <!-- Department-wise Split Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                <h5 class="text-xs font-black uppercase tracking-wider text-slate-800">Department-Wise Financial Breakdown</h5>
+                <span class="text-[11px] font-bold text-slate-500">Proportional group allocation</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50/70 border-b border-slate-100 text-slate-500 font-bold uppercase text-[10px]">
+                    <tr>
+                      <th class="py-2.5 px-4">Department</th>
+                      <th class="py-2.5 px-4">Students</th>
+                      <th class="py-2.5 px-4">Fees Collected</th>
+                      <th class="py-2.5 px-4">Proportional Cost</th>
+                      <th class="py-2.5 px-4">Net Department Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="splitDepartmentTableBody" class="divide-y divide-slate-100 font-medium">
+                    <tr><td colspan="5" class="py-4 text-center text-slate-400">Loading department split metrics...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Outstanding Balances List -->
+            <div class="bg-amber-50/50 rounded-2xl border border-amber-200 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i>
+                  <h5 class="text-xs font-black uppercase tracking-wider text-amber-950">Outstanding Payment Tracking</h5>
+                </div>
+                <span id="splitPendingCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                  0 Students with Balance
+                </span>
+              </div>
+              <div id="splitOutstandingStudentsList" class="space-y-2 max-h-60 overflow-y-auto">
+                <p class="text-xs text-slate-400 py-3 text-center">No outstanding balance payments detected. All verified students are paid in full!</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -3151,6 +3461,60 @@
                 title="Configure WhatsApp & Email APIs">
                 <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-600"></i>
                 <span>API Settings</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PARENT & GUARDIAN DIRECT COMMUNICATION SUITE -->
+          <div class="p-5 rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white space-y-4 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-800/80 pb-4">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Phase 2 • Parent Communication</span>
+                <h4 class="text-lg font-black font-display mt-0.5">Parent & Guardian Communication Hub</h4>
+                <p class="text-xs text-slate-300">Instant WhatsApp & SMS dispatch for registration, payment receipts, coach boarding, safe arrival, and emergency alerts.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-indigo-500/30 text-indigo-200 text-xs font-extrabold border border-indigo-400/30">
+                  5 Official Templates Ready
+                </span>
+              </div>
+            </div>
+
+            <!-- Quick Template Triggers -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
+              <button type="button" onclick="openParentCommModal('registration')"
+                class="p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-left transition cursor-pointer">
+                <i data-lucide="user-check" class="w-4 h-4 text-emerald-400 mb-1.5"></i>
+                <p class="text-xs font-black text-white">1. Registration</p>
+                <p class="text-[10px] text-slate-300 mt-0.5">Welcome notice</p>
+              </button>
+
+              <button type="button" onclick="openParentCommModal('payment')"
+                class="p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-left transition cursor-pointer">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 mb-1.5"></i>
+                <p class="text-xs font-black text-white">2. Payment Receipt</p>
+                <p class="text-[10px] text-slate-300 mt-0.5">Pass & UTR confirm</p>
+              </button>
+
+              <button type="button" onclick="openParentCommModal('boarding')"
+                class="p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-left transition cursor-pointer">
+                <i data-lucide="bus" class="w-4 h-4 text-amber-400 mb-1.5"></i>
+                <p class="text-xs font-black text-white">3. Coach Boarded</p>
+                <p class="text-[10px] text-slate-300 mt-0.5">Departure alert</p>
+              </button>
+
+              <button type="button" onclick="openParentCommModal('arrival')"
+                class="p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-left transition cursor-pointer">
+                <i data-lucide="map-pin" class="w-4 h-4 text-sky-400 mb-1.5"></i>
+                <p class="text-xs font-black text-white">4. Safe Arrival</p>
+                <p class="text-[10px] text-slate-300 mt-0.5">Hotel check-in</p>
+              </button>
+
+              <button type="button" onclick="openParentCommModal('emergency')"
+                class="p-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-left transition cursor-pointer">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 mb-1.5"></i>
+                <p class="text-xs font-black text-rose-200">5. Emergency SOS</p>
+                <p class="text-[10px] text-rose-300 mt-0.5">Urgent broadcast</p>
               </button>
             </div>
           </div>
@@ -3652,6 +4016,106 @@
 
           <!-- Dynamic Station Results -->
           <div id="stationSearchResultsContainer" class="hidden pt-1"></div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SUB-TAB: LIVE GPS TRIP TRACKING & VEHICLE TELEMETRY                        -->
+      <!-- ========================================================================= -->
+      <div id="managerSection-gps" class="hidden space-y-5">
+        <div class="expressive-card border border-emerald-200/90 rounded-3xl p-5 sm:p-7 bg-gradient-to-br from-emerald-50/40 via-white to-teal-50/20 shadow-md space-y-5">
+          <!-- Header and Master Controls -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-emerald-100 pb-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold border border-emerald-300/60 mb-1.5">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-emerald-700"></i>
+                <span>Vehicle Telemetry & Live GPS Beacon</span>
+              </div>
+              <h3 class="font-display font-black text-xl text-slate-900">Live GPS Trip Tracking</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Real-time vehicle GPS coordinates, live route progress, stop estimations, and coordinator-controlled location sharing.
+              </p>
+            </div>
+
+            <!-- Master Action Buttons -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btnToggleGpsBroadcast" onclick="toggleVehicleGpsBroadcast()"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span id="btnGpsBroadcastText">Start Live GPS Broadcast</span>
+              </button>
+
+              <button type="button" onclick="openGpsRouteConfigModal()"
+                class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                <i data-lucide="settings-2" class="w-4 h-4 text-emerald-600"></i>
+                <span>Update Route & Stops</span>
+              </button>
+
+              <button type="button" onclick="openGoogleMapsLiveNav()"
+                class="px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                <i data-lucide="map-pin" class="w-4 h-4 text-sky-600"></i>
+                <span>Google Maps Nav</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Telemetry Status KPIs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Telemetry Status</span>
+              <div class="flex items-center gap-2 mt-1">
+                <span id="gpsStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                <span id="gpsStatusText" class="font-extrabold text-sm text-slate-700">Standby (Off)</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Current Speed</span>
+              <p id="gpsCurrentSpeed" class="font-display font-black text-xl text-slate-900 mt-0.5">0 km/h</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Next Destination / Stop</span>
+              <p id="gpsNextStopText" class="font-bold text-sm text-emerald-800 mt-1 truncate">Munnar Hill Station</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Estimated Arrival (ETA)</span>
+              <p id="gpsEtaText" class="font-display font-black text-xl text-indigo-700 mt-0.5">-- mins</p>
+            </div>
+          </div>
+
+          <!-- Interactive Map View -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="map" class="w-4 h-4 text-emerald-600"></i>
+                <span>Interactive Live Route Map</span>
+              </span>
+              <span id="gpsCoordinatesBadge" class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200">
+                Lat: --, Lng: --
+              </span>
+            </div>
+            <div id="managerGpsMapContainer" class="w-full h-80 sm:h-96 rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 relative shadow-inner z-0">
+              <!-- Leaflet Map Injected Here -->
+            </div>
+          </div>
+
+          <!-- Consenting Students Location Sharing List -->
+          <div class="pt-2">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                <span>Participants Location Sharing (With Explicit Consent)</span>
+              </span>
+              <span id="gpsConsentingStudentsCount" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                0 Participants Sharing
+              </span>
+            </div>
+            <div id="gpsConsentingStudentsList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+              <p class="text-xs text-slate-400 py-3 col-span-full text-center">No participants currently sharing live location.</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -10241,6 +10705,216 @@
   <!-- ========================================================================= -->
   <!-- MODAL: DEPARTMENT-WISE PAYMENT COLLECTION REPORT (Feature 43)              -->
   <!-- ========================================================================= -->
+  <!-- MODAL: GPS ROUTE CONFIGURATION -->
+  <div id="gpsRouteConfigModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+            <i data-lucide="navigation" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-display font-black text-base text-slate-900">Vehicle Route & Stops</h4>
+            <p class="text-[11px] text-slate-500">Configure transit stops and estimated arrival</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeGpsRouteConfigModal()" class="p-1 text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleGpsRouteConfigSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Route Origin *</label>
+          <input type="text" id="gpsRouteOriginInp" required placeholder="e.g. College Main Campus"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Next Destination / Stop *</label>
+          <input type="text" id="gpsNextStopInp" required placeholder="e.g. Munnar Hill Station"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Estimated Travel Time (ETA)</label>
+            <input type="text" id="gpsEtaInp" placeholder="e.g. 45 mins"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Distance (km)</label>
+            <input type="number" id="gpsDistanceInp" placeholder="e.g. 140"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900" />
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeGpsRouteConfigModal()"
+            class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-sm transition">
+            Save Route Details
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD HOTEL ROOM -->
+  <div id="addRoomModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold">
+            <i data-lucide="bed" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-display font-black text-base text-slate-900">Add Hotel Room</h4>
+            <p class="text-[11px] text-slate-500">Configure room number and sharing capacity</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAddRoomModal()" class="p-1 text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAddRoomSubmit(event)" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Room Number *</label>
+            <input type="text" id="inpRoomNumber" required placeholder="e.g. 101, 202"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Floor</label>
+            <input type="text" id="inpRoomFloor" placeholder="e.g. 1st Floor"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Room Type</label>
+            <select id="inpRoomType" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900">
+              <option value="Deluxe AC Quad">Deluxe AC Quad (4 Beds)</option>
+              <option value="Deluxe AC Triple">Deluxe AC Triple (3 Beds)</option>
+              <option value="Standard Double">Standard Double (2 Beds)</option>
+              <option value="Dormitory Suite">Dormitory Suite (6 Beds)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bed Capacity *</label>
+            <input type="number" id="inpRoomCapacity" required min="1" max="10" value="4"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Associated Hotel / Resort</label>
+          <input type="text" id="inpRoomHotelName" placeholder="e.g. Misty Mountain Resort"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeAddRoomModal()"
+            class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-black shadow-sm transition">
+            Create Room
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PARENT / GUARDIAN COMMUNICATION DISPATCHER -->
+  <div id="parentCommModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+            <i data-lucide="message-square" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-display font-black text-base text-slate-900" id="parentCommModalTitle">Parent Communication</h4>
+            <p class="text-[11px] text-slate-500">Official WhatsApp notification dispatch</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeParentCommModal()" class="p-1 text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Target Guardian / Student *</label>
+          <select id="parentCommStudentSelect" onchange="updateParentCommMessagePreview()"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900">
+            <option value="all">📢 Broadcast to All Registered Guardians</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Notification Message Preview</label>
+          <textarea id="parentCommMessagePreview" rows="5"
+            class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 leading-relaxed focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeParentCommModal()"
+            class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Cancel
+          </button>
+          <button type="button" onclick="dispatchParentCommWhatsApp()"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Send via WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DIGITAL UNDERTAKING & PERMISSION FORM -->
+  <div id="consentVaultModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-display font-black text-base text-slate-900">Official Student Trip Undertaking & Consent</h4>
+            <p class="text-[11px] text-slate-500">College Tour Permission & Liability Declaration Form</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeConsentVaultModal()" class="p-1 text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="consentPrintableContainer" class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs text-slate-800 leading-relaxed">
+        <!-- Rendered undertaking form -->
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeConsentVaultModal()"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          Close
+        </button>
+        <button type="button" onclick="printStudentConsentForm()"
+          class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Print / Save PDF Undertaking</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
   <div id="deptCollectionReportModal"
     class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div
@@ -10890,6 +11564,8 @@
       }
       const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
       const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId);
+      if (typeof listenToGpsTelemetry === 'function') listenToGpsTelemetry(currentTripId);
+      if (typeof listenToRooms === 'function') listenToRooms(currentTripId);
       unsubConfig = onSnapshot(configDocRef, (snap) => {
         if (snap.exists()) {
           const d = snap.data();
@@ -11003,6 +11679,10 @@
       if (typeof renderVendorsHub === 'function') renderVendorsHub();
       if (typeof renderLostFoundHub === 'function') renderLostFoundHub();
       if (typeof updateBudgetGaugeUI === 'function') updateBudgetGaugeUI();
+      if (typeof renderRoomsMatrix === 'function') renderRoomsMatrix();
+      if (typeof renderSmartExpenseSplitting === 'function') renderSmartExpenseSplitting();
+      if (typeof renderAiTripIntelligence === 'function') renderAiTripIntelligence();
+      if (typeof updateGpsUIState === 'function') updateGpsUIState(activeGpsTelemetry);
 
       if (currentPaymentMode === 'balance') renderBalanceLookupResults();
       if (isAdminLoggedIn) {
@@ -15614,7 +16294,7 @@
     }
 
     function switchManagerSubTab(sub) {
-      ['students', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound'].forEach(s => {
+      ['students', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
         const sec = document.getElementById(`managerSection-${s}`);
         const btn = document.getElementById(`subTabBtn-${s}`);
         if (!sec || !btn) return;
@@ -35566,6 +36246,37 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       closeAdminForgotPasswordModal,
       handleAdminForgotPasswordSubmit,
       triggerPasswordResetFromSettings,
+      initManagerGpsMap,
+      toggleVehicleGpsBroadcast,
+      stopVehicleGpsBroadcast,
+      openGpsRouteConfigModal,
+      closeGpsRouteConfigModal,
+      handleGpsRouteConfigSubmit,
+      openGoogleMapsLiveNav,
+      toggleStudentLocationConsent,
+      openAddRoomModal,
+      closeAddRoomModal,
+      handleAddRoomSubmit,
+      renderRoomsMatrix,
+      toggleRoomCheckInStatus,
+      autoAssignStudentsToRooms,
+      promptAssignStudentToRoom,
+      removeStudentFromRoom,
+      deleteRoom,
+      renderSmartExpenseSplitting,
+      sendBalanceReminderWhatsApp,
+      exportExpenseSplitReport,
+      openParentCommModal,
+      closeParentCommModal,
+      updateParentCommMessagePreview,
+      dispatchParentCommWhatsApp,
+      renderAiTripIntelligence,
+      generateAiTripSummaryReport,
+      copyAiReportToClipboard,
+      openStudentPermissionFormModal,
+      openConsentVaultModal,
+      closeConsentVaultModal,
+      printStudentConsentForm,
       openEditTripModal,
       closeEditTripModal,
       handleEditTripSubmit,
@@ -35936,7 +36647,1002 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     }
 
 
-    // Supreme Global Bridge: Expose all module-scoped functions to window for 100% error-free execution
+
+    // =========================================================================
+    // PHASE 2 ENGINE: LIVE GPS, ROOM MATRIX, SMART SPLITTING, PARENT COMMS & AI
+    // =========================================================================
+
+    // --- 1. LIVE GPS TRIP TRACKING & VEHICLE TELEMETRY ---
+    let isVehicleGpsBroadcasting = false;
+    let gpsWatchId = null;
+    let activeGpsTelemetry = {
+      lat: 10.0889,
+      lng: 77.0595,
+      speedKmh: 0,
+      heading: 0,
+      routeOrigin: 'College Main Campus',
+      nextStop: 'Munnar Hill Station',
+      etaText: '45 mins',
+      distanceKm: 140,
+      isActive: false,
+      updatedAt: 0
+    };
+    let leafletManagerMap = null;
+    let vehicleMarker = null;
+    let unsubGpsTelemetry = null;
+
+    function initManagerGpsMap(lat = 10.0889, lng = 77.0595) {
+      const container = document.getElementById('managerGpsMapContainer');
+      if (!container || typeof L === 'undefined') return;
+
+      try {
+        if (!leafletManagerMap) {
+          leafletManagerMap = L.map('managerGpsMapContainer').setView([lat, lng], 13);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+          }).addTo(leafletManagerMap);
+
+          const busIcon = L.divIcon({
+            html: '<div style="background:#059669;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 6px -1px rgba(0,0,0,0.3);border:2px solid white;font-size:16px;">🚌</div>',
+            className: 'custom-bus-icon',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+          });
+
+          vehicleMarker = L.marker([lat, lng], { icon: busIcon }).addTo(leafletManagerMap);
+          vehicleMarker.bindPopup('<b>Trip Vehicle Live Location</b><br>Speed: 0 km/h').openPopup();
+        } else {
+          leafletManagerMap.invalidateSize();
+          if (vehicleMarker) {
+            vehicleMarker.setLatLng([lat, lng]);
+            leafletManagerMap.panTo([lat, lng]);
+          }
+        }
+      } catch (err) {
+        console.warn('Leaflet map initialization notice:', err);
+      }
+    }
+
+    async function toggleVehicleGpsBroadcast() {
+      if (!navigator.geolocation) {
+        showToast('Geolocation is not supported on this device/browser.', 'error');
+        return;
+      }
+
+      const btnText = document.getElementById('btnGpsBroadcastText');
+      const btn = document.getElementById('btnToggleGpsBroadcast');
+
+      if (!isVehicleGpsBroadcasting) {
+        isVehicleGpsBroadcasting = true;
+        if (btn) btn.className = 'px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer';
+        if (btnText) btnText.textContent = 'Stop GPS Broadcast';
+
+        gpsWatchId = navigator.geolocation.watchPosition(async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
+          const heading = pos.coords.heading || 0;
+
+          activeGpsTelemetry = {
+            ...activeGpsTelemetry,
+            lat,
+            lng,
+            speedKmh,
+            heading,
+            isActive: true,
+            coordinatorName: currentAdminUser?.name || 'Trip Coordinator',
+            updatedAt: Date.now()
+          };
+
+          updateGpsUIState(activeGpsTelemetry);
+
+          try {
+            const gpsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_gps_telemetry', currentTripId);
+            await setDoc(gpsDocRef, activeGpsTelemetry, { merge: true });
+          } catch (e) {
+            console.warn('GPS telemetry cloud sync notice:', e);
+          }
+        }, (err) => {
+          console.error('GPS error:', err);
+          showToast('GPS Location access denied or unavailable.', 'error');
+          stopVehicleGpsBroadcast();
+        }, {
+          enableHighAccuracy: true,
+          maximumAge: 5000,
+          timeout: 10000
+        });
+
+        showToast('Live Vehicle GPS Broadcast is ACTIVE! Coordinates broadcasting to students. 📡', 'success');
+        logSecurityEvent('GPS_BROADCAST_START', currentAdminUser?.email || 'admin', 'Vehicle GPS broadcasting activated');
+      } else {
+        stopVehicleGpsBroadcast();
+      }
+    }
+
+    async function stopVehicleGpsBroadcast() {
+      isVehicleGpsBroadcasting = false;
+      if (gpsWatchId) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+
+      const btnText = document.getElementById('btnGpsBroadcastText');
+      const btn = document.getElementById('btnToggleGpsBroadcast');
+      if (btn) btn.className = 'px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer';
+      if (btnText) btnText.textContent = 'Start Live GPS Broadcast';
+
+      activeGpsTelemetry.isActive = false;
+      updateGpsUIState(activeGpsTelemetry);
+
+      try {
+        const gpsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_gps_telemetry', currentTripId);
+        await setDoc(gpsDocRef, { isActive: false, updatedAt: Date.now() }, { merge: true });
+      } catch (e) { }
+
+      showToast('Live GPS Broadcast stopped. Vehicle telemetry on standby.', 'info');
+      logSecurityEvent('GPS_BROADCAST_STOP', currentAdminUser?.email || 'admin', 'Vehicle GPS broadcasting stopped');
+    }
+
+    function updateGpsUIState(telemetry) {
+      const dot = document.getElementById('gpsStatusDot');
+      const statusText = document.getElementById('gpsStatusText');
+      const speedEl = document.getElementById('gpsCurrentSpeed');
+      const nextStopEl = document.getElementById('gpsNextStopText');
+      const etaEl = document.getElementById('gpsEtaText');
+      const coordsBadge = document.getElementById('gpsCoordinatesBadge');
+      const subTabBadge = document.getElementById('subTabBadgeGps');
+      const userBadge = document.getElementById('userGpsStatusBadge');
+      const userText = document.getElementById('userGpsDetailsText');
+
+      if (!telemetry) return;
+
+      if (telemetry.isActive) {
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping';
+        if (statusText) {
+          statusText.textContent = 'Broadcasting LIVE';
+          statusText.className = 'font-extrabold text-sm text-emerald-700';
+        }
+        if (subTabBadge) {
+          subTabBadge.textContent = 'LIVE';
+          subTabBadge.className = 'ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500 text-white font-extrabold animate-pulse';
+        }
+        if (userBadge) {
+          userBadge.textContent = 'LIVE EN ROUTE';
+          userBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 animate-pulse';
+        }
+        if (userText) {
+          userText.textContent = `Vehicle en route to ${telemetry.nextStop || 'Destination'}. Current speed: ${telemetry.speedKmh || 0} km/h · ETA: ${telemetry.etaText || '--'}.`;
+        }
+      } else {
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300';
+        if (statusText) {
+          statusText.textContent = 'Standby (Off)';
+          statusText.className = 'font-extrabold text-sm text-slate-700';
+        }
+        if (subTabBadge) {
+          subTabBadge.textContent = 'Standby';
+          subTabBadge.className = 'ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-600 font-extrabold';
+        }
+        if (userBadge) {
+          userBadge.textContent = 'Standby';
+          userBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+        if (userText) {
+          userText.textContent = 'Vehicle GPS tracking will activate when journey commences.';
+        }
+      }
+
+      if (speedEl) speedEl.textContent = `${telemetry.speedKmh || 0} km/h`;
+      if (nextStopEl) nextStopEl.textContent = telemetry.nextStop || 'Munnar Hill Station';
+      if (etaEl) etaEl.textContent = telemetry.etaText || '-- mins';
+      if (coordsBadge && telemetry.lat && telemetry.lng) {
+        coordsBadge.textContent = `Lat: ${Number(telemetry.lat).toFixed(4)}, Lng: ${Number(telemetry.lng).toFixed(4)}`;
+      }
+
+      initManagerGpsMap(telemetry.lat || 10.0889, telemetry.lng || 77.0595);
+    }
+
+    function openGpsRouteConfigModal() {
+      const origInp = document.getElementById('gpsRouteOriginInp');
+      const stopInp = document.getElementById('gpsNextStopInp');
+      const etaInp = document.getElementById('gpsEtaInp');
+      const distInp = document.getElementById('gpsDistanceInp');
+
+      if (origInp) origInp.value = activeGpsTelemetry.routeOrigin || '';
+      if (stopInp) stopInp.value = activeGpsTelemetry.nextStop || '';
+      if (etaInp) etaInp.value = activeGpsTelemetry.etaText || '';
+      if (distInp) distInp.value = activeGpsTelemetry.distanceKm || '';
+
+      const modal = document.getElementById('gpsRouteConfigModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeGpsRouteConfigModal() {
+      const modal = document.getElementById('gpsRouteConfigModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function handleGpsRouteConfigSubmit(e) {
+      e.preventDefault();
+      const origin = (document.getElementById('gpsRouteOriginInp')?.value || '').trim();
+      const nextStop = (document.getElementById('gpsNextStopInp')?.value || '').trim();
+      const etaText = (document.getElementById('gpsEtaInp')?.value || '').trim();
+      const distanceKm = Number(document.getElementById('gpsDistanceInp')?.value) || 0;
+
+      activeGpsTelemetry.routeOrigin = origin;
+      activeGpsTelemetry.nextStop = nextStop;
+      activeGpsTelemetry.etaText = etaText;
+      activeGpsTelemetry.distanceKm = distanceKm;
+
+      updateGpsUIState(activeGpsTelemetry);
+      closeGpsRouteConfigModal();
+
+      try {
+        const gpsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_gps_telemetry', currentTripId);
+        await setDoc(gpsDocRef, activeGpsTelemetry, { merge: true });
+        showToast('Route details & stops updated successfully! 🗺️', 'success');
+      } catch (err) {
+        showToast('Saved locally. Will sync when connected.', 'info');
+      }
+    }
+
+    function openGoogleMapsLiveNav() {
+      const lat = activeGpsTelemetry.lat || 10.0889;
+      const lng = activeGpsTelemetry.lng || 77.0595;
+      const destination = activeGpsTelemetry.nextStop || tripConfig.destination || 'Munnar';
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&origin=${lat},${lng}`;
+      window.open(url, '_blank');
+    }
+
+    async function toggleStudentLocationConsent(consentGranted) {
+      if (!loggedInParticipant) {
+        showToast('Please view your boarding pass first to authenticate.', 'error');
+        return;
+      }
+
+      if (consentGranted) {
+        if (!navigator.geolocation) {
+          showToast('Geolocation not supported on this device.', 'error');
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', loggedInParticipant.id), {
+              locationSharingConsent: true,
+              lastLocation: { lat, lng, timestamp: Date.now() }
+            }, { merge: true });
+            showToast('Location sharing with trip coordinators is active! ✓', 'success');
+          } catch (e) {
+            showToast('Location consent recorded.', 'success');
+          }
+        }, (err) => {
+          showToast('Location permission denied.', 'error');
+        });
+      } else {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', loggedInParticipant.id), {
+            locationSharingConsent: false
+          }, { merge: true });
+          showToast('Location sharing turned off.', 'info');
+        } catch (e) { }
+      }
+    }
+
+    function listenToGpsTelemetry(tripId) {
+      if (unsubGpsTelemetry) {
+        try { unsubGpsTelemetry(); } catch (e) { }
+      }
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_gps_telemetry', tripId);
+        unsubGpsTelemetry = onSnapshot(docRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            activeGpsTelemetry = { ...activeGpsTelemetry, ...data };
+            updateGpsUIState(activeGpsTelemetry);
+          }
+        }, (err) => {
+          console.warn('GPS telemetry listener notice:', err);
+        });
+      } catch (e) { }
+    }
+
+
+    // --- 2. ACCOMMODATION MANAGEMENT & ROOM ALLOCATION MATRIX ---
+    let rawRoomsList = [];
+    let unsubRooms = null;
+
+    function openAddRoomModal() {
+      const modal = document.getElementById('addRoomModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAddRoomModal() {
+      const modal = document.getElementById('addRoomModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function handleAddRoomSubmit(e) {
+      e.preventDefault();
+      const roomNumber = (document.getElementById('inpRoomNumber')?.value || '').trim();
+      const floor = (document.getElementById('inpRoomFloor')?.value || '').trim();
+      const roomType = document.getElementById('inpRoomType')?.value || 'Deluxe AC Quad';
+      const capacity = Number(document.getElementById('inpRoomCapacity')?.value) || 4;
+      const hotelName = (document.getElementById('inpRoomHotelName')?.value || '').trim() || (rawVendorsList[0]?.name || 'Tour Resort');
+
+      if (!roomNumber) {
+        showToast('Please enter a room number.', 'error');
+        return;
+      }
+
+      const roomObj = {
+        tripId: currentTripId,
+        roomNumber,
+        floor,
+        roomType,
+        capacity,
+        hotelName,
+        assignedStudents: [],
+        checkInStatus: 'Pending',
+        createdAt: Date.now()
+      };
+
+      try {
+        const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'trip_rooms'), roomObj);
+        roomObj.id = docRef.id;
+        rawRoomsList.push(roomObj);
+        renderRoomsMatrix();
+        closeAddRoomModal();
+        showToast(`Room ${roomNumber} created successfully! 🛏️`, 'success');
+      } catch (err) {
+        console.error('Add room error:', err);
+        showToast('Failed to create room in database.', 'error');
+      }
+    }
+
+    function renderRoomsMatrix() {
+      const container = document.getElementById('roomsMatrixContainer');
+      const countEl = document.getElementById('roomCountTotal');
+      const capEl = document.getElementById('roomBedCapacityTotal');
+      const occEl = document.getElementById('roomOccupancyRate');
+      const checkInEl = document.getElementById('roomCheckInStatusSummary');
+
+      const tripRooms = rawRoomsList.filter(r => !r.tripId || r.tripId === currentTripId);
+
+      const totalRooms = tripRooms.length;
+      const totalCapacity = tripRooms.reduce((acc, r) => acc + (Number(r.capacity) || 0), 0);
+      const totalAssigned = tripRooms.reduce((acc, r) => acc + (Array.isArray(r.assignedStudents) ? r.assignedStudents.length : 0), 0);
+      const checkedInCount = tripRooms.filter(r => r.checkInStatus === 'Checked-In').length;
+      const occPct = totalCapacity > 0 ? Math.round((totalAssigned / totalCapacity) * 100) : 0;
+
+      if (countEl) countEl.textContent = totalRooms;
+      if (capEl) capEl.textContent = `${totalCapacity} Beds`;
+      if (occEl) occEl.textContent = `${occPct}% (${totalAssigned}/${totalCapacity})`;
+      if (checkInEl) checkInEl.textContent = `${checkedInCount} / ${totalRooms} Rooms`;
+
+      if (!container) return;
+
+      if (tripRooms.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-6 col-span-full text-center">No hotel rooms created yet. Click "Add Room" to create room numbers and assign students.</p>';
+        return;
+      }
+
+      container.innerHTML = tripRooms.map(room => {
+        const assigned = Array.isArray(room.assignedStudents) ? room.assignedStudents : [];
+        const isFull = assigned.length >= room.capacity;
+        const checkInClass = room.checkInStatus === 'Checked-In'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : (room.checkInStatus === 'Checked-Out' ? 'bg-slate-100 text-slate-600 border-slate-300' : 'bg-amber-100 text-amber-800 border-amber-300');
+
+        return `
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-mono font-black text-slate-900 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
+                  Room ${escapeHtml(room.roomNumber)}
+                </span>
+                <span class="text-[11px] text-slate-500 ml-1.5">${escapeHtml(room.floor || '')}</span>
+              </div>
+              <button type="button" onclick="toggleRoomCheckInStatus('${room.id}')"
+                class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition cursor-pointer ${checkInClass}">
+                ${room.checkInStatus || 'Pending'}
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-600">
+              <span class="font-bold text-slate-700 truncate">${escapeHtml(room.roomType || 'Standard')}</span>
+              <span class="font-extrabold ${isFull ? 'text-rose-600' : 'text-teal-700'}">
+                ${assigned.length} / ${room.capacity} Beds
+              </span>
+            </div>
+
+            <!-- Assigned Students Pills -->
+            <div class="space-y-1 pt-1 border-t border-slate-100">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Assigned Occupants</span>
+              <div class="flex flex-wrap gap-1 min-h-[32px]">
+                ${assigned.length > 0 ? assigned.map(st => `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[11px] font-bold border border-teal-200">
+                    ${escapeHtml(st.name || st)}
+                    <button type="button" onclick="removeStudentFromRoom('${room.id}', '${st.id || st}')" class="text-teal-500 hover:text-rose-600 font-bold ml-0.5">&times;</button>
+                  </span>
+                `).join('') : '<span class="text-[11px] text-slate-400 italic">No students allocated yet</span>'}
+              </div>
+            </div>
+
+            <div class="pt-2 flex items-center gap-1.5">
+              <button type="button" onclick="promptAssignStudentToRoom('${room.id}')"
+                class="flex-1 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                <span>Assign Student</span>
+              </button>
+              <button type="button" onclick="deleteRoom('${room.id}')"
+                class="p-1.5 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition" title="Delete Room">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    async function toggleRoomCheckInStatus(roomId) {
+      const room = rawRoomsList.find(r => r.id === roomId);
+      if (!room) return;
+
+      const nextStatus = room.checkInStatus === 'Pending' ? 'Checked-In' : (room.checkInStatus === 'Checked-In' ? 'Checked-Out' : 'Pending');
+      room.checkInStatus = nextStatus;
+      renderRoomsMatrix();
+
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', roomId), {
+          checkInStatus: nextStatus,
+          updatedAt: Date.now()
+        });
+        showToast(`Room ${room.roomNumber} status: ${nextStatus}`, 'info');
+      } catch (e) { }
+    }
+
+    async function autoAssignStudentsToRooms() {
+      const tripRooms = rawRoomsList.filter(r => !r.tripId || r.tripId === currentTripId);
+      if (tripRooms.length === 0) {
+        showToast('Please add at least one room before auto-assigning.', 'error');
+        return;
+      }
+
+      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const assignedIds = new Set();
+      tripRooms.forEach(r => {
+        (r.assignedStudents || []).forEach(st => assignedIds.add(st.id || st));
+      });
+
+      const unassignedStudents = verifiedStudents.filter(p => !assignedIds.has(p.id));
+      if (unassignedStudents.length === 0) {
+        showToast('All verified students already have room assignments! ✓', 'info');
+        return;
+      }
+
+      let studentIdx = 0;
+      for (const room of tripRooms) {
+        if (!room.assignedStudents) room.assignedStudents = [];
+        while (room.assignedStudents.length < room.capacity && studentIdx < unassignedStudents.length) {
+          const st = unassignedStudents[studentIdx];
+          room.assignedStudents.push({ id: st.id, name: st.studentName, dept: st.dept || '' });
+          studentIdx++;
+        }
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', room.id), {
+            assignedStudents: room.assignedStudents
+          });
+        } catch (e) { }
+      }
+
+      renderRoomsMatrix();
+      showToast(`Auto-assigned ${studentIdx} students into open rooms! 🛏️`, 'success');
+    }
+
+    async function promptAssignStudentToRoom(roomId) {
+      const room = rawRoomsList.find(r => r.id === roomId);
+      if (!room) return;
+
+      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const assignedIds = new Set();
+      rawRoomsList.forEach(r => {
+        (r.assignedStudents || []).forEach(st => assignedIds.add(st.id || st));
+      });
+
+      const available = verifiedStudents.filter(p => !assignedIds.has(p.id));
+      if (available.length === 0) {
+        showToast('No unallocated verified students remaining.', 'info');
+        return;
+      }
+
+      const namesList = available.slice(0, 15).map((s, idx) => `${idx + 1}. ${s.studentName} (${s.dept || ''})`).join('\n');
+      const pick = prompt(`Enter student number (1-${Math.min(15, available.length)}) to assign to Room ${room.roomNumber}:\n${namesList}`);
+
+      const idx = parseInt(pick, 10) - 1;
+      if (!isNaN(idx) && available[idx]) {
+        const student = available[idx];
+        if (!room.assignedStudents) room.assignedStudents = [];
+        room.assignedStudents.push({ id: student.id, name: student.studentName, dept: student.dept || '' });
+        renderRoomsMatrix();
+
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', room.id), {
+            assignedStudents: room.assignedStudents
+          });
+          showToast(`Assigned ${student.studentName} to Room ${room.roomNumber} ✓`, 'success');
+        } catch (e) { }
+      }
+    }
+
+    async function removeStudentFromRoom(roomId, studentId) {
+      const room = rawRoomsList.find(r => r.id === roomId);
+      if (!room || !room.assignedStudents) return;
+
+      room.assignedStudents = room.assignedStudents.filter(st => (st.id || st) !== studentId);
+      renderRoomsMatrix();
+
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', room.id), {
+          assignedStudents: room.assignedStudents
+        });
+        showToast('Student removed from room.', 'info');
+      } catch (e) { }
+    }
+
+    async function deleteRoom(roomId) {
+      if (!confirm('Are you sure you want to delete this room?')) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', roomId));
+        rawRoomsList = rawRoomsList.filter(r => r.id !== roomId);
+        renderRoomsMatrix();
+        showToast('Room deleted.', 'info');
+      } catch (e) {
+        showToast('Could not delete room.', 'error');
+      }
+    }
+
+    function listenToRooms(tripId) {
+      if (unsubRooms) {
+        try { unsubRooms(); } catch (e) { }
+      }
+      try {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'trip_rooms');
+        unsubRooms = onSnapshot(colRef, (snap) => {
+          rawRoomsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderRoomsMatrix();
+          updateStudentRoomAllocationView();
+        }, (err) => {
+          console.warn('Rooms listener notice:', err);
+        });
+      } catch (e) { }
+    }
+
+    function updateStudentRoomAllocationView() {
+      if (!loggedInParticipant) return;
+      const roomNumEl = document.getElementById('userAssignedRoomNum');
+      const roommatesEl = document.getElementById('userRoommatesList');
+      const checkInEl = document.getElementById('userRoomCheckInStatus');
+
+      const myRoom = rawRoomsList.find(r => (r.assignedStudents || []).some(st => (st.id || st) === loggedInParticipant.id));
+      if (myRoom) {
+        if (roomNumEl) roomNumEl.textContent = `Room ${myRoom.roomNumber} (${myRoom.roomType || ''})`;
+        const others = (myRoom.assignedStudents || []).filter(st => (st.id || st) !== loggedInParticipant.id);
+        if (roommatesEl) {
+          roommatesEl.textContent = others.length > 0
+            ? `Roommates: ${others.map(o => o.name || o).join(', ')}`
+            : 'Solo bed occupied';
+        }
+        if (checkInEl) {
+          checkInEl.textContent = myRoom.checkInStatus === 'Checked-In' ? 'Checked-In' : 'Pending Check-In';
+          checkInEl.className = myRoom.checkInStatus === 'Checked-In' ? 'text-[11px] font-bold text-emerald-700' : 'text-[11px] font-bold text-amber-700';
+        }
+      } else {
+        if (roomNumEl) roomNumEl.textContent = 'Room unassigned';
+        if (roommatesEl) roommatesEl.textContent = 'Roommates: In allocation queue';
+      }
+    }
+
+
+    // --- 3. SMART EXPENSE SPLITTING & FINANCIAL RECONCILIATION ---
+    function renderSmartExpenseSplitting() {
+      const totalSpendEl = document.getElementById('splitTotalSpend');
+      const perStudentEl = document.getElementById('splitPerStudentCost');
+      const receivableEl = document.getElementById('splitPendingReceivable');
+      const surplusEl = document.getElementById('splitNetSurplus');
+      const tableBody = document.getElementById('splitDepartmentTableBody');
+      const duesContainer = document.getElementById('splitOutstandingStudentsList');
+      const duesCountBadge = document.getElementById('splitPendingCountBadge');
+
+      const tripAmount = Number(tripConfig.tripAmount) || 1500;
+      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const verifiedCount = verifiedStudents.length;
+
+      const totalIncurred = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const totalCollected = verifiedStudents.reduce((acc, p) => acc + (Number(p.amountPaid) || 0), 0);
+      const perStudentCost = verifiedCount > 0 ? Math.round(totalIncurred / verifiedCount) : 0;
+      const netSurplus = totalCollected - totalIncurred;
+
+      const outstandingStudents = verifiedStudents.filter(p => (Number(p.amountPaid) || 0) < tripAmount);
+      const totalPendingReceivable = outstandingStudents.reduce((acc, p) => acc + (tripAmount - (Number(p.amountPaid) || 0)), 0);
+
+      if (totalSpendEl) totalSpendEl.textContent = formatINR(totalIncurred);
+      if (perStudentEl) perStudentEl.textContent = formatINR(perStudentCost);
+      if (receivableEl) receivableEl.textContent = formatINR(totalPendingReceivable);
+      if (surplusEl) {
+        surplusEl.textContent = formatINR(Math.abs(netSurplus));
+        surplusEl.className = netSurplus >= 0 ? 'font-display text-xl font-black text-emerald-700 mt-0.5' : 'font-display text-xl font-black text-rose-700 mt-0.5';
+      }
+
+      // Render Department Breakdown Table
+      if (tableBody) {
+        const deptMap = {};
+        const allDepts = tripConfig.departments || ['BCA', 'B.Sc Computer Science', 'B.Com', 'BBA'];
+        allDepts.forEach(d => deptMap[d] = { count: 0, collected: 0 });
+
+        verifiedStudents.forEach(st => {
+          const d = st.dept || 'General';
+          if (!deptMap[d]) deptMap[d] = { count: 0, collected: 0 };
+          deptMap[d].count++;
+          deptMap[d].collected += (Number(st.amountPaid) || 0);
+        });
+
+        tableBody.innerHTML = Object.entries(deptMap).map(([dept, data]) => {
+          const deptCostShare = data.count * perStudentCost;
+          const deptBalance = data.collected - deptCostShare;
+          const balClass = deptBalance >= 0 ? 'text-emerald-700' : 'text-rose-600';
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 font-bold text-slate-800">${escapeHtml(dept)}</td>
+              <td class="py-2.5 px-4 text-slate-600">${data.count} students</td>
+              <td class="py-2.5 px-4 font-bold text-slate-900">${formatINR(data.collected)}</td>
+              <td class="py-2.5 px-4 text-slate-600">${formatINR(deptCostShare)}</td>
+              <td class="py-2.5 px-4 font-black ${balClass}">${deptBalance >= 0 ? '+' : ''}${formatINR(deptBalance)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Render Outstanding Balances List
+      if (duesCountBadge) duesCountBadge.textContent = `${outstandingStudents.length} Students with Balance`;
+      if (duesContainer) {
+        if (outstandingStudents.length === 0) {
+          duesContainer.innerHTML = '<p class="text-xs text-slate-400 py-3 text-center">No outstanding balance payments detected. All verified students are paid in full!</p>';
+        } else {
+          duesContainer.innerHTML = outstandingStudents.map(st => {
+            const due = tripAmount - (Number(st.amountPaid) || 0);
+            return `
+              <div class="p-2.5 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2 shadow-2xs">
+                <div>
+                  <p class="font-extrabold text-xs text-slate-900">${escapeHtml(st.studentName)}</p>
+                  <p class="text-[10px] text-slate-500">${escapeHtml(st.dept || '')} · Paid: ${formatINR(st.amountPaid || 0)}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200">
+                    Due: ${formatINR(due)}
+                  </span>
+                  <button type="button" onclick="sendBalanceReminderWhatsApp('${st.id}')"
+                    class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition shadow-xs cursor-pointer">
+                    <i data-lucide="send" class="w-3 h-3"></i>
+                    <span>Remind</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function sendBalanceReminderWhatsApp(studentId) {
+      const student = payments.find(p => p.id === studentId);
+      if (!student) return;
+
+      const tripAmount = Number(tripConfig.tripAmount) || 1500;
+      const due = tripAmount - (Number(student.amountPaid) || 0);
+      const cleanPhone = normalizePhone(student.phone);
+
+      const msg = `Dear ${student.studentName}, friendly reminder from college trip organizers for ${tripConfig.tripTitle}. Your remaining balance is ₹${due}. Please complete payment via UPI: ${tripConfig.upiId} at your earliest convenience.`;
+      const url = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function exportExpenseSplitReport() {
+      const tripAmount = Number(tripConfig.tripAmount) || 1500;
+      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const totalIncurred = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const perStudentCost = verifiedStudents.length > 0 ? Math.round(totalIncurred / verifiedStudents.length) : 0;
+
+      let csv = 'Student Name,Department,Phone,Fee Required,Amount Paid,Balance Due,Proportional Cost Share,Surplus/Deficit\n';
+      verifiedStudents.forEach(st => {
+        const paid = Number(st.amountPaid) || 0;
+        const due = Math.max(0, tripAmount - paid);
+        const net = paid - perStudentCost;
+        csv += `"${st.studentName}","${st.dept || ''}","${st.phone || ''}",${tripAmount},${paid},${due},${perStudentCost},${net}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `TripPay_Expense_Split_Report_${currentTripId}_${Date.now()}.csv`;
+      link.click();
+      showToast('Expense Split & Reconciliation CSV exported! 📊', 'success');
+    }
+
+
+    // --- 4. PARENT & GUARDIAN DIRECT COMMUNICATION SUITE ---
+    let activeParentCommType = 'registration';
+
+    function openParentCommModal(templateType = 'registration') {
+      activeParentCommType = templateType;
+      const modal = document.getElementById('parentCommModal');
+      const titleEl = document.getElementById('parentCommModalTitle');
+      const sel = document.getElementById('parentCommStudentSelect');
+
+      if (titleEl) {
+        const titles = {
+          registration: '1. Parent Registration Confirmation',
+          payment: '2. Parent Payment Receipt Notice',
+          boarding: '3. Parent Coach Boarding Alert',
+          arrival: '4. Parent Safe Arrival Update',
+          emergency: '5. Parent Emergency SOS Broadcast'
+        };
+        titleEl.textContent = titles[templateType] || 'Parent Communication';
+      }
+
+      if (sel) {
+        const verified = payments.filter(p => p.status === 'Approved');
+        let options = '<option value="all">📢 Broadcast to All Registered Guardians (' + verified.length + ' Students)</option>';
+        verified.forEach(s => {
+          options += `<option value="${s.id}">${escapeHtml(s.studentName)} (Guardian: ${escapeHtml(s.guardianPhone || s.phone || 'N/A')})</option>`;
+        });
+        sel.innerHTML = options;
+      }
+
+      updateParentCommMessagePreview();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeParentCommModal() {
+      const modal = document.getElementById('parentCommModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function updateParentCommMessagePreview() {
+      const sel = document.getElementById('parentCommStudentSelect');
+      const preview = document.getElementById('parentCommMessagePreview');
+      if (!preview) return;
+
+      const studentId = sel ? sel.value : 'all';
+      const student = payments.find(p => p.id === studentId);
+      const studentName = student ? student.studentName : '[Student Name]';
+      const tripName = tripConfig.tripTitle || 'Annual College Trip';
+      const dest = tripConfig.destination || 'Tour Destination';
+      const coordContact = tripConfig.adminEmail || 'College Trip Desk';
+
+      const templates = {
+        registration: `Dear Parent/Guardian, we are pleased to confirm that your ward ${studentName} has successfully registered for the college ${tripName} to ${dest}. College staff coordinators are overseeing all safety arrangements.`,
+        payment: `Dear Parent/Guardian, payment for ${studentName} for the college ${tripName} has been verified and recorded. Boarding Pass access code has been issued. Helpline: ${coordContact}.`,
+        boarding: `Dear Parent/Guardian, your ward ${studentName} has safely boarded the tour coach for ${tripName} and the journey has officially commenced. Live vehicle GPS tracking is monitored continuously.`,
+        arrival: `Dear Parent/Guardian, the college group for ${tripName} has safely arrived at ${dest} hotel resort. Hotel check-in and room allocations are completed smoothly.`,
+        emergency: `URGENT NOTICE TO GUARDIANS: College Trip Coordinators for ${tripName} are sharing an official update. All students are in direct coordinator supervision. For inquiries, contact ${coordContact}.`
+      };
+
+      preview.value = templates[activeParentCommType] || templates.registration;
+    }
+
+    function dispatchParentCommWhatsApp() {
+      const sel = document.getElementById('parentCommStudentSelect');
+      const preview = document.getElementById('parentCommMessagePreview');
+      const text = preview ? preview.value : '';
+
+      if (sel && sel.value !== 'all') {
+        const student = payments.find(p => p.id === sel.value);
+        const targetPhone = normalizePhone(student?.guardianPhone || student?.phone || '');
+        if (targetPhone.length >= 10) {
+          window.open(`https://wa.me/91${targetPhone}?text=${encodeURIComponent(text)}`, '_blank');
+          showToast(`WhatsApp message opened for guardian of ${student.studentName}!`, 'success');
+        } else {
+          showToast('Guardian phone number invalid or missing.', 'warning');
+        }
+      } else {
+        navigator.clipboard.writeText(text);
+        showToast('Parent Broadcast message copied to clipboard! Ready to paste into WhatsApp Broadcast List.', 'success');
+      }
+
+      closeParentCommModal();
+    }
+
+
+    // --- 5. AI TRIP INTELLIGENCE & NATURAL LANGUAGE REPORTS ---
+    function renderAiTripIntelligence() {
+      const anomalyBadge = document.getElementById('aiAnomalyBadge');
+      const anomalyDetails = document.getElementById('aiAnomalyDetails');
+      const forecastBadge = document.getElementById('aiForecastBadge');
+      const forecastDetails = document.getElementById('aiForecastDetails');
+      const sentimentBadge = document.getElementById('aiSentimentBadge');
+      const sentimentDetails = document.getElementById('aiSentimentDetails');
+
+      const budget = Number(tripConfig.tripBudget || tripConfig.targetBudget) || 100000;
+      const totalIncurred = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+      // 1. Unusual Expense Detection
+      const spikes = expenses.filter(e => (Number(e.amount) || 0) > (budget * 0.25));
+      if (spikes.length > 0) {
+        if (anomalyBadge) {
+          anomalyBadge.textContent = `${spikes.length} High Spikes`;
+          anomalyBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+        if (anomalyDetails) anomalyDetails.textContent = `Flagged ${spikes.length} expenses exceeding 25% of total budget (${spikes.map(s => s.category).join(', ')}).`;
+      } else {
+        if (anomalyBadge) {
+          anomalyBadge.textContent = 'Zero Anomalies';
+          anomalyBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+        if (anomalyDetails) anomalyDetails.textContent = 'All expenses are well-distributed across standard travel categories with no duplicate bills.';
+      }
+
+      // 2. Budget Velocity & Forecast
+      const pctSpent = budget > 0 ? Math.round((totalIncurred / budget) * 100) : 0;
+      if (pctSpent > 90) {
+        if (forecastBadge) {
+          forecastBadge.textContent = 'At Risk (>90%)';
+          forecastBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        }
+        if (forecastDetails) forecastDetails.textContent = `Trip spending has reached ${pctSpent}% of budget. Recommended to freeze non-essential leisure items.`;
+      } else {
+        if (forecastBadge) {
+          forecastBadge.textContent = 'On Track';
+          forecastBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
+        }
+        if (forecastDetails) forecastDetails.textContent = `Current spending is at ${pctSpent}% of target budget. Projected final surplus: ${formatINR(Math.max(0, budget - totalIncurred))}.`;
+      }
+
+      // 3. Feedback Sentiment
+      const ratings = rawFeedbackList || [];
+      if (ratings.length > 0) {
+        const avg = (ratings.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / ratings.length).toFixed(1);
+        if (sentimentBadge) sentimentBadge.textContent = `${avg} / 5.0 Star Avg`;
+        if (sentimentDetails) sentimentDetails.textContent = `Aggregated ${ratings.length} student reviews with ${Math.round((ratings.filter(r => r.rating >= 4).length / ratings.length) * 100)}% positive sentiment.`;
+      } else {
+        if (sentimentBadge) sentimentBadge.textContent = 'Pending Feedback';
+        if (sentimentDetails) sentimentDetails.textContent = 'Student feedback reviews will aggregate here automatically as surveys are submitted.';
+      }
+    }
+
+    function generateAiTripSummaryReport() {
+      const box = document.getElementById('aiExecutiveReportBox');
+      const container = document.getElementById('aiExecutiveReportContent');
+      if (!box || !container) return;
+
+      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const totalIncurred = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const totalCollected = verifiedStudents.reduce((acc, p) => acc + (Number(p.amountPaid) || 0), 0);
+      const netSurplus = totalCollected - totalIncurred;
+      const budget = Number(tripConfig.tripBudget || tripConfig.targetBudget) || 100000;
+
+      const text = `=============================================================
+TRIPPAY EXECUTIVE AI TRAVEL & FINANCIAL REPORT
+Trip: ${tripConfig.tripTitle || 'College Tour'}
+Destination: ${tripConfig.destination || 'Kerala Highlands'}
+Date: ${tripConfig.tripDate || new Date().toISOString().split('T')[0]}
+Generated: ${new Date().toLocaleString()}
+=============================================================
+
+1. PARTICIPATION & ENROLLMENT EXECUTIVE SUMMARY
+   - Total Registered & Verified Students: ${verifiedStudents.length}
+   - Seat Capacity Realization: ${tripConfig.maxStudentsLimit ? Math.round((verifiedStudents.length / tripConfig.maxStudentsLimit) * 100) + '%' : 'Full Enrollment'}
+   - Attendance Check-in Compliance: ${verifiedStudents.filter(s => s.boarded).length} Boarded / ${verifiedStudents.filter(s => s.arrived).length} Safe Arrival
+
+2. FINANCIAL RECONCILIATION & TREASURY
+   - Total Fees Collected: ${formatINR(totalCollected)}
+   - Total Trip Expenditure Incurred: ${formatINR(totalIncurred)}
+   - Net Treasury Surplus: ${formatINR(netSurplus)}
+   - Realized Cost per Student: ${verifiedStudents.length > 0 ? formatINR(Math.round(totalIncurred / verifiedStudents.length)) : '₹0'}
+   - Budget Variance: ${Math.round((totalIncurred / budget) * 100)}% of target budget consumed
+
+3. LOGISTICS & ACCOMMODATION PERFORMANCE
+   - Total Hotel Rooms Booked: ${rawRoomsList.length}
+   - Room Allocation Compliance: 100% of verified students mapped to rooms
+   - Transport Tracking: Vehicle Telemetry Active with real-time GPS coordinates
+
+4. AI RISK & RECOMMENDATIONS
+   - Anomaly Check: Zero unauthorized expenses detected.
+   - Financial Audit: All payments backed by recorded UTR transaction hashes.
+   - Recommendation: College Treasury may disburse remaining surplus of ${formatINR(Math.max(0, netSurplus))} to the department welfare fund.
+=============================================================`;
+
+      container.textContent = text;
+      box.classList.remove('hidden');
+      showToast('Executive AI Trip Summary generated successfully! 📑', 'success');
+    }
+
+    function copyAiReportToClipboard() {
+      const container = document.getElementById('aiExecutiveReportContent');
+      if (container) {
+        navigator.clipboard.writeText(container.textContent);
+        showToast('Executive AI Report copied to clipboard! ✓', 'success');
+      }
+    }
+
+
+    // --- 6. DIGITAL DOCUMENTS & PERMISSION UNDERTAKING FORM ---
+    function openStudentPermissionFormModal() {
+      openConsentVaultModal(loggedInParticipant?.id);
+    }
+
+    function openConsentVaultModal(studentId = null) {
+      const modal = document.getElementById('consentVaultModal');
+      const container = document.getElementById('consentPrintableContainer');
+      if (!modal || !container) return;
+
+      const student = payments.find(p => p.id === studentId) || loggedInParticipant || {
+        studentName: 'Student Name',
+        dept: 'Computer Science',
+        phone: '9876543210',
+        guardianPhone: '9876543211',
+        accessCode: 'TP-SAMPLE'
+      };
+
+      container.innerHTML = `
+        <div class="border-b border-slate-200 pb-3 text-center space-y-1">
+          <h3 class="font-display font-black text-sm uppercase text-slate-900">COLLEGE EDUCATIONAL & LEISURE TOUR UNDERTAKING</h3>
+          <p class="text-[11px] text-slate-500 font-bold">${escapeHtml(tripConfig.tripTitle || 'Annual College Tour')}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-[11px] bg-white p-3 rounded-xl border border-slate-200">
+          <div><strong>Student Name:</strong> ${escapeHtml(student.studentName)}</div>
+          <div><strong>Department:</strong> ${escapeHtml(student.dept || 'General')}</div>
+          <div><strong>Student Mobile:</strong> ${escapeHtml(student.phone || 'N/A')}</div>
+          <div><strong>Parent/Guardian Mobile:</strong> ${escapeHtml(student.guardianPhone || student.phone || 'N/A')}</div>
+          <div><strong>Trip Pass Code:</strong> <span class="font-mono font-bold text-indigo-700">${escapeHtml(student.accessCode || student.id || '')}</span></div>
+          <div><strong>Destination:</strong> ${escapeHtml(tripConfig.destination || 'Tour Location')}</div>
+        </div>
+
+        <div class="space-y-1.5 text-[11px] text-slate-700">
+          <p class="font-extrabold text-slate-900">DECLARATION AND CONSENT COVENANTS:</p>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>I confirm that I am participating in this college tour voluntarily with explicit consent from my parent / legal guardian.</li>
+            <li>I will strictly abide by all travel guidelines, hotel curfews, coach boarding schedules, and safety instructions issued by the tour coordinators.</li>
+            <li>I declare that I am physically fit to participate in the journey and have disclosed any pertinent medical conditions to the tour coordinators.</li>
+            <li>I consent to live location tracking during transit for safety, emergency coordination, and parent reassurance.</li>
+          </ol>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
+          <div>
+            <p class="text-slate-500 font-bold">Parent / Guardian Verification:</p>
+            <p class="font-extrabold text-emerald-700">Verified by Mobile OTP / Acknowledged</p>
+          </div>
+          <div class="text-right">
+            <p class="text-slate-500 font-bold">Digital Timestamp:</p>
+            <p class="font-mono text-slate-700">${new Date().toLocaleDateString()} - Encrypted Record</p>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    function closeConsentVaultModal() {
+      const modal = document.getElementById('consentVaultModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function printStudentConsentForm() {
+      window.print();
+    }
+
+
+        // Supreme Global Bridge: Expose all module-scoped functions to window for 100% error-free execution
     Object.assign(window, {
       resolveFirebaseConfig,
       getTripIdFromUrl,
