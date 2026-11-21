@@ -11679,25 +11679,11 @@
       allTripVendors = rawVendorsList.filter(v => (v.tripId || 'default') === currentTripId);
       allLostFoundItems = rawLostFoundList.filter(i => (i.tripId || 'default') === currentTripId);
 
-      // Cloud sync vendors collection (Feature 158)
-      try {
-        const vendorsCol = collection(db, 'artifacts', appId, 'public', 'data', 'trip_vendors');
-        onSnapshot(vendorsCol, (snap) => {
-          allTripVendors = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderVendorsHub();
-          if (typeof renderUserHotelsModal === "function") renderUserHotelsModal();
-        });
-      } catch (eVendors) { console.warn('Vendors listener error:', eVendors); }
-
-      // Cloud sync lost and found collection (Feature 160)
-      try {
-        const lfCol = collection(db, 'artifacts', appId, 'public', 'data', 'trip_lost_found');
-        onSnapshot(lfCol, (snap) => {
-          allLostFoundItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderLostFoundHub();
-          if (typeof renderUserLostFoundModal === "function") renderUserLostFoundModal();
-        });
-      } catch (eLf) { console.warn('Lost and found listener error:', eLf); }
+      // Render vendor & lost/found views scoped to active trip
+      if (typeof renderVendorsHub === 'function') renderVendorsHub();
+      if (typeof renderUserHotelsModal === 'function') renderUserHotelsModal();
+      if (typeof renderLostFoundHub === 'function') renderLostFoundHub();
+      if (typeof renderUserLostFoundModal === 'function') renderUserLostFoundModal();
 
       // Cloud sync notifications collection
       notifications = rawNotifList.filter(n => (n.tripId || 'default') === currentTripId);
@@ -21044,6 +21030,10 @@ Thank you!`;
       filterAndRenderAllTripData();
       updateActiveTripUI();
       renderTripsListInModal();
+      if (isAdminLoggedIn && (currentAdminRole === 'boss' || currentAdminRole === 'super_admin')) {
+        if (typeof updateBossGlobalKPIs === 'function') updateBossGlobalKPIs();
+        if (typeof renderBossOperationsHub === 'function') renderBossOperationsHub();
+      }
 
       const activeTrip = allTrips.find(t => t.id === currentTripId);
       showToast(`Active Trip: ${activeTrip?.tripTitle || currentTripId}`, 'info');
@@ -37155,7 +37145,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
         return;
       }
 
-      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
       const assignedIds = new Set();
       tripRooms.forEach(r => {
         (r.assignedStudents || []).forEach(st => assignedIds.add(st.id || st));
@@ -37190,7 +37180,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       const room = rawRoomsList.find(r => r.id === roomId);
       if (!room) return;
 
-      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
       const assignedIds = new Set();
       rawRoomsList.forEach(r => {
         (r.assignedStudents || []).forEach(st => assignedIds.add(st.id || st));
@@ -37301,7 +37291,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       const duesCountBadge = document.getElementById('splitPendingCountBadge');
 
       const tripAmount = Number(tripConfig.tripAmount) || 1500;
-      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
       const verifiedCount = verifiedStudents.length;
 
       const totalIncurred = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
@@ -37396,7 +37386,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
 
     function exportExpenseSplitReport() {
       const tripAmount = Number(tripConfig.tripAmount) || 1500;
-      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
       const totalIncurred = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
       const perStudentCost = verifiedStudents.length > 0 ? Math.round(totalIncurred / verifiedStudents.length) : 0;
 
@@ -37439,7 +37429,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       }
 
       if (sel) {
-        const verified = payments.filter(p => p.status === 'Approved');
+        const verified = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
         let options = '<option value="all">📢 Broadcast to All Registered Guardians (' + verified.length + ' Students)</option>';
         verified.forEach(s => {
           options += `<option value="${s.id}">${escapeHtml(s.studentName)} (Guardian: ${escapeHtml(s.guardianPhone || s.phone || 'N/A')})</option>`;
@@ -37563,7 +37553,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       const container = document.getElementById('aiExecutiveReportContent');
       if (!box || !container) return;
 
-      const verifiedStudents = payments.filter(p => p.status === 'Approved');
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
       const totalIncurred = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
       const totalCollected = verifiedStudents.reduce((acc, p) => acc + (Number(p.amountPaid) || 0), 0);
       const netSurplus = totalCollected - totalIncurred;
@@ -38383,6 +38373,16 @@ Generated: ${new Date().toLocaleString()}
       renderBossSecurityHub,
       renderBossLoginHistoryTable,
       executeBossDirectPasswordReset,
+      openQuickTripCapacityModal,
+      closeQuickTripCapacityModal,
+      saveQuickTripCapacity,
+      syncTripDetailsWithCloud,
+      setCoachManifestJourneyFilter,
+      computeAttendanceIntegrityHash,
+      updateGpsUIState,
+      listenToGpsTelemetry,
+      listenToRooms,
+      updateStudentRoomAllocationView,
       restoreSessionsFromStorage,
       initApp
     });
