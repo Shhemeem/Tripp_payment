@@ -1038,6 +1038,7 @@
                   <option value="Google Pay" selected>1. Google Pay (GPay) — Default</option>
                   <option value="PhonePe">2. PhonePe</option>
                   <option value="Paytm">3. Paytm</option>
+                  <option value="Cash to coordinator">4. Cash to coordinator</option>
                 </select>
               </div>
 
@@ -1136,6 +1137,7 @@
                     <option value="Google Pay" selected>1. Google Pay (GPay) — Default</option>
                     <option value="PhonePe">2. PhonePe</option>
                     <option value="Paytm">3. Paytm</option>
+                    <option value="Cash to coordinator">4. Cash to coordinator</option>
                   </select>
                 </div>
 
@@ -8862,7 +8864,8 @@
               <option value="Google Pay" selected>Google Pay</option>
               <option value="PhonePe">PhonePe</option>
               <option value="Paytm">Paytm</option>
-              <option value="Cash">Cash to Coordinator</option>
+              <option value="Cash to coordinator">Cash to Coordinator</option>
+              <option value="Cash">Cash</option>
             </select>
           </div>
           <div>
@@ -11782,7 +11785,7 @@
 
     function checkDuplicateUtr(utr, excludeStudentId = null) {
       const clean = normalizeUtr(utr);
-      if (!clean || clean.length < 6) return null;
+      if (!clean || clean.length < 6 || clean.startsWith('CASH')) return null;
 
       for (const s of payments) {
         if (excludeStudentId && s.id === excludeStudentId) continue;
@@ -11825,7 +11828,7 @@
       const errorText = document.getElementById(errorElementId + 'Text');
       if (!errorBox || !errorText) return;
 
-      if (!clean || clean.length < 6) {
+      if (!clean || clean.length < 6 || clean.startsWith('CASH')) {
         errorBox.classList.add('hidden');
         return;
       }
@@ -15150,10 +15153,35 @@
 
     function syncSelectedAppFromDropdown(val) {
       selectedUpiApp = val || 'Google Pay';
+      const isCash = selectedUpiApp.toLowerCase().includes('cash');
       const gpayText = document.getElementById('gpayDefaultBtnText');
-      if (gpayText && selectedUpiApp === 'Google Pay') {
-        const amt = getCurrentPayableAmount();
-        gpayText.textContent = `Pay ${formatINR(amt)} with Google Pay`;
+      const amt = getCurrentPayableAmount();
+      if (gpayText) {
+        if (isCash) {
+          gpayText.textContent = `Pay ${formatINR(amt)} via Cash to Coordinator`;
+        } else if (selectedUpiApp === 'Google Pay') {
+          gpayText.textContent = `Pay ${formatINR(amt)} with Google Pay`;
+        } else {
+          gpayText.textContent = `Pay ${formatINR(amt)} with ${selectedUpiApp}`;
+        }
+      }
+
+      // Update UTR input placeholder and hints dynamically
+      const inpUtr = document.getElementById('inpUtr');
+      if (inpUtr) {
+        if (isCash) {
+          inpUtr.placeholder = 'Optional for cash (e.g. Handed to Coordinator)';
+        } else {
+          inpUtr.placeholder = 'e.g. 423512345678 (12-digit number)';
+        }
+      }
+      const balUtr = document.getElementById('balUtrInput');
+      if (balUtr) {
+        if (isCash) {
+          balUtr.placeholder = 'Optional for cash (e.g. Handed to Coordinator)';
+        } else {
+          balUtr.placeholder = 'e.g. 423512345678';
+        }
       }
     }
 
@@ -15249,6 +15277,12 @@
         return;
       }
 
+      if (appName && appName.toLowerCase().includes('cash')) {
+        showToast('Cash to coordinator selected. Please fill and submit the form below.', 'info');
+        document.getElementById('studentPayForm')?.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
       // Synchronize input dropdowns
       const inpApp = document.getElementById('inpApp');
       if (inpApp && appName !== 'Universal') inpApp.value = appName;
@@ -15330,7 +15364,12 @@
       }
       const paymentApp = document.getElementById('inpApp').value || 'Google Pay';
       const userRemarks = document.getElementById('inpRemarks').value.trim();
-      const utr = (document.getElementById('inpUtr')?.value || '').trim();
+      let utr = (document.getElementById('inpUtr')?.value || '').trim();
+      const isCash = paymentApp.toLowerCase().includes('cash');
+
+      if (isCash && !utr) {
+        utr = 'CASH-' + Date.now().toString(36).toUpperCase();
+      }
 
       if (!studentName || !department || cleanPhone.length < 10) {
         showToast('Please enter your Full Name, Department, and valid 10-digit mobile number.', 'error');
@@ -15373,7 +15412,7 @@
       }
 
       // 5. Check Duplicate UTR (Feature 36)
-      if (utr) {
+      if (utr && !isCash) {
         const existingRecordForUtr = payments.find(p => normalizePhone(p.phone) === cleanPhone);
         const dupUtr = checkDuplicateUtr(utr, existingRecordForUtr ? existingRecordForUtr.id : null);
         if (dupUtr) {
@@ -15659,9 +15698,14 @@
         return;
       }
       const app = document.getElementById('balAppInput').value;
-      const balUtr = (document.getElementById('balUtrInput')?.value || '').trim();
+      let balUtr = (document.getElementById('balUtrInput')?.value || '').trim();
+      const isCash = app.toLowerCase().includes('cash');
 
-      if (balUtr) {
+      if (isCash && !balUtr) {
+        balUtr = 'CASH-' + Date.now().toString(36).toUpperCase();
+      }
+
+      if (balUtr && !isCash) {
         const dup = checkDuplicateUtr(balUtr, selectedBalanceStudent.id);
         if (dup) {
           showToast(`Duplicate UTR: This UTR (${balUtr}) was already submitted by ${dup.studentName}.`, 'error');
@@ -20927,7 +20971,14 @@ Thank you!`;
       document.getElementById('editPhone').value = st.phone || '';
       const currentPaid = (sum.netPaid !== undefined && sum.netPaid !== null) ? sum.netPaid : (Number(st.amountPaid) || 0);
       document.getElementById('editAmountPaid').value = currentPaid;
-      document.getElementById('editApp').value = st.paymentApp || 'Google Pay';
+      const editAppSelect = document.getElementById('editApp');
+      if (editAppSelect) {
+        if (st.paymentApp && st.paymentApp.toLowerCase().includes('cash')) {
+          editAppSelect.value = 'Cash to coordinator';
+        } else {
+          editAppSelect.value = st.paymentApp || 'Google Pay';
+        }
+      }
       document.getElementById('editStatus').value = st.status || 'Verified';
       document.getElementById('editRemarks').value = st.remarks || '';
       updateAdminModalBalanceText();
