@@ -2718,13 +2718,19 @@
               <div>
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-300">Phase 2 • Accommodation Management</span>
                 <h4 class="text-lg font-black font-display mt-0.5">Hotel Room Allocation Matrix & Capacity</h4>
-                <p class="text-xs text-slate-300">Assign verified students to hotel rooms, track occupancy rates, and monitor check-in/check-out status.</p>
+                <p class="text-xs text-slate-300">Assign verified students to hotel rooms, track occupancy rates, transfer occupants, and monitor check-in/check-out status.</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <button type="button" onclick="openAddRoomModal()"
                   class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                   <i data-lucide="plus" class="w-4 h-4"></i>
                   <span>Add Room</span>
+                </button>
+                <button type="button" onclick="openBatchAddRoomsModal()"
+                  class="px-3 py-2 rounded-xl bg-teal-700/80 hover:bg-teal-600 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+                  title="Generate multiple rooms in sequence">
+                  <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                  <span>Batch Add</span>
                 </button>
                 <button type="button" onclick="autoAssignStudentsToRooms()"
                   class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
@@ -2747,8 +2753,8 @@
               </div>
             </div>
 
-            <!-- Room Capacity & Expense Stats -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <!-- Room Capacity & Allocation Stats (5 Columns) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Rooms</span>
                 <p id="roomCountTotal" class="font-display text-xl font-black text-slate-900 mt-0.5">0</p>
@@ -2764,6 +2770,32 @@
               <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Check-In Status</span>
                 <p id="roomCheckInStatusSummary" class="font-display text-xl font-black text-emerald-700 mt-0.5">0 Checked-In</p>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 col-span-2 sm:col-span-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">Unallocated</span>
+                <p id="roomUnallocatedStudentsCount" class="font-display text-xl font-black text-amber-700 mt-0.5">0 Students</p>
+              </div>
+            </div>
+
+            <!-- Rooms Search, Filter Pills & Controls Bar -->
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                  <input type="text" id="roomSearchInput" oninput="renderRoomsMatrix()" placeholder="Search room #, floor, room type, or student name..."
+                    class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-teal-500" />
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mr-1">Filter:</span>
+                  <button type="button" id="btnRoomFilterAll" onclick="setRoomFilter('all')"
+                    class="px-2.5 py-1 rounded-lg border border-teal-500 bg-teal-50 text-[11px] font-extrabold text-teal-800 transition cursor-pointer shadow-2xs">All</button>
+                  <button type="button" id="btnRoomFilterVacant" onclick="setRoomFilter('vacant')"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">Has Vacant Beds</button>
+                  <button type="button" id="btnRoomFilterFull" onclick="setRoomFilter('full')"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">Full</button>
+                  <button type="button" id="btnRoomFilterCheckedIn" onclick="setRoomFilter('checked_in')"
+                    class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">Checked-In</button>
+                </div>
               </div>
             </div>
 
@@ -11037,6 +11069,201 @@
     </div>
   </div>
 
+  <!-- MODAL: EDIT HOTEL ROOM -->
+  <div id="editRoomModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold">
+            <i data-lucide="edit-3" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-display font-black text-base text-slate-900">Edit Hotel Room</h4>
+            <p class="text-[11px] text-slate-500">Modify room details, type, or capacity</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeEditRoomModal()" class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleEditRoomSubmit(event)" class="space-y-3.5">
+        <input type="hidden" id="editRoomId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Room Number *</label>
+            <input type="text" id="editRoomNumber" required
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Floor</label>
+            <input type="text" id="editRoomFloor" placeholder="e.g. 1st Floor"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Room Type</label>
+            <select id="editRoomType" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white">
+              <option value="Deluxe AC Quad">Deluxe AC Quad (4 Beds)</option>
+              <option value="Deluxe AC Triple">Deluxe AC Triple (3 Beds)</option>
+              <option value="Standard Double">Standard Double (2 Beds)</option>
+              <option value="Dormitory Suite">Dormitory Suite (6 Beds)</option>
+              <option value="Single Room">Single Room (1 Bed)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bed Capacity *</label>
+            <input type="number" id="editRoomCapacity" required min="1" max="12"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Associated Hotel / Resort</label>
+          <input type="text" id="editRoomHotelName" placeholder="e.g. Misty Mountain Resort"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeEditRoomModal()"
+            class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-black shadow-sm transition cursor-pointer">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BATCH ADD HOTEL ROOMS -->
+  <div id="batchAddRoomsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-display font-black text-base text-slate-900">Batch Generate Hotel Rooms</h4>
+            <p class="text-[11px] text-slate-500">Create multiple rooms in sequence instantly</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeBatchAddRoomsModal()" class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleBatchAddRoomsSubmit(event)" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Starting Room # *</label>
+            <input type="number" id="batchStartRoomNum" required value="101" min="1" max="9999"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Number of Rooms *</label>
+            <input type="number" id="batchRoomCount" required value="5" min="1" max="50"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Floor</label>
+            <input type="text" id="batchRoomFloor" value="1st Floor" placeholder="e.g. 1st Floor"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bed Capacity *</label>
+            <input type="number" id="batchRoomCapacity" required min="1" max="10" value="4"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Room Type</label>
+          <select id="batchRoomType" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white">
+            <option value="Deluxe AC Quad">Deluxe AC Quad (4 Beds)</option>
+            <option value="Deluxe AC Triple">Deluxe AC Triple (3 Beds)</option>
+            <option value="Standard Double">Standard Double (2 Beds)</option>
+            <option value="Dormitory Suite">Dormitory Suite (6 Beds)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Hotel / Resort Name</label>
+          <input type="text" id="batchRoomHotelName" placeholder="e.g. Tour Resort"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeBatchAddRoomsModal()"
+            class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-black shadow-sm transition cursor-pointer">
+            Generate Rooms
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TRANSFER STUDENT TO ANOTHER ROOM -->
+  <div id="transferStudentRoomModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+            <i data-lucide="arrow-right-left" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="font-display font-black text-base text-slate-900">Transfer Student Room</h4>
+            <p class="text-[11px] text-slate-500">Move occupant to another room with available beds</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTransferStudentModal()" class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleTransferStudentSubmit(event)" class="space-y-4">
+        <input type="hidden" id="transferStudentId" />
+        <input type="hidden" id="transferFromRoomId" />
+
+        <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200">
+          <span class="text-[10px] font-extrabold text-indigo-600 uppercase tracking-wider block">Student</span>
+          <p id="transferStudentNameBanner" class="font-bold text-sm text-indigo-950 mt-0.5">Student Name</p>
+          <p id="transferCurrentRoomBanner" class="text-xs text-indigo-700 mt-0.5">Currently in Room: -</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Select Target Room *</label>
+          <select id="transferTargetRoomSelect" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:bg-white">
+            <!-- Injected dynamically -->
+          </select>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeTransferStudentModal()"
+            class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-sm transition cursor-pointer">
+            Transfer Now
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: PARENT / GUARDIAN COMMUNICATION DISPATCHER -->
   <div id="parentCommModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
@@ -11933,6 +12160,8 @@
       notifications = rawNotifList.filter(n => (n.tripId || 'default') === currentTripId);
       notifications.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       renderNotificationsUI();
+      if (typeof renderRoomsMatrix === 'function') renderRoomsMatrix();
+      if (typeof updateStudentRoomAllocationView === 'function') updateStudentRoomAllocationView();
       if (isAdminLoggedIn) renderNotificationsManagerUI();
 
       setCloudBadgeState('connected', 'Live Cloud');
@@ -37929,6 +38158,10 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
 
     function openAddRoomModal() {
       const modal = document.getElementById('addRoomModal');
+      const hotelInp = document.getElementById('inpRoomHotelName');
+      if (hotelInp) {
+        hotelInp.value = rawVendorsList[0]?.name || tripConfig.destination || 'Tour Resort';
+      }
       if (modal) modal.classList.remove('hidden');
     }
 
@@ -37950,6 +38183,13 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
         return;
       }
 
+      // Check if room number already exists for this trip
+      const existing = rawRoomsList.find(r => (!r.tripId || r.tripId === currentTripId) && String(r.roomNumber).trim() === roomNumber);
+      if (existing) {
+        showToast('Room ' + roomNumber + ' already exists in this trip!', 'warning');
+        return;
+      }
+
       const roomObj = {
         tripId: currentTripId,
         roomNumber,
@@ -37968,11 +38208,276 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
         rawRoomsList.push(roomObj);
         renderRoomsMatrix();
         closeAddRoomModal();
-        showToast(`Room ${roomNumber} created successfully! 🛏️`, 'success');
+        showToast('Room ' + roomNumber + ' created successfully! 🛏️', 'success');
       } catch (err) {
         console.error('Add room error:', err);
         showToast('Failed to create room in database.', 'error');
       }
+    }
+
+    // --- BATCH ADD ROOMS ---
+    function openBatchAddRoomsModal() {
+      const modal = document.getElementById('batchAddRoomsModal');
+      const hotelInp = document.getElementById('batchRoomHotelName');
+      if (hotelInp) {
+        hotelInp.value = rawVendorsList[0]?.name || tripConfig.destination || 'Tour Resort';
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeBatchAddRoomsModal() {
+      const modal = document.getElementById('batchAddRoomsModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function handleBatchAddRoomsSubmit(e) {
+      e.preventDefault();
+      const startNum = parseInt(document.getElementById('batchStartRoomNum')?.value, 10) || 101;
+      const count = parseInt(document.getElementById('batchRoomCount')?.value, 10) || 5;
+      const floor = (document.getElementById('batchRoomFloor')?.value || '').trim();
+      const roomType = document.getElementById('batchRoomType')?.value || 'Deluxe AC Quad';
+      const capacity = Number(document.getElementById('batchRoomCapacity')?.value) || 4;
+      const hotelName = (document.getElementById('batchRoomHotelName')?.value || '').trim() || 'Tour Resort';
+
+      if (count <= 0 || count > 50) {
+        showToast('Please enter a room count between 1 and 50.', 'error');
+        return;
+      }
+
+      showToast('Generating ' + count + ' rooms...', 'info');
+      let createdCount = 0;
+
+      for (let i = 0; i < count; i++) {
+        const rNum = String(startNum + i);
+        const existing = rawRoomsList.find(r => (!r.tripId || r.tripId === currentTripId) && String(r.roomNumber).trim() === rNum);
+        if (existing) continue;
+
+        const roomObj = {
+          tripId: currentTripId,
+          roomNumber: rNum,
+          floor,
+          roomType,
+          capacity,
+          hotelName,
+          assignedStudents: [],
+          checkInStatus: 'Pending',
+          createdAt: Date.now() + i
+        };
+
+        try {
+          const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'trip_rooms'), roomObj);
+          roomObj.id = docRef.id;
+          rawRoomsList.push(roomObj);
+          createdCount++;
+        } catch (err) {
+          console.warn('Batch add room error:', err);
+        }
+      }
+
+      renderRoomsMatrix();
+      closeBatchAddRoomsModal();
+      showToast('Successfully generated ' + createdCount + ' rooms! 🛏️', 'success');
+    }
+
+    // --- EDIT ROOM ---
+    function openEditRoomModal(roomId) {
+      const room = rawRoomsList.find(r => r.id === roomId);
+      if (!room) return;
+
+      const modal = document.getElementById('editRoomModal');
+      const idInp = document.getElementById('editRoomId');
+      const numInp = document.getElementById('editRoomNumber');
+      const floorInp = document.getElementById('editRoomFloor');
+      const typeInp = document.getElementById('editRoomType');
+      const capInp = document.getElementById('editRoomCapacity');
+      const hotelInp = document.getElementById('editRoomHotelName');
+
+      if (idInp) idInp.value = room.id;
+      if (numInp) numInp.value = room.roomNumber || '';
+      if (floorInp) floorInp.value = room.floor || '';
+      if (typeInp) typeInp.value = room.roomType || 'Deluxe AC Quad';
+      if (capInp) capInp.value = room.capacity || 4;
+      if (hotelInp) hotelInp.value = room.hotelName || '';
+
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeEditRoomModal() {
+      const modal = document.getElementById('editRoomModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function handleEditRoomSubmit(e) {
+      e.preventDefault();
+      const roomId = document.getElementById('editRoomId')?.value;
+      const room = rawRoomsList.find(r => r.id === roomId);
+      if (!room) return;
+
+      const roomNumber = (document.getElementById('editRoomNumber')?.value || '').trim();
+      const floor = (document.getElementById('editRoomFloor')?.value || '').trim();
+      const roomType = document.getElementById('editRoomType')?.value || 'Deluxe AC Quad';
+      const capacity = Number(document.getElementById('editRoomCapacity')?.value) || 4;
+      const hotelName = (document.getElementById('editRoomHotelName')?.value || '').trim() || 'Tour Resort';
+
+      const currentOccupants = (room.assignedStudents || []).length;
+      if (capacity < currentOccupants) {
+        showToast('Capacity cannot be less than currently assigned occupants (' + currentOccupants + ')!', 'error');
+        return;
+      }
+
+      room.roomNumber = roomNumber;
+      room.floor = floor;
+      room.roomType = roomType;
+      room.capacity = capacity;
+      room.hotelName = hotelName;
+
+      renderRoomsMatrix();
+      updateStudentRoomAllocationView();
+      closeEditRoomModal();
+
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', room.id), {
+          roomNumber,
+          floor,
+          roomType,
+          capacity,
+          hotelName,
+          updatedAt: Date.now()
+        });
+        showToast('Room ' + roomNumber + ' updated successfully! ✓', 'success');
+      } catch (err) {
+        console.error('Update room error:', err);
+      }
+    }
+
+    // --- TRANSFER STUDENT TO ANOTHER ROOM ---
+    function openTransferStudentModal(fromRoomId, studentId) {
+      const room = rawRoomsList.find(r => r.id === fromRoomId);
+      if (!room) return;
+
+      const student = (room.assignedStudents || []).find(s => (s.id || s) === studentId);
+      if (!student) return;
+
+      const modal = document.getElementById('transferStudentRoomModal');
+      const stIdInp = document.getElementById('transferStudentId');
+      const fromIdInp = document.getElementById('transferFromRoomId');
+      const nameBanner = document.getElementById('transferStudentNameBanner');
+      const roomBanner = document.getElementById('transferCurrentRoomBanner');
+      const targetSelect = document.getElementById('transferTargetRoomSelect');
+
+      if (stIdInp) stIdInp.value = student.id || studentId;
+      if (fromIdInp) fromIdInp.value = room.id;
+      if (nameBanner) nameBanner.textContent = student.name || student;
+      if (roomBanner) roomBanner.textContent = 'Currently in Room: ' + room.roomNumber + ' (' + (room.floor || 'Standard') + ')';
+
+      // Populate target rooms that have vacant beds
+      if (targetSelect) {
+        const tripRooms = rawRoomsList.filter(r => (!r.tripId || r.tripId === currentTripId) && r.id !== fromRoomId);
+        const options = [];
+
+        tripRooms.forEach(r => {
+          const occ = (r.assignedStudents || []).length;
+          const cap = Number(r.capacity) || 4;
+          const vacant = cap - occ;
+          if (vacant > 0) {
+            options.push('<option value="' + r.id + '">Room ' + escapeHtml(r.roomNumber) + ' (' + escapeHtml(r.roomType || 'Standard') + ' - ' + vacant + ' beds free)</option>');
+          }
+        });
+
+        if (options.length === 0) {
+          targetSelect.innerHTML = '<option value="" disabled selected>No other rooms have vacant beds! Please add a room or adjust capacities.</option>';
+        } else {
+          targetSelect.innerHTML = options.join('');
+        }
+      }
+
+      if (modal) modal.classList.remove('hidden');
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    function closeTransferStudentModal() {
+      const modal = document.getElementById('transferStudentRoomModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function handleTransferStudentSubmit(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('transferStudentId')?.value;
+      const fromRoomId = document.getElementById('transferFromRoomId')?.value;
+      const toRoomId = document.getElementById('transferTargetRoomSelect')?.value;
+
+      if (!studentId || !fromRoomId || !toRoomId) {
+        showToast('Please select a target room.', 'warning');
+        return;
+      }
+
+      const fromRoom = rawRoomsList.find(r => r.id === fromRoomId);
+      const toRoom = rawRoomsList.find(r => r.id === toRoomId);
+
+      if (!fromRoom || !toRoom) return;
+
+      const stObj = (fromRoom.assignedStudents || []).find(s => (s.id || s) === studentId);
+      if (!stObj) return;
+
+      const toAssigned = toRoom.assignedStudents || [];
+      const toCap = Number(toRoom.capacity) || 4;
+      if (toAssigned.length >= toCap) {
+        showToast('Target room is already full!', 'error');
+        return;
+      }
+
+      // Remove from source room
+      fromRoom.assignedStudents = (fromRoom.assignedStudents || []).filter(s => (s.id || s) !== studentId);
+
+      // Add to target room
+      if (!toRoom.assignedStudents) toRoom.assignedStudents = [];
+      toRoom.assignedStudents.push({
+        id: stObj.id || studentId,
+        name: stObj.name || stObj,
+        department: stObj.department || stObj.dept || '',
+        phone: stObj.phone || '',
+        assignedAt: Date.now()
+      });
+
+      renderRoomsMatrix();
+      updateStudentRoomAllocationView();
+      closeTransferStudentModal();
+
+      try {
+        await Promise.all([
+          updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', fromRoom.id), {
+            assignedStudents: fromRoom.assignedStudents,
+            updatedAt: Date.now()
+          }),
+          updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', toRoom.id), {
+            assignedStudents: toRoom.assignedStudents,
+            updatedAt: Date.now()
+          })
+        ]);
+        showToast('Transferred student to Room ' + toRoom.roomNumber + '! 🛏️', 'success');
+      } catch (err) {
+        console.error('Transfer error:', err);
+      }
+    }
+
+    // --- FILTER & RENDER ROOMS MATRIX ---
+    let currentRoomStatusFilter = 'all'; // 'all' | 'vacant' | 'full' | 'checked_in'
+
+    function setRoomFilter(filter) {
+      currentRoomStatusFilter = filter;
+      const filters = ['all', 'vacant', 'full', 'checked_in'];
+      filters.forEach(f => {
+        const id = 'btnRoomFilter' + (f === 'checked_in' ? 'CheckedIn' : f.charAt(0).toUpperCase() + f.slice(1));
+        const el = document.getElementById(id);
+        if (el) {
+          if (f === filter) {
+            el.className = 'px-2.5 py-1 rounded-lg border border-teal-500 bg-teal-50 text-[11px] font-extrabold text-teal-800 transition cursor-pointer shadow-2xs';
+          } else {
+            el.className = 'px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer';
+          }
+        }
+      });
+      renderRoomsMatrix();
     }
 
     function renderRoomsMatrix() {
@@ -37981,9 +38486,18 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       const capEl = document.getElementById('roomBedCapacityTotal');
       const occEl = document.getElementById('roomOccupancyRate');
       const checkInEl = document.getElementById('roomCheckInStatusSummary');
+      const unallocEl = document.getElementById('roomUnallocatedStudentsCount');
 
       const tripRooms = rawRoomsList.filter(r => !r.tripId || r.tripId === currentTripId);
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
 
+      // Calculate all assigned IDs
+      const assignedIds = new Set();
+      tripRooms.forEach(r => {
+        (r.assignedStudents || []).forEach(st => assignedIds.add(st.id || st));
+      });
+
+      const unallocatedCount = verifiedStudents.filter(p => !assignedIds.has(p.id)).length;
       const totalRooms = tripRooms.length;
       const totalCapacity = tripRooms.reduce((acc, r) => acc + (Number(r.capacity) || 0), 0);
       const totalAssigned = tripRooms.reduce((acc, r) => acc + (Array.isArray(r.assignedStudents) ? r.assignedStudents.length : 0), 0);
@@ -37991,18 +38505,68 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       const occPct = totalCapacity > 0 ? Math.round((totalAssigned / totalCapacity) * 100) : 0;
 
       if (countEl) countEl.textContent = totalRooms;
-      if (capEl) capEl.textContent = `${totalCapacity} Beds`;
-      if (occEl) occEl.textContent = `${occPct}% (${totalAssigned}/${totalCapacity})`;
-      if (checkInEl) checkInEl.textContent = `${checkedInCount} / ${totalRooms} Rooms`;
+      if (capEl) capEl.textContent = totalCapacity + ' Beds';
+      if (occEl) occEl.textContent = occPct + '% (' + totalAssigned + '/' + totalCapacity + ')';
+      if (checkInEl) checkInEl.textContent = checkedInCount + ' / ' + totalRooms + ' Rooms';
+      if (unallocEl) {
+        unallocEl.textContent = unallocatedCount + ' Students';
+        unallocEl.className = unallocatedCount === 0
+          ? 'font-display text-xl font-black text-emerald-700 mt-0.5'
+          : 'font-display text-xl font-black text-amber-700 mt-0.5';
+      }
 
       if (!container) return;
 
       if (tripRooms.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 py-8 col-span-full text-center">No hotel rooms created yet. Click "Add Room" above to set up room numbers and allocate students.</p>';
+        container.innerHTML = '<div class="py-12 col-span-full text-center space-y-2 bg-slate-50 border border-dashed border-slate-200 rounded-3xl p-6">' +
+          '<i data-lucide="bed-double" class="w-8 h-8 text-slate-300 mx-auto"></i>' +
+          '<h5 class="text-sm font-bold text-slate-700">No hotel rooms configured yet</h5>' +
+          '<p class="text-xs text-slate-400">Click "Add Room" or "Batch Add" to set up rooms and allocate students.</p>' +
+        '</div>';
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
         return;
       }
 
-      container.innerHTML = tripRooms.map(room => {
+      const query = (document.getElementById('roomSearchInput')?.value || '').toLowerCase().trim();
+
+      // Apply search and status filter
+      let filtered = tripRooms.filter(room => {
+        const assigned = Array.isArray(room.assignedStudents) ? room.assignedStudents : [];
+        const cap = Number(room.capacity) || 4;
+        const isFull = assigned.length >= cap;
+
+        // Status Filter
+        if (currentRoomStatusFilter === 'vacant' && isFull) return false;
+        if (currentRoomStatusFilter === 'full' && !isFull) return false;
+        if (currentRoomStatusFilter === 'checked_in' && room.checkInStatus !== 'Checked-In') return false;
+
+        // Query Filter
+        if (query) {
+          const matchNum = String(room.roomNumber || '').toLowerCase().includes(query);
+          const matchFloor = String(room.floor || '').toLowerCase().includes(query);
+          const matchType = String(room.roomType || '').toLowerCase().includes(query);
+          const matchHotel = String(room.hotelName || '').toLowerCase().includes(query);
+          const matchStudent = assigned.some(st => (st.name || st || '').toLowerCase().includes(query));
+          return matchNum || matchFloor || matchType || matchHotel || matchStudent;
+        }
+
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="py-8 col-span-full text-center text-xs text-slate-400">No rooms match the selected filter. Try clearing your search.</div>';
+        return;
+      }
+
+      // Sort by room number numerically where possible
+      filtered.sort((a, b) => {
+        const numA = parseInt(a.roomNumber, 10);
+        const numB = parseInt(b.roomNumber, 10);
+        if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+        return String(a.roomNumber).localeCompare(String(b.roomNumber));
+      });
+
+      container.innerHTML = filtered.map(room => {
         const assigned = Array.isArray(room.assignedStudents) ? room.assignedStudents : [];
         const cap = Number(room.capacity) || 4;
         const isFull = assigned.length >= cap;
@@ -38011,9 +38575,9 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
           : (room.checkInStatus === 'Checked-Out' ? 'bg-slate-100 text-slate-600 border-slate-300' : 'bg-amber-100 text-amber-800 border-amber-300');
 
         return `
-          <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-3 transition hover:shadow-md">
+          <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 transition hover:shadow-md">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-mono font-black text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
                   Room ${escapeHtml(room.roomNumber)}
                 </span>
@@ -38021,7 +38585,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
               </div>
               <button type="button" onclick="toggleRoomCheckInStatus('${room.id}')"
                 class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition cursor-pointer ${checkInClass}"
-                title="Click to toggle check-in / check-out status">
+                title="Click to toggle check-in status (Pending / Checked-In / Checked-Out)">
                 ${room.checkInStatus || 'Pending'}
               </button>
             </div>
@@ -38048,6 +38612,8 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-900 text-xs font-bold border border-teal-200/80 shadow-2xs">
                     <span>${escapeHtml(st.name || st)}</span>
                     ${(st.department || st.dept) ? `<span class="text-[9px] font-extrabold px-1 py-0.2 rounded bg-teal-100 text-teal-800">${escapeHtml(st.department || st.dept)}</span>` : ''}
+                    <button type="button" onclick="openTransferStudentModal('${room.id}', '${st.id || st}')"
+                      class="text-teal-600 hover:text-indigo-600 font-bold text-xs ml-0.5 cursor-pointer" title="Move student to another room">⇄</button>
                     <button type="button" onclick="removeStudentFromRoom('${room.id}', '${st.id || st}')"
                       class="text-teal-400 hover:text-rose-600 font-black text-sm ml-0.5 cursor-pointer" title="Remove student from room">&times;</button>
                   </span>
@@ -38061,6 +38627,10 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
                 class="flex-1 py-2 rounded-xl ${isFull ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-teal-600 hover:bg-teal-500 text-white cursor-pointer'} text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
                 <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                 <span>${isFull ? 'Room Full' : 'Assign Student'}</span>
+              </button>
+              <button type="button" onclick="openEditRoomModal('${room.id}')"
+                class="p-2 rounded-xl hover:bg-teal-50 text-slate-400 hover:text-teal-700 transition cursor-pointer" title="Edit Room Details">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
               </button>
               <button type="button" onclick="deleteRoom('${room.id}')"
                 class="p-2 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition cursor-pointer" title="Delete Room">
@@ -38088,10 +38658,11 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
           checkInStatus: nextStatus,
           updatedAt: Date.now()
         });
-        showToast(`Room ${room.roomNumber} status: ${nextStatus}`, 'info');
+        showToast('Room ' + room.roomNumber + ' status: ' + nextStatus, 'info');
       } catch (e) { }
     }
 
+    // --- ASSIGN STUDENT MODAL ---
     function openAssignStudentToRoomModal(roomId) {
       activeAssignRoomId = roomId;
       const room = rawRoomsList.find(r => r.id === roomId);
@@ -38108,21 +38679,22 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
 
       const assigned = Array.isArray(room.assignedStudents) ? room.assignedStudents : [];
       const cap = Number(room.capacity) || 4;
+      const vacant = Math.max(0, cap - assigned.length);
 
-      if (titleEl) titleEl.textContent = `Assign Students: Room ${room.roomNumber}`;
-      if (subEl) subEl.textContent = `${room.roomType || 'Standard'} • ${room.hotelName || 'Tour Resort'}`;
-      if (bedsText) bedsText.textContent = `${assigned.length} of ${cap} Beds Occupied (${cap - assigned.length} Open)`;
-      if (hotelText) hotelText.textContent = `${room.floor || 'Standard Floor'} • ${room.hotelName || 'Resort'}`;
+      if (titleEl) titleEl.textContent = 'Assign Students: Room ' + room.roomNumber;
+      if (subEl) subEl.textContent = (room.roomType || 'Standard') + ' • ' + (room.hotelName || 'Tour Resort');
+      if (bedsText) bedsText.textContent = assigned.length + ' of ' + cap + ' Beds Occupied (' + vacant + ' Open)';
+      if (hotelText) hotelText.textContent = (room.floor || 'Standard Floor') + ' • ' + (room.hotelName || 'Resort');
       if (statusBadge) {
-        statusBadge.textContent = assigned.length >= cap ? 'Full' : `${cap - assigned.length} Beds Available`;
-        statusBadge.className = assigned.length >= cap ? 'px-2 py-0.5 rounded-full font-bold text-[10px] bg-rose-100 text-rose-800' : 'px-2 py-0.5 rounded-full font-bold text-[10px] bg-white border border-teal-300 text-teal-800';
+        statusBadge.textContent = vacant === 0 ? 'Full' : vacant + ' Beds Available';
+        statusBadge.className = vacant === 0 ? 'px-2 py-0.5 rounded-full font-bold text-[10px] bg-rose-100 text-rose-800' : 'px-2 py-0.5 rounded-full font-bold text-[10px] bg-white border border-teal-300 text-teal-800';
       }
 
       if (searchInput) searchInput.value = '';
 
       if (deptSelect) {
         const depts = Array.from(new Set(payments.map(p => p.department).filter(Boolean))).sort();
-        deptSelect.innerHTML = '<option value="All">All Departments</option>' + depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        deptSelect.innerHTML = '<option value="All">All Departments</option>' + depts.map(d => '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>').join('');
       }
 
       renderAssignStudentList();
@@ -38145,7 +38717,12 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
 
       const assigned = Array.isArray(room.assignedStudents) ? room.assignedStudents : [];
       const cap = Number(room.capacity) || 4;
-      const isFull = assigned.length >= cap;
+      const vacant = Math.max(0, cap - assigned.length);
+
+      if (vacant === 0) {
+        container.innerHTML = '<div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center"><p class="text-xs font-bold text-slate-700">Room is currently full (' + cap + '/' + cap + ' beds occupied).</p><p class="text-[11px] text-slate-400 mt-1">Remove an occupant to allocate new students.</p></div>';
+        return;
+      }
 
       const allAssignedIds = new Set();
       rawRoomsList.forEach(r => {
@@ -38158,19 +38735,14 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       const verifiedStudents = payments.filter(p => (p.status === 'Verified' || p.status === 'Approved') && !allAssignedIds.has(p.id));
 
       let filtered = verifiedStudents.filter(s => {
-        const matchDept = selectedDept === 'All' || s.department === selectedDept;
+        const matchDept = selectedDept === 'All' || (s.department || s.dept) === selectedDept;
         const matchQuery = !query ||
           (s.studentName || '').toLowerCase().includes(query) ||
           (s.phone || '').includes(query) ||
-          (s.department || '').toLowerCase().includes(query) ||
+          (s.department || s.dept || '').toLowerCase().includes(query) ||
           (s.studentRollNo || '').toLowerCase().includes(query);
         return matchDept && matchQuery;
       });
-
-      if (isFull) {
-        container.innerHTML = '<div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center"><p class="text-xs font-bold text-slate-700">Room is currently full (' + cap + '/' + cap + ' beds occupied).</p><p class="text-[11px] text-slate-400 mt-1">Remove an occupant to allocate new students.</p></div>';
-        return;
-      }
 
       if (filtered.length === 0) {
         container.innerHTML = '<div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center"><p class="text-xs font-bold text-slate-700">No unallocated students match this criteria.</p><p class="text-[11px] text-slate-400 mt-1">All verified students might already have rooms, or adjust your search filter.</p></div>';
@@ -38185,7 +38757,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
                 <span class="font-bold text-xs text-slate-900">${escapeHtml(s.studentName)}</span>
                 <span class="font-mono text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-50 border border-indigo-200 text-indigo-700">${escapeHtml(getStudentTripId(s))}</span>
               </div>
-              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(s.department || 'General')} • +91 ${escapeHtml(s.phone)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(s.department || s.dept || 'General')} • +91 ${escapeHtml(s.phone)}</p>
             </div>
             <button type="button" onclick="executeAssignStudentToActiveRoom('${s.id}')"
               class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-black flex items-center gap-1 transition shadow-2xs cursor-pointer">
@@ -38209,14 +38781,14 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       const cap = Number(room.capacity) || 4;
 
       if (room.assignedStudents.length >= cap) {
-        showToast(`Room ${room.roomNumber} is already full!`, 'error');
+        showToast('Room ' + room.roomNumber + ' is already full!', 'error');
         return;
       }
 
       room.assignedStudents.push({
         id: student.id,
         name: student.studentName,
-        department: student.department || '',
+        department: student.department || student.dept || '',
         phone: student.phone || '',
         assignedAt: Date.now()
       });
@@ -38229,7 +38801,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
           assignedStudents: room.assignedStudents,
           updatedAt: Date.now()
         });
-        showToast(`Assigned ${student.studentName} to Room ${room.roomNumber}! 🛏️`, 'success');
+        showToast('Assigned ' + student.studentName + ' to Room ' + room.roomNumber + '! 🛏️', 'success');
       } catch (err) {
         console.error('Assign student error:', err);
       }
@@ -38244,7 +38816,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     async function clearRoomAssignments(roomId) {
       const room = rawRoomsList.find(r => r.id === roomId);
       if (!room) return;
-      if (!confirm(`Are you sure you want to unassign all occupants from Room ${room.roomNumber}?`)) return;
+      if (!confirm('Are you sure you want to unassign all occupants from Room ' + room.roomNumber + '?')) return;
 
       room.assignedStudents = [];
       renderRoomsMatrix();
@@ -38255,7 +38827,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
           assignedStudents: [],
           updatedAt: Date.now()
         });
-        showToast(`All occupants unassigned from Room ${room.roomNumber}.`, 'info');
+        showToast('All occupants unassigned from Room ' + room.roomNumber + '.', 'info');
       } catch (err) {
         console.error('Clear room error:', err);
       }
@@ -38281,7 +38853,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       }
 
       // Smart Department Clustering: Sort students by Department so classmates share rooms
-      unassignedStudents.sort((a, b) => (a.department || '').localeCompare(b.department || ''));
+      unassignedStudents.sort((a, b) => (a.department || a.dept || '').localeCompare(b.department || b.dept || ''));
 
       let studentIdx = 0;
       let roomsModified = 0;
@@ -38319,7 +38891,13 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
 
       renderRoomsMatrix();
       updateStudentRoomAllocationView();
-      showToast(`Auto-assigned ${studentIdx} students across ${roomsModified} rooms! 🛏️`, 'success');
+
+      const remainingUnassigned = unassignedStudents.length - studentIdx;
+      if (remainingUnassigned > 0) {
+        showToast('Allocated ' + studentIdx + ' students across ' + roomsModified + ' rooms! (' + remainingUnassigned + ' students still unallocated due to room capacity limit)', 'warning');
+      } else {
+        showToast('Auto-assigned all ' + studentIdx + ' students across ' + roomsModified + ' rooms! 🛏️', 'success');
+      }
     }
 
     async function promptAssignStudentToRoom(roomId) {
@@ -38344,7 +38922,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     }
 
     async function deleteRoom(roomId) {
-      if (!confirm('Are you sure you want to delete this room?')) return;
+      if (!confirm('Are you sure you want to delete this room? Any allocated occupants will be unassigned.')) return;
       try {
         await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', roomId));
         rawRoomsList = rawRoomsList.filter(r => r.id !== roomId);
@@ -38378,18 +38956,37 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       const roommatesEl = document.getElementById('userRoommatesList');
       const checkInEl = document.getElementById('userRoomCheckInStatus');
 
-      const myRoom = rawRoomsList.find(r => (r.assignedStudents || []).some(st => (st.id || st) === loggedInParticipant.id));
+      // Boarding Pass Ticket Elements
+      const bpHotelSection = document.getElementById('bpHotelSection');
+      const bpHotelName = document.getElementById('bpHotelName');
+      const bpRoomNumber = document.getElementById('bpRoomNumber');
+      const bpRoomType = document.getElementById('bpRoomType');
+      const bpRoommates = document.getElementById('bpRoommates');
+      const bpHotelCheckInBadge = document.getElementById('bpHotelCheckInBadge');
+
+      const myRoom = rawRoomsList.find(r => (!r.tripId || r.tripId === currentTripId) && (r.assignedStudents || []).some(st => (st.id || st) === loggedInParticipant.id));
       if (myRoom) {
-        if (roomNumEl) roomNumEl.textContent = `Room ${myRoom.roomNumber} (${myRoom.roomType || ''})`;
         const others = (myRoom.assignedStudents || []).filter(st => (st.id || st) !== loggedInParticipant.id);
-        if (roommatesEl) {
-          roommatesEl.textContent = others.length > 0
-            ? `Roommates: ${others.map(o => o.name || o).join(', ')}`
-            : 'Solo bed occupied';
-        }
+        const roommatesText = others.length > 0
+          ? 'Roommates: ' + others.map(o => o.name || o).join(', ')
+          : 'Solo bed occupied';
+
+        if (roomNumEl) roomNumEl.textContent = 'Room ' + myRoom.roomNumber + ' (' + (myRoom.roomType || 'Standard') + ')';
+        if (roommatesEl) roommatesEl.textContent = roommatesText;
         if (checkInEl) {
           checkInEl.textContent = myRoom.checkInStatus === 'Checked-In' ? 'Checked-In ✅' : (myRoom.checkInStatus === 'Checked-Out' ? 'Checked-Out' : 'Pending Check-In');
           checkInEl.className = myRoom.checkInStatus === 'Checked-In' ? 'text-[11px] font-bold text-emerald-700' : 'text-[11px] font-bold text-amber-700';
+        }
+
+        // Sync with Boarding Pass
+        if (bpHotelSection) bpHotelSection.style.display = 'block';
+        if (bpHotelName) bpHotelName.textContent = myRoom.hotelName || 'Tour Resort';
+        if (bpRoomNumber) bpRoomNumber.textContent = 'Room ' + myRoom.roomNumber;
+        if (bpRoomType) bpRoomType.textContent = myRoom.roomType || 'Standard';
+        if (bpRoommates) bpRoommates.textContent = others.length > 0 ? others.map(o => o.name || o).join(', ') : 'Solo Bed';
+        if (bpHotelCheckInBadge) {
+          bpHotelCheckInBadge.textContent = myRoom.checkInStatus === 'Checked-In' ? 'CHECKED-IN' : 'ALLOCATED';
+          bpHotelCheckInBadge.className = myRoom.checkInStatus === 'Checked-In' ? 'text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded border border-emerald-300' : 'text-[10px] font-black bg-teal-100 text-teal-800 px-2 py-0.5 rounded border border-teal-300';
         }
       } else {
         if (roomNumEl) roomNumEl.textContent = 'Room unassigned';
@@ -38398,6 +38995,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
           checkInEl.textContent = 'Awaiting Room Allocation';
           checkInEl.className = 'text-[11px] font-bold text-slate-500';
         }
+        if (bpHotelSection) bpHotelSection.style.display = 'none';
       }
     }
 
@@ -39617,6 +40215,17 @@ Generated: ${new Date().toLocaleString()}
       handleTimelineDateChange,
       resetTimelineDateFilter,
       renderAnalyticsDailyTimeline,
+      openBatchAddRoomsModal,
+      closeBatchAddRoomsModal,
+      handleBatchAddRoomsSubmit,
+      openEditRoomModal,
+      closeEditRoomModal,
+      handleEditRoomSubmit,
+      openTransferStudentModal,
+      closeTransferStudentModal,
+      handleTransferStudentSubmit,
+      setRoomFilter,
+      toggleRoomCheckInStatus,
       initApp
     });
 
