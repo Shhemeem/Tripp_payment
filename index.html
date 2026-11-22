@@ -2339,33 +2339,79 @@
           <div
             class="expressive-card border border-slate-200 bg-white rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-2xs">
             <div>
-              <div class="flex items-center justify-between">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 class="font-display font-extrabold text-slate-900 text-base">Collection Timeline</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Recent daily inflow & submission trends</p>
+                  <h3 class="font-display font-extrabold text-slate-900 text-base flex items-center gap-2">
+                    <span>Collection Timeline</span>
+                    <span id="analyticsTimelineModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Live</span>
+                  </h3>
+                  <p id="analyticsTimelineSubtitle" class="text-xs text-slate-500 mt-0.5">Recent daily inflow & submission trends</p>
                 </div>
-                <span class="w-8 h-8 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center">
-                  <i data-lucide="calendar" class="w-4 h-4"></i>
-                </span>
+                
+                <!-- Daily vs Monthly Toggle -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start sm:self-auto">
+                  <button type="button" id="btnTimelineModeDaily" onclick="setTimelineMode('daily')"
+                    class="px-3 py-1 rounded-lg text-xs font-extrabold transition bg-indigo-600 text-white shadow-xs cursor-pointer">
+                    Daily
+                  </button>
+                  <button type="button" id="btnTimelineModeMonthly" onclick="setTimelineMode('monthly')"
+                    class="px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                    Monthly
+                  </button>
+                </div>
               </div>
 
-              <!-- Daily Collection Bar Chart -->
-              <div class="mt-6">
+              <!-- Date Range & Preset Filter Bar -->
+              <div class="mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Range:</span>
+                    <button type="button" id="btnTimelinePreset7D" onclick="setTimelinePreset('7d')"
+                      class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-white transition cursor-pointer">7D</button>
+                    <button type="button" id="btnTimelinePreset14D" onclick="setTimelinePreset('14d')"
+                      class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-white transition cursor-pointer">14D</button>
+                    <button type="button" id="btnTimelinePreset30D" onclick="setTimelinePreset('30d')"
+                      class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-white transition cursor-pointer">30D</button>
+                    <button type="button" id="btnTimelinePresetALL" onclick="setTimelinePreset('all')"
+                      class="px-2.5 py-1 rounded-lg border border-indigo-500 bg-indigo-50 text-[11px] font-extrabold text-indigo-700 transition cursor-pointer shadow-2xs">All Time</button>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <input type="date" id="timelineStartDateInput" onchange="handleTimelineDateChange()"
+                      class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" title="Start Date">
+                    <span class="text-slate-400 text-xs">→</span>
+                    <input type="date" id="timelineEndDateInput" onchange="handleTimelineDateChange()"
+                      class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" title="End Date">
+                    <button type="button" onclick="resetTimelineDateFilter()" title="Reset Date Filter"
+                      class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer">
+                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Collection Timeline Bar Chart -->
+              <div class="mt-4">
                 <div id="analyticsDailyTimelineContainer"
-                  class="h-44 flex items-end gap-2 border-b border-slate-200 pb-2">
+                  class="h-44 flex items-end gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
                   <!-- Injected dynamically -->
                 </div>
                 <div class="flex justify-between text-[10px] text-slate-400 mt-2 font-mono">
                   <span id="analyticsTimelineStartDate">Start</span>
-                  <span>Daily Collection (₹)</span>
+                  <span id="analyticsTimelineMetricLabel">Daily Collection (₹)</span>
                   <span id="analyticsTimelineEndDate">Today</span>
                 </div>
               </div>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between items-center">
-              <span>Highest Inflow Day:</span>
-              <span id="analyticsPeakDayText" class="font-bold text-slate-800">None yet</span>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <span id="analyticsPeakLabel">Highest Inflow Day:</span>
+                <span id="analyticsPeakDayText" class="font-bold text-slate-800 ml-1">None yet</span>
+              </div>
+              <div>
+                <span class="text-slate-400">Total in Period:</span>
+                <span id="analyticsTimelineTotalInflow" class="font-bold font-mono text-emerald-700 ml-1">₹0</span>
+              </div>
             </div>
           </div>
         </div>
@@ -24860,7 +24906,27 @@ Thank you!`;
     function parseJourneyDate(dateStr) {
       if (!dateStr) return null;
       if (dateStr instanceof Date) return isNaN(dateStr.getTime()) ? null : dateStr;
+      if (typeof dateStr === 'object') {
+        if (typeof dateStr.toDate === 'function') {
+          const d = dateStr.toDate();
+          return isNaN(d?.getTime()) ? null : d;
+        }
+        if (typeof dateStr.seconds === 'number') {
+          const d = new Date(dateStr.seconds * 1000);
+          return isNaN(d?.getTime()) ? null : d;
+        }
+      }
+      if (typeof dateStr === 'number') {
+        const d = new Date(dateStr < 10000000000 ? dateStr * 1000 : dateStr);
+        return isNaN(d?.getTime()) ? null : d;
+      }
       const s = String(dateStr).trim();
+      if (!s) return null;
+      if (/^\d{10,13}$/.test(s)) {
+        const num = Number(s);
+        const d = new Date(num < 10000000000 ? num * 1000 : num);
+        if (!isNaN(d.getTime())) return d;
+      }
 
       // Check YYYY-MM-DD or YYYY/MM/DD first so it parses in local time rather than UTC!
       const ymdMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
@@ -33030,73 +33096,298 @@ Guidelines:
     }
 
     // Feature 122: Daily Payment Collection Timeline
+    // Feature 122: Payment Collection Timeline (Daily & Monthly with Date Range Controls)
+    let currentTimelineMode = 'daily'; // 'daily' | 'monthly'
+    let currentTimelineStartDate = ''; // 'YYYY-MM-DD'
+    let currentTimelineEndDate = ''; // 'YYYY-MM-DD'
+    let currentTimelinePreset = 'all'; // '7d' | '14d' | '30d' | 'all' | 'custom'
+
+    function setTimelineMode(mode) {
+      currentTimelineMode = mode;
+      const btnDaily = document.getElementById('btnTimelineModeDaily');
+      const btnMonthly = document.getElementById('btnTimelineModeMonthly');
+      const subTitle = document.getElementById('analyticsTimelineSubtitle');
+      const peakLabel = document.getElementById('analyticsPeakLabel');
+      const metricLabel = document.getElementById('analyticsTimelineMetricLabel');
+
+      if (btnDaily && btnMonthly) {
+        if (mode === 'daily') {
+          btnDaily.className = 'px-3 py-1 rounded-lg text-xs font-extrabold transition bg-indigo-600 text-white shadow-xs cursor-pointer';
+          btnMonthly.className = 'px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+          if (subTitle) subTitle.textContent = 'Recent daily inflow & submission trends';
+          if (peakLabel) peakLabel.textContent = 'Highest Inflow Day:';
+          if (metricLabel) metricLabel.textContent = 'Daily Collection (₹)';
+        } else {
+          btnMonthly.className = 'px-3 py-1 rounded-lg text-xs font-extrabold transition bg-indigo-600 text-white shadow-xs cursor-pointer';
+          btnDaily.className = 'px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+          if (subTitle) subTitle.textContent = 'Monthly collection inflow & seasonal aggregation';
+          if (peakLabel) peakLabel.textContent = 'Highest Inflow Month:';
+          if (metricLabel) metricLabel.textContent = 'Monthly Collection (₹)';
+        }
+      }
+      renderAnalyticsDailyTimeline();
+    }
+
+    function setTimelinePreset(preset) {
+      currentTimelinePreset = preset;
+      const now = new Date();
+      const endStr = toIsoDateString(now);
+
+      const presets = ['7d', '14d', '30d', 'all'];
+      presets.forEach(p => {
+        const el = document.getElementById('btnTimelinePreset' + p.toUpperCase());
+        if (el) {
+          if (p === preset) {
+            el.className = 'px-2.5 py-1 rounded-lg border border-indigo-500 bg-indigo-50 text-[11px] font-extrabold text-indigo-700 transition cursor-pointer shadow-2xs';
+          } else {
+            el.className = 'px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-white transition cursor-pointer';
+          }
+        }
+      });
+
+      const startInp = document.getElementById('timelineStartDateInput');
+      const endInp = document.getElementById('timelineEndDateInput');
+
+      if (preset === '7d') {
+        const d = new Date(now.getTime() - 6 * 86400000);
+        currentTimelineStartDate = toIsoDateString(d);
+        currentTimelineEndDate = endStr;
+      } else if (preset === '14d') {
+        const d = new Date(now.getTime() - 13 * 86400000);
+        currentTimelineStartDate = toIsoDateString(d);
+        currentTimelineEndDate = endStr;
+      } else if (preset === '30d') {
+        const d = new Date(now.getTime() - 29 * 86400000);
+        currentTimelineStartDate = toIsoDateString(d);
+        currentTimelineEndDate = endStr;
+      } else if (preset === 'all') {
+        currentTimelineStartDate = '';
+        currentTimelineEndDate = '';
+      }
+
+      if (startInp) startInp.value = currentTimelineStartDate;
+      if (endInp) endInp.value = currentTimelineEndDate;
+
+      renderAnalyticsDailyTimeline();
+    }
+
+    function handleTimelineDateChange() {
+      const startInp = document.getElementById('timelineStartDateInput');
+      const endInp = document.getElementById('timelineEndDateInput');
+      currentTimelineStartDate = startInp ? startInp.value : '';
+      currentTimelineEndDate = endInp ? endInp.value : '';
+      currentTimelinePreset = 'custom';
+
+      ['7d', '14d', '30d', 'all'].forEach(p => {
+        const el = document.getElementById('btnTimelinePreset' + p.toUpperCase());
+        if (el) el.className = 'px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-white transition cursor-pointer';
+      });
+
+      renderAnalyticsDailyTimeline();
+    }
+
+    function resetTimelineDateFilter() {
+      setTimelinePreset('all');
+    }
+
     function renderAnalyticsDailyTimeline(studentList) {
       const container = document.getElementById('analyticsDailyTimelineContainer');
       const startEl = document.getElementById('analyticsTimelineStartDate');
       const endEl = document.getElementById('analyticsTimelineEndDate');
       const peakEl = document.getElementById('analyticsPeakDayText');
+      const totalInflowEl = document.getElementById('analyticsTimelineTotalInflow');
       if (!container) return;
 
-      const dailyMap = {};
-      studentList.forEach(p => {
+      const isGlobal = (currentAnalyticsScope === 'global');
+      const list = studentList || (isGlobal ? rawPaymentsList : payments);
+
+      // Collect all valid transactions robustly
+      const transactions = [];
+      list.forEach(p => {
         const sum = getStudentPaymentSummary(p);
-        (sum.installments || []).forEach(inst => {
-          if (inst.status !== 'Rejected') {
-            const ts = inst.recordedAt || p.createdAt || Date.now();
-            const dateKey = toIsoDateString(ts);
-            dailyMap[dateKey] = (dailyMap[dateKey] || 0) + (Number(inst.amount) || 0);
+        const insts = sum.installments || [];
+        if (insts.length > 0) {
+          insts.forEach(inst => {
+            if (inst.status !== 'Rejected') {
+              const ts = inst.recordedAt || p.createdAt || Date.now();
+              const d = parseJourneyDate(ts);
+              if (d) {
+                const amt = Number(inst.amount) || 0;
+                if (amt > 0) {
+                  transactions.push({
+                    amount: amt,
+                    date: d,
+                    isoDate: toIsoDateString(d),
+                    monthKey: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+                    studentName: p.studentName || 'Student',
+                    dept: p.department || p.dept || ''
+                  });
+                }
+              }
+            }
+          });
+        } else {
+          const amt = Number(p.amountPaid) || 0;
+          if (amt > 0 && p.status !== 'Rejected') {
+            const ts = p.createdAt || Date.now();
+            const d = parseJourneyDate(ts);
+            if (d) {
+              transactions.push({
+                amount: amt,
+                date: d,
+                isoDate: toIsoDateString(d),
+                monthKey: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+                studentName: p.studentName || 'Student',
+                dept: p.department || p.dept || ''
+              });
+            }
           }
-        });
-      });
-
-      const dates = Object.keys(dailyMap).sort();
-      if (dates.length === 0) {
-        container.innerHTML = `
-          <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 text-xs">
-            <i data-lucide="bar-chart" class="w-6 h-6 mb-1 text-slate-300"></i>
-            No collection transactions recorded
-          </div>
-        `;
-        if (peakEl) peakEl.textContent = 'None yet';
-        return;
-      }
-
-      const amounts = dates.map(d => dailyMap[d]);
-      const maxAmt = Math.max(...amounts, 1);
-      let peakDay = dates[0];
-      let peakVal = dailyMap[dates[0]];
-      dates.forEach(d => {
-        if (dailyMap[d] > peakVal) {
-          peakVal = dailyMap[d];
-          peakDay = d;
         }
       });
 
-      if (startEl) startEl.textContent = formatDisplayDate(dates[0]);
-      if (endEl) endEl.textContent = formatDisplayDate(dates[dates.length - 1]);
-      if (peakEl) peakEl.textContent = `${formatINR(peakVal)} on ${formatDisplayDate(peakDay)}`;
+      // Filter transactions by date range if specified
+      const filtered = transactions.filter(t => {
+        if (currentTimelineStartDate && t.isoDate < currentTimelineStartDate) return false;
+        if (currentTimelineEndDate && t.isoDate > currentTimelineEndDate) return false;
+        return true;
+      });
 
-      // Show up to the last 12 days
-      const recentDates = dates.slice(-12);
-      container.innerHTML = recentDates.map(dateKey => {
-        const amt = dailyMap[dateKey];
-        const heightPct = Math.max(10, Math.round((amt / maxAmt) * 100));
-        const isPeak = (dateKey === peakDay);
+      const totalPeriodAmount = filtered.reduce((acc, t) => acc + t.amount, 0);
+      if (totalInflowEl) totalInflowEl.textContent = formatINR(totalPeriodAmount);
 
-        return `
-          <div class="flex-1 flex flex-col items-center h-full justify-end group relative cursor-pointer" title="${formatDisplayDate(dateKey)}: ${formatINR(amt)}">
-            <div class="w-full ${isPeak ? 'bg-indigo-600' : 'bg-emerald-500 hover:bg-emerald-600'} rounded-t-md transition-all duration-300" style="height: ${heightPct}%"></div>
-            <span class="text-[9px] text-slate-500 font-mono mt-1 truncate max-w-full hidden sm:block">${dateKey.slice(8)}</span>
-            
-            <div class="absolute -top-7 bg-slate-900 text-white text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none z-10 font-mono">
-              ${formatINR(amt)}
-            </div>
+      // If no transactions in period
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 text-xs py-6">
+            <i data-lucide="bar-chart-2" class="w-7 h-7 mb-1.5 text-slate-300"></i>
+            <span class="font-bold text-slate-600">No collection transactions in selected range</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">Try adjusting the date filters or selecting "All Time"</span>
           </div>
         `;
-      }).join('');
+        if (startEl) startEl.textContent = currentTimelineStartDate ? formatDisplayDate(currentTimelineStartDate) : 'Start';
+        if (endEl) endEl.textContent = currentTimelineEndDate ? formatDisplayDate(currentTimelineEndDate) : 'End';
+        if (peakEl) peakEl.textContent = 'None';
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        return;
+      }
+
+      if (currentTimelineMode === 'monthly') {
+        // --- MONTHLY AGGREGATION ---
+        const monthlyMap = {};
+        filtered.forEach(t => {
+          if (!monthlyMap[t.monthKey]) {
+            monthlyMap[t.monthKey] = { amount: 0, count: 0, year: t.date.getFullYear(), month: t.date.getMonth() };
+          }
+          monthlyMap[t.monthKey].amount += t.amount;
+          monthlyMap[t.monthKey].count++;
+        });
+
+        const months = Object.keys(monthlyMap).sort();
+        const amounts = months.map(m => monthlyMap[m].amount);
+        const maxAmt = Math.max(...amounts, 1);
+
+        let peakMonthKey = months[0];
+        let peakVal = monthlyMap[months[0]].amount;
+        months.forEach(m => {
+          if (monthlyMap[m].amount > peakVal) {
+            peakVal = monthlyMap[m].amount;
+            peakMonthKey = m;
+          }
+        });
+
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const formatMonth = (mKey) => {
+          const parts = mKey.split('-');
+          const y = parts[0];
+          const mIdx = parseInt(parts[1], 10) - 1;
+          return monthNames[mIdx] + " '" + y.slice(2);
+        };
+
+        if (startEl) startEl.textContent = formatMonth(months[0]);
+        if (endEl) endEl.textContent = formatMonth(months[months.length - 1]);
+        if (peakEl) peakEl.textContent = `${formatINR(peakVal)} in ${formatMonth(peakMonthKey)}`;
+
+        container.innerHTML = months.map(mKey => {
+          const item = monthlyMap[mKey];
+          const heightPct = Math.max(14, Math.round((item.amount / maxAmt) * 100));
+          const isPeak = (mKey === peakMonthKey);
+          const label = formatMonth(mKey);
+
+          return `
+            <div class="flex-1 flex flex-col items-center h-full justify-end group relative cursor-pointer min-w-[50px] max-w-[90px]"
+                 title="${label}: ${formatINR(item.amount)} (${item.count} payments)">
+              <div class="w-full ${isPeak ? 'bg-gradient-to-t from-indigo-600 via-indigo-500 to-violet-400 ring-2 ring-indigo-400/50' : 'bg-gradient-to-t from-emerald-600 to-teal-400 hover:from-emerald-500 hover:to-teal-300'} rounded-t-lg transition-all duration-300 shadow-2xs"
+                   style="height: ${heightPct}%"></div>
+              <span class="text-[10px] text-slate-600 font-extrabold mt-1.5 truncate max-w-full tracking-tight">${label}</span>
+              
+              <div class="absolute -top-9 bg-slate-900 text-white text-[10px] px-2 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none z-20 font-mono shadow-lg border border-slate-700">
+                <span class="font-bold text-amber-300">${formatINR(item.amount)}</span>
+                <span class="text-slate-300 text-[9px] block">(${item.count} payments)</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } else {
+        // --- DAILY AGGREGATION ---
+        const dailyMap = {};
+        filtered.forEach(t => {
+          if (!dailyMap[t.isoDate]) {
+            dailyMap[t.isoDate] = { amount: 0, count: 0, date: t.date };
+          }
+          dailyMap[t.isoDate].amount += t.amount;
+          dailyMap[t.isoDate].count++;
+        });
+
+        const dates = Object.keys(dailyMap).sort();
+        const amounts = dates.map(d => dailyMap[d].amount);
+        const maxAmt = Math.max(...amounts, 1);
+
+        let peakDay = dates[0];
+        let peakVal = dailyMap[dates[0]].amount;
+        dates.forEach(d => {
+          if (dailyMap[d].amount > peakVal) {
+            peakVal = dailyMap[d].amount;
+            peakDay = d;
+          }
+        });
+
+        if (startEl) startEl.textContent = formatDisplayDate(dates[0]);
+        if (endEl) endEl.textContent = formatDisplayDate(dates[dates.length - 1]);
+        if (peakEl) peakEl.textContent = `${formatINR(peakVal)} on ${formatDisplayDate(peakDay)}`;
+
+        // Show up to the last 20 active days (or all if filtered)
+        const displayDates = dates.length > 20 && !currentTimelineStartDate ? dates.slice(-20) : dates;
+
+        container.innerHTML = displayDates.map(dateKey => {
+          const item = dailyMap[dateKey];
+          const heightPct = Math.max(10, Math.round((item.amount / maxAmt) * 100));
+          const isPeak = (dateKey === peakDay);
+          const dayNum = dateKey.slice(8);
+          const monthShort = formatDisplayDate(dateKey).slice(3, 6);
+
+          return `
+            <div class="flex-1 flex flex-col items-center h-full justify-end group relative cursor-pointer min-w-[22px]"
+                 title="${formatDisplayDate(dateKey)}: ${formatINR(item.amount)} (${item.count} payments)">
+              <div class="w-full ${isPeak ? 'bg-gradient-to-t from-indigo-600 via-indigo-500 to-violet-400 ring-2 ring-indigo-400/50' : 'bg-gradient-to-t from-emerald-600 to-teal-400 hover:from-emerald-500 hover:to-teal-300'} rounded-t-md transition-all duration-300 shadow-2xs"
+                   style="height: ${heightPct}%"></div>
+              <span class="text-[9px] text-slate-500 font-mono mt-1 truncate max-w-full hidden sm:block">${dayNum} ${monthShort}</span>
+              <span class="text-[8px] text-slate-500 font-mono mt-1 truncate max-w-full sm:hidden">${dayNum}</span>
+              
+              <div class="absolute -top-9 bg-slate-900 text-white text-[10px] px-2 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none z-20 font-mono shadow-lg border border-slate-700">
+                <span class="font-bold text-emerald-400">${formatINR(item.amount)}</span>
+                <span class="text-slate-300 text-[9px] block">${formatDisplayDate(dateKey)} (${item.count})</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
     }
 
-    // Feature 121: Department-Wise Performance Statistics
     function renderAnalyticsDepartmentStats() {
       const tbody = document.getElementById('analyticsDeptTableBody');
       const badge = document.getElementById('analyticsDeptCountBadge');
@@ -39321,6 +39612,11 @@ Generated: ${new Date().toLocaleString()}
       printRoomAllocationReport,
       updateStudentRoomAllocationView,
       restoreSessionsFromStorage,
+      setTimelineMode,
+      setTimelinePreset,
+      handleTimelineDateChange,
+      resetTimelineDateFilter,
+      renderAnalyticsDailyTimeline,
       initApp
     });
 
