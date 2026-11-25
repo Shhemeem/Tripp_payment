@@ -18472,6 +18472,7 @@
       });
 
       // 5. Trigger operational hooks
+      if (sub === 'students') { renderDashboard(); if (typeof renderCheckinRoster === 'function') renderCheckinRoster(); }
       if (sub === 'command-center') renderAiCommandCenter();
       if (sub === 'risk-radar') renderAiRiskRadar();
       if (sub === 'simulator') { runTripSimulation(); renderPredictiveIntelligence(); }
@@ -40575,7 +40576,7 @@ Welcome, ${currentAdminRole === 'boss' ? 'Supreme Boss' : 'Trip Admin'}! I am re
 - **Total Incurred Expenses:** ${formatINR(totalExpenses)}
 - **Net Available Surplus:** ${formatINR(netSurplus)}
 - **Active Hotel Rooms:** ${rawRoomsList.length} Rooms Configured
-- **Railway PNR Records:** ${pnrList.length} Tickets Tracked
+- **Railway PNR Records:** ${(pnrRecords || []).length} Tickets Tracked
 
 Select a quick command above or type any natural-language operational question below.`,
         recommendations: [
@@ -40788,11 +40789,11 @@ ${unboardedList || 'All participants have successfully checked in and boarded! �
 
       // 3. QUERY: SEATS & BERTHS
       if (q.includes('seat') || q.includes('berth') || q.includes('coach') || q.includes('pnr') || q.includes('train')) {
-        const totalPnrBerths = (pnrList || []).reduce((acc, p) => acc + (Array.isArray(p.passengers) ? p.passengers.length : 0), 0);
-        const unassignedBerths = (pnrList || []).reduce((acc, p) => acc + (Array.isArray(p.passengers) ? p.passengers.filter(ps => !ps.assignedStudentId).length : 0), 0);
+        const totalPnrBerths = (pnrRecords || []).reduce((acc, p) => acc + (Array.isArray(p.passengers) ? p.passengers.length : 0), 0);
+        const unassignedBerths = (pnrRecords || []).reduce((acc, p) => acc + (Array.isArray(p.passengers) ? p.passengers.filter(ps => !ps.assignedStudentId).length : 0), 0);
 
         const answer = `### 🚆 Railway Manifest & Berth Allocation Audit
-- **Total PNR Tickets Tracked:** **${(pnrList || []).length} PNRs**
+- **Total PNR Tickets Tracked:** **${(pnrRecords || []).length} PNRs**
 - **Total Confirmed Berths:** **${totalPnrBerths} Berths**
 - **Unallocated Berths Available:** **${unassignedBerths} Berths**
 - **Registered Participants:** ${allActiveStudents.length} Students
@@ -40889,7 +40890,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
 
 **3. Logistics & Accommodation:**
 - Hotel Rooms: **${rawRoomsList.length} Rooms**
-- Train Tickets Tracked: **${(pnrList || []).length} PNRs**`;
+- Train Tickets Tracked: **${(pnrRecords || []).length} PNRs**`;
 
       return {
         source: 'Live Consolidated Trip Database',
@@ -41429,7 +41430,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       }
 
       // 4. High: Unassigned Coach Berths
-      const unassignedBerths = (pnrList || []).reduce((acc, p) => acc + (Array.isArray(p.passengers) ? p.passengers.filter(ps => !ps.assignedStudentId).length : 0), 0);
+      const unassignedBerths = (pnrRecords || []).reduce((acc, p) => acc + (Array.isArray(p.passengers) ? p.passengers.filter(ps => !ps.assignedStudentId).length : 0), 0);
       if (unassignedBerths > 0) {
         alerts.push({
           id: 'risk_unassigned_berths',
@@ -41929,7 +41930,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       }
 
       // Constraint 2: Verify Railway transit delay buffer if train booking exists
-      if (trainAllocations && trainAllocations.length > 0) {
+      if (pnrRecords && pnrRecords.length > 0) {
         proposals.push({
           id: 'prop-train-1',
           type: 'transit',
@@ -42657,9 +42658,14 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       // Transport / Train Seat Discovery
       const seatEl = document.getElementById('walletSeatInfo');
       const transMetaEl = document.getElementById('walletTransportMeta');
-      const trainEntry = (trainAllocations || []).find(t => 
-        (t.assignedStudents || []).some(s => (s.id || s) === student.id)
-      );
+      let trainEntry = null;
+      (pnrRecords || []).forEach(p => {
+        (p.passengers || []).forEach(ps => {
+          if (ps.assignedStudentId === student.id || (ps.name && student.studentName && ps.name.toLowerCase() === student.studentName.toLowerCase())) {
+            trainEntry = { coach: ps.coach || p.coach, berth: ps.berth || ps.seatNumber, berthType: ps.berthType };
+          }
+        });
+      });
 
       if (trainEntry) {
         if (seatEl) seatEl.textContent = `Coach ${trainEntry.coach || 'S1'} • Berth ${trainEntry.berth || 'Allocated'}`;
@@ -43734,7 +43740,6 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       filterLiveTrackerHalts,
       filterReportsByCategory,
       filterReportsCatalog,
-      finish,
       focus3DUserSeat,
       focusPnrAssignmentForStudent,
       formatAiMessageText,
