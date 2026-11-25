@@ -39741,7 +39741,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
               </div>
               <p class="text-[11px] text-slate-300">${escapeHtml(wf.rationale)}</p>
 
-              <!-- Draft Message Payload Box -->
+              
               <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Draft Transmission Content:</span>
                 <textarea id="wfPayload-${wf.id}" class="w-full text-xs font-mono bg-black/40 border border-white/15 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-violet-400 resize-none h-16">${escapeHtml(wf.defaultPayload)}</textarea>
@@ -40110,103 +40110,56 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       const netSurplus = totalCollected - totalIncurred;
       const budget = Number(tripConfig.tripBudget || tripConfig.targetBudget) || 100000;
 
-      const printHtml = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>Executive Trip Dossier — ${escapeHtml(tripTitle)}</title>
-          <style>
-            body { font-family: system-ui, -apple-system, sans-serif; padding: 32px; color: #0f172a; max-width: 900px; margin: auto; }
-            h1 { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #047857; }
-            .meta { color: #64748b; font-size: 13px; margin-bottom: 24px; }
-            .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
-            .kpi-box { padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
-            .kpi-title { font-size: 10px; text-transform: uppercase; font-weight: 800; color: #64748b; }
-            .kpi-value { font-size: 20px; font-weight: 900; color: #0f172a; margin-top: 4px; }
-            table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 16px; }
-            th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-            th { background: #f1f5f9; font-weight: 800; text-transform: uppercase; font-size: 10px; }
-            .section-title { font-size: 16px; font-weight: 800; margin-top: 28px; border-bottom: 2px solid #0f172a; padding-bottom: 6px; }
-            @media print { body { padding: 0; } }
-          </style>
-        </head>
-        <body>
-          <h1>TRIPPAY — OFFICIAL EXECUTIVE TRIP DOSSIER</h1>
-          <div class="meta">Trip: <strong>${escapeHtml(tripTitle)}</strong> • Destination: ${escapeHtml(destination)} • Generated: ${new Date().toLocaleString()}</div>
+      const verifiedRows = verifiedStudents.map((st, i) =>
+        '<tr><td>' + (i + 1) + '</td><td><strong>' + escapeHtml(st.studentName) + '</strong></td><td>' +
+        escapeHtml(st.dept || 'General') + '</td><td>' + escapeHtml(st.phone || '') + '</td><td>₹' +
+        Number(st.amountPaid || 0).toLocaleString('en-IN') + '</td><td>Verified ✓</td></tr>'
+      ).join('');
 
-          <div class="kpi-grid">
-            <div class="kpi-box">
-              <div class="kpi-title">Verified Participants</div>
-              <div class="kpi-value">${verifiedStudents.length} Students</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-title">Treasury Collected</div>
-              <div class="kpi-value">₹${totalCollected.toLocaleString('en-IN')}</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-title">Total Disbursed</div>
-              <div class="kpi-value">₹${totalIncurred.toLocaleString('en-IN')}</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-title">Net Financial Position</div>
-              <div class="kpi-value" style="color: ${netSurplus >= 0 ? '#047857' : '#b91c1c'};">${netSurplus >= 0 ? '+' : ''}₹${netSurplus.toLocaleString('en-IN')}</div>
-            </div>
-          </div>
+      const expenseRows = expenses.map(e =>
+        '<tr><td>' + escapeHtml(e.category || 'Expense') + '</td><td>' +
+        escapeHtml(e.title || e.description || '') + '</td><td>' +
+        escapeHtml(e.date || '') + '</td><td>₹' +
+        Number(e.amount || 0).toLocaleString('en-IN') + '</td></tr>'
+      ).join('');
 
-          <div class="section-title">Verified Participant Registry</div>
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Student Name</th>
-                <th>Department</th>
-                <th>Phone</th>
-                <th>Fee Paid</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${verifiedStudents.map((st, i) => `
-                <tr>
-                  <td>${i + 1}</td>
-                  <td><strong>${escapeHtml(st.studentName)}</strong></td>
-                  <td>${escapeHtml(st.dept || 'General')}</td>
-                  <td>${escapeHtml(st.phone || '')}</td>
-                  <td>₹${Number(st.amountPaid || 0).toLocaleString('en-IN')}</td>
-                  <td>Verified ✓</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-
-          <div class="section-title">Expense Disbursement Ledger</div>
-          <table>
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th>Title / Description</th>
-                <th>Date</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${expenses.map(e => `
-                <tr>
-                  <td>${escapeHtml(e.category || 'Expense')}</td>
-                  <td>${escapeHtml(e.title || e.description || '')}</td>
-                  <td>${escapeHtml(e.date || '')}</td>
-                  <td>₹${Number(e.amount || 0).toLocaleString('en-IN')}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-
-          <p style="margin-top: 36px; font-size: 11px; color: #94a3b8; text-align: center;">
-            Official Report certified by TripPay Digital Architecture • All financial and attendance data verified against cryptographic database snapshots.
-          </p>
-        </body>
-        </html>
-      `;
+      const printHtml = [
+        '<' + '!DOCTYPE html>',
+        '<' + 'html>',
+        '<' + 'head>',
+        '<' + 'title>Executive Trip Dossier — ' + escapeHtml(tripTitle) + '<' + '/title>',
+        '<' + 'style>',
+        'body { font-family: system-ui, -apple-system, sans-serif; padding: 32px; color: #0f172a; max-width: 900px; margin: auto; }',
+        'h1 { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #047857; }',
+        '.meta { color: #64748b; font-size: 13px; margin-bottom: 24px; }',
+        '.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }',
+        '.kpi-box { padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }',
+        '.kpi-title { font-size: 10px; text-transform: uppercase; font-weight: 800; color: #64748b; }',
+        '.kpi-value { font-size: 20px; font-weight: 900; color: #0f172a; margin-top: 4px; }',
+        'table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 16px; }',
+        'th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }',
+        'th { background: #f1f5f9; font-weight: 800; text-transform: uppercase; font-size: 10px; }',
+        '.section-title { font-size: 16px; font-weight: 800; margin-top: 28px; border-bottom: 2px solid #0f172a; padding-bottom: 6px; }',
+        '@media print { body { padding: 0; } }',
+        '<' + '/style>',
+        '<' + '/head>',
+        '<' + 'body>',
+        '<h1>TRIPPAY — OFFICIAL EXECUTIVE TRIP DOSSIER</h1>',
+        '<div class="meta">Trip: <strong>' + escapeHtml(tripTitle) + '</strong> • Destination: ' + escapeHtml(destination) + ' • Generated: ' + new Date().toLocaleString() + '</div>',
+        '<div class="kpi-grid">',
+        '  <div class="kpi-box"><div class="kpi-title">Verified Participants</div><div class="kpi-value">' + verifiedStudents.length + ' Students</div></div>',
+        '  <div class="kpi-box"><div class="kpi-title">Treasury Collected</div><div class="kpi-value">₹' + totalCollected.toLocaleString('en-IN') + '</div></div>',
+        '  <div class="kpi-box"><div class="kpi-title">Total Disbursed</div><div class="kpi-value">₹' + totalIncurred.toLocaleString('en-IN') + '</div></div>',
+        '  <div class="kpi-box"><div class="kpi-title">Net Financial Position</div><div class="kpi-value" style="color: ' + (netSurplus >= 0 ? '#047857' : '#b91c1c') + ';">' + (netSurplus >= 0 ? '+' : '') + '₹' + netSurplus.toLocaleString('en-IN') + '</div></div>',
+        '</div>',
+        '<div class="section-title">Verified Participant Registry</div>',
+        '<table><thead><tr><th>#</th><th>Student Name</th><th>Department</th><th>Phone</th><th>Fee Paid</th><th>Status</th></tr></thead><tbody>' + verifiedRows + '</tbody></table>',
+        '<div class="section-title">Expense Disbursement Ledger</div>',
+        '<table><thead><tr><th>Category</th><th>Title / Description</th><th>Date</th><th>Amount</th></tr></thead><tbody>' + expenseRows + '</tbody></table>',
+        '<p style="margin-top: 36px; font-size: 11px; color: #94a3b8; text-align: center;">Official Report certified by TripPay Digital Architecture • All financial and attendance data verified against cryptographic database snapshots.</p>',
+        '<' + '/body>',
+        '<' + '/html>'
+      ].join('\n');
 
       const printWin = window.open('', '_blank');
       if (printWin) {
@@ -42781,7 +42734,7 @@ Select a quick command above or type any natural-language operational question b
       container.innerHTML = aiCommandCenterHistory.slice(-10).reverse().map(item => {
         return `
           <div class="expressive-card p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3.5 transition">
-            <!-- User Query Header -->
+            
             <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-xs">
@@ -42798,12 +42751,12 @@ Select a quick command above or type any natural-language operational question b
               </span>
             </div>
 
-            <!-- AI Operational Answer -->
+            
             <div class="prose prose-sm max-w-none text-xs sm:text-sm text-slate-700 leading-relaxed font-sans whitespace-pre-line">
               ${formatAiMessageText(item.answer)}
             </div>
 
-            <!-- Actionable Recommendations Card -->
+            
             ${Array.isArray(item.recommendations) && item.recommendations.length > 0 ? `
               <div class="mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2">
@@ -43791,14 +43744,14 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
                 </div>
               </div>
 
-              <!-- Dismiss / Acknowledge Button -->
+              
               <button type="button" onclick="dismissRiskAlert('${escapeHtml(alert.id)}')"
                 class="text-slate-400 hover:text-slate-700 text-xs font-bold transition p-1 cursor-pointer shrink-0" title="Dismiss Alert">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </div>
 
-            <!-- Diagnostic Insight -->
+            
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 flex items-start gap-2">
               <i data-lucide="help-circle" class="w-4 h-4 text-slate-400 shrink-0 mt-0.2"></i>
               <div>
@@ -43807,7 +43760,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
               </div>
             </div>
 
-            <!-- Corrective Action Strip -->
+            
             <div class="flex items-center justify-between pt-1 border-t border-slate-100 gap-2 flex-wrap">
               <span class="text-[10px] text-slate-400 font-medium">Recommended action available</span>
               <div class="flex items-center gap-2">
