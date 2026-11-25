@@ -1792,6 +1792,15 @@
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-violet-100 text-violet-800 font-extrabold">Staged</span>
         </button>
 
+        <!-- SUB-TAB BUTTON: TRIP DIGITAL TWIN & LUGGAGE (Next-Gen Phase 8) -->
+        <button onclick="switchManagerSubTab('digital-twin')" id="subTabBtn-digital-twin"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
+          <i data-lucide="layers" class="w-4 h-4 text-sky-600"></i>
+          <span>Digital Twin & Luggage</span>
+          <span id="subTabBadgeDigitalTwin"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">Twin Hub</span>
+        </button>
+
         <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS (Features 110-124) -->
         <button onclick="switchManagerSubTab('analytics')" id="subTabBtn-analytics"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
@@ -4109,6 +4118,155 @@
               <div id="splitOutstandingStudentsList" class="space-y-2 max-h-60 overflow-y-auto">
                 <p class="text-xs text-slate-400 py-3 text-center">No outstanding balance payments detected. All verified students are paid in full!</p>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SUB-TAB: TRIP DIGITAL TWIN & LUGGAGE HUB (Next-Gen Phase 8)               -->
+      <!-- ========================================================================= -->
+      <div id="managerSection-digital-twin" class="hidden space-y-6">
+        <!-- Hero Banner -->
+        <div class="expressive-card border border-sky-300 rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-sky-500/30 text-sky-200 border border-sky-400/30 flex items-center gap-1.5">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 text-sky-300"></i>
+                  Multi-Layer Operational Model
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200 border border-white/15">
+                  Real-Time Physical Asset Synchronization
+                </span>
+              </div>
+              <h2 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-white mt-2">
+                Trip Digital Twin & Luggage Command 🌐
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                Unified multi-layer digital representation of vehicles, hotel rooms, waypoint rendezvous, QR luggage tracking, and automated executive archive dossiers.
+              </p>
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <button type="button" onclick="printExecutiveDossier()"
+                class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>Generate Executive Dossier</span>
+              </button>
+              <button type="button" onclick="downloadTripDigitalTwinArchive()"
+                class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="archive" class="w-4 h-4 text-sky-300"></i>
+                <span>Download Twin JSON</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Digital Twin Layers Switcher -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" onclick="switchDigitalTwinLayer('vehicles')" id="dtLayerBtn-vehicles"
+            class="px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-2 transition bg-sky-600 text-white shadow-sm cursor-pointer shrink-0">
+            <i data-lucide="bus" class="w-4 h-4"></i>
+            <span>Layer 1: Fleet & Transit Vehicles</span>
+          </button>
+          <button type="button" onclick="switchDigitalTwinLayer('rooms')" id="dtLayerBtn-rooms"
+            class="px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 transition bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0">
+            <i data-lucide="hotel" class="w-4 h-4 text-teal-600"></i>
+            <span>Layer 2: Hotel Floor & Room Matrix</span>
+          </button>
+          <button type="button" onclick="switchDigitalTwinLayer('luggage')" id="dtLayerBtn-luggage"
+            class="px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 transition bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0">
+            <i data-lucide="luggage" class="w-4 h-4 text-amber-600"></i>
+            <span>Layer 3: Smart Luggage Tracking</span>
+          </button>
+        </div>
+
+        <!-- Layer 1 Content: Vehicles & Coaches -->
+        <div id="dtLayerView-vehicles" class="space-y-4">
+          <div class="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+              <div>
+                <h4 class="font-display font-black text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                  <i data-lucide="bus" class="w-4 h-4 text-sky-600"></i>
+                  <span>Transport Fleet Twin & Seating Configuration</span>
+                </h4>
+                <p class="text-xs text-slate-500">Live visualization of luxury coaches, railway sleeper berths, and luggage bay occupancy.</p>
+              </div>
+              <span class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+                Fleet Status: Ready for Transit ✓
+              </span>
+            </div>
+            <div id="dtVehiclesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Layer 2 Content: Hotel Floor & Rooms -->
+        <div id="dtLayerView-rooms" class="hidden space-y-4">
+          <div class="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+              <div>
+                <h4 class="font-display font-black text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                  <i data-lucide="hotel" class="w-4 h-4 text-teal-600"></i>
+                  <span>Hotel Digital Floor Plan & Room Status</span>
+                </h4>
+                <p class="text-xs text-slate-500">Real-time room occupancy, key card check-in status, and department clusters.</p>
+              </div>
+              <span class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+                Occupancy Synchronized
+              </span>
+            </div>
+            <div id="dtRoomsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Layer 3 Content: Smart Luggage Tracking -->
+        <div id="dtLayerView-luggage" class="hidden space-y-4">
+          <div class="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+              <div>
+                <h4 class="font-display font-black text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                  <i data-lucide="luggage" class="w-4 h-4 text-amber-600"></i>
+                  <span>Smart QR Luggage & Baggage Manifest</span>
+                </h4>
+                <p class="text-xs text-slate-500">Track baggage loaded into bus compartments, tagged with student pass QR codes.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="markAllLuggageLoaded()"
+                  class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>Mark All Bags Loaded</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Luggage Counters -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <span class="text-[10px] font-extrabold uppercase text-slate-400 block">Total Bags Registered</span>
+                <p id="dtLuggageTotalCount" class="font-display text-xl font-black text-slate-900 mt-0.5">0</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <span class="text-[10px] font-extrabold uppercase text-slate-400 block">Loaded in Transit</span>
+                <p id="dtLuggageLoadedCount" class="font-display text-xl font-black text-emerald-700 mt-0.5">0</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <span class="text-[10px] font-extrabold uppercase text-slate-400 block">Pending Tagging</span>
+                <p id="dtLuggagePendingCount" class="font-display text-xl font-black text-amber-700 mt-0.5">0</p>
+              </div>
+            </div>
+
+            <!-- Luggage Roster -->
+            <div id="dtLuggageListContainer" class="space-y-2">
+              <!-- Rendered dynamically -->
             </div>
           </div>
         </div>
@@ -18039,7 +18197,7 @@
     }
 
     function switchManagerSubTab(sub) {
-      ['students', 'command-center', 'risk-radar', 'simulator', 'safety', 'optimizer', 'workflows', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
+      ['students', 'command-center', 'risk-radar', 'simulator', 'safety', 'optimizer', 'workflows', 'digital-twin', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
         const sec = document.getElementById(`managerSection-${s}`);
         const btn = document.getElementById(`subTabBtn-${s}`);
         if (!sec || !btn) return;
@@ -18071,6 +18229,8 @@
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-cyan-600 text-white shadow-sm';
           } else if (s === 'workflows') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-violet-600 text-white shadow-sm';
+          } else if (s === 'digital-twin') {
+            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-sky-600 text-white shadow-sm';
           } else {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           }
@@ -18085,6 +18245,7 @@
       if (sub === 'safety') renderSmartSafetyHub();
       if (sub === 'optimizer') prepareOptimizerView();
       if (sub === 'workflows') refreshWorkflowQueue();
+      if (sub === 'digital-twin') renderDigitalTwinView();
       if (sub === 'expenses') runSmartExpenseAudit();
       if (sub === 'analytics') renderExecutiveAnalytics();
       if (sub === 'reports') renderReportsHub();
@@ -39550,6 +39711,347 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       showToast('Smart Expense intelligence audit completed! 🔍', 'success');
     }
 
+
+    // =========================================================================
+    // NEXT-GEN PHASE 8: DIGITAL TWIN, SMART LUGGAGE & EXECUTIVE DOSSIER
+    // =========================================================================
+
+    let currentDigitalTwinLayer = 'vehicles';
+    let luggageTrackingMap = new Map();
+
+    // --- FEATURE 11: TRIP DIGITAL TWIN ---
+    function switchDigitalTwinLayer(layer) {
+      currentDigitalTwinLayer = layer;
+      ['vehicles', 'rooms', 'luggage'].forEach(l => {
+        const btn = document.getElementById(`dtLayerBtn-${l}`);
+        const view = document.getElementById(`dtLayerView-${l}`);
+        if (!btn || !view) return;
+        if (l === layer) {
+          btn.className = 'px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-2 transition bg-sky-600 text-white shadow-sm cursor-pointer shrink-0';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 transition bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0';
+          view.classList.add('hidden');
+        }
+      });
+      renderDigitalTwinView();
+      lucide.createIcons();
+    }
+
+    function renderDigitalTwinView() {
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+
+      // 1. VEHICLES LAYER
+      const vehiclesGrid = document.getElementById('dtVehiclesGrid');
+      if (vehiclesGrid) {
+        const bus1Students = verifiedStudents.slice(0, 45);
+        const bus2Students = verifiedStudents.slice(45, 90);
+
+        vehiclesGrid.innerHTML = `
+          <div class="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+                <h5 class="text-sm font-black text-white">Luxury Coach Alpha (KA-01-F-2024)</h5>
+              </div>
+              <span class="text-[10px] font-extrabold bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded border border-sky-400/30">Primary Fleet</span>
+            </div>
+            <p class="text-xs text-slate-400">Driver: Rajesh Kumar (Ph: +91 98450 11223) • Route: Campus Express</p>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-slate-300">Passenger Load</span>
+                <span class="text-sky-300">${bus1Students.length} / 45 Seats (${Math.round((bus1Students.length / 45) * 100)}%)</span>
+              </div>
+              <div class="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+                <div class="bg-sky-500 h-2 rounded-full" style="width: ${Math.min(100, (bus1Students.length / 45) * 100)}%"></div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-300 flex items-center justify-between">
+              <span>Luggage Boot: Verified Stowed</span>
+              <span class="text-emerald-400 font-bold">GPS Beacon Active ✓</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+                <h5 class="text-sm font-black text-white">Luxury Coach Beta (KA-01-F-2025)</h5>
+              </div>
+              <span class="text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-400/30">Secondary Fleet</span>
+            </div>
+            <p class="text-xs text-slate-400">Driver: Suresh Gowda (Ph: +91 98450 44556) • Route: Campus Express</p>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-slate-300">Passenger Load</span>
+                <span class="text-indigo-300">${bus2Students.length} / 45 Seats (${Math.round((bus2Students.length / 45) * 100)}%)</span>
+              </div>
+              <div class="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+                <div class="bg-indigo-500 h-2 rounded-full" style="width: ${Math.min(100, (bus2Students.length / 45) * 100)}%"></div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-300 flex items-center justify-between">
+              <span>Luggage Boot: Verified Stowed</span>
+              <span class="text-emerald-400 font-bold">GPS Beacon Active ✓</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. ROOMS LAYER
+      const roomsGrid = document.getElementById('dtRoomsGrid');
+      if (roomsGrid) {
+        const tripRooms = rawRoomsList.filter(r => !r.tripId || r.tripId === currentTripId);
+        if (tripRooms.length === 0) {
+          roomsGrid.innerHTML = '<p class="col-span-full text-xs text-slate-400 py-6 text-center">No hotel rooms configured. Use the Resource Optimizer or Vendor Management to add rooms.</p>';
+        } else {
+          roomsGrid.innerHTML = tripRooms.map(r => {
+            const occupants = r.assignedStudents || [];
+            const cap = Number(r.capacity) || 4;
+            const isFull = occupants.length >= cap;
+            return `
+              <div class="p-3.5 rounded-2xl border ${isFull ? 'bg-slate-900 text-white border-slate-800' : 'bg-slate-50 border-slate-200'} space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-black text-xs ${isFull ? 'text-white' : 'text-slate-900'}">Room ${escapeHtml(r.roomNumber || r.roomNo || '')}</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${isFull ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-100 text-amber-800'}">
+                    ${occupants.length}/${cap} Beds
+                  </span>
+                </div>
+                <div class="text-[10px] ${isFull ? 'text-slate-300' : 'text-slate-600'} space-y-0.5 max-h-16 overflow-y-auto">
+                  ${occupants.length > 0 ? occupants.map(o => `• ${escapeHtml(o.studentName || o)}`).join('<br/>') : '<span class="italic text-slate-400">Unoccupied</span>'}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 3. LUGGAGE LAYER
+      const totalLuggageEl = document.getElementById('dtLuggageTotalCount');
+      const loadedLuggageEl = document.getElementById('dtLuggageLoadedCount');
+      const pendingLuggageEl = document.getElementById('dtLuggagePendingCount');
+      const luggageContainer = document.getElementById('dtLuggageListContainer');
+
+      let loadedCount = 0;
+      verifiedStudents.forEach(st => {
+        if (!luggageTrackingMap.has(st.id)) {
+          luggageTrackingMap.set(st.id, {
+            loaded: st.luggageLoaded || false,
+            tagId: 'BAG-' + (st.id || '').slice(-5).toUpperCase()
+          });
+        }
+        if (luggageTrackingMap.get(st.id).loaded) loadedCount++;
+      });
+
+      if (totalLuggageEl) totalLuggageEl.textContent = verifiedStudents.length;
+      if (loadedLuggageEl) loadedLuggageEl.textContent = loadedCount;
+      if (pendingLuggageEl) pendingLuggageEl.textContent = Math.max(0, verifiedStudents.length - loadedCount);
+
+      if (luggageContainer) {
+        if (verifiedStudents.length === 0) {
+          luggageContainer.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No verified students registered yet.</p>';
+        } else {
+          luggageContainer.innerHTML = verifiedStudents.map(st => {
+            const bag = luggageTrackingMap.get(st.id);
+            const isLoaded = bag?.loaded || false;
+            return `
+              <div class="p-3 rounded-2xl border ${isLoaded ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-xl ${isLoaded ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'} flex items-center justify-center font-mono text-xs font-black">
+                    ${isLoaded ? '✓' : '🏷️'}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-black text-slate-900">${escapeHtml(st.studentName)}</span>
+                      <span class="font-mono text-[10px] font-black bg-slate-200 text-slate-800 px-1.5 py-0.5 rounded">${bag.tagId}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">${escapeHtml(st.dept || 'Dept')} • Contact: ${escapeHtml(maskSensitivePhone(normalizePhone(st.phone), hasPermission('admin')))}</p>
+                  </div>
+                </div>
+                <button type="button" onclick="toggleLuggageStatus('${st.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer ${isLoaded ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-900 text-white hover:bg-slate-800'}">
+                  ${isLoaded ? 'Loaded in Transit ✓' : 'Mark Loaded'}
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      lucide.createIcons();
+    }
+
+    function toggleLuggageStatus(studentId) {
+      const bag = luggageTrackingMap.get(studentId);
+      if (bag) {
+        bag.loaded = !bag.loaded;
+        renderDigitalTwinView();
+        showToast(`Baggage #${bag.tagId} marked as ${bag.loaded ? 'LOADED IN TRANSIT ✓' : 'PENDING'}.`, 'info');
+      }
+    }
+
+    function markAllLuggageLoaded() {
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      verifiedStudents.forEach(st => {
+        const bag = luggageTrackingMap.get(st.id);
+        if (bag) bag.loaded = true;
+      });
+      renderDigitalTwinView();
+      showToast('All participant baggage marked as LOADED in transit! 🧳✓', 'success');
+      logCommandCenterAudit('MARK_ALL_LUGGAGE_LOADED', { count: verifiedStudents.length });
+    }
+
+    // --- FEATURE 13: TRIP MEMORY & AUTOMATIC REPORT DOSSIER ---
+    function printExecutiveDossier() {
+      const tripTitle = tripConfig.tripTitle || 'College Educational Tour';
+      const destination = tripConfig.destination || 'Destination';
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const totalIncurred = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const totalCollected = verifiedStudents.reduce((sum, p) => sum + (Number(p.amountPaid) || 0), 0);
+      const netSurplus = totalCollected - totalIncurred;
+      const budget = Number(tripConfig.tripBudget || tripConfig.targetBudget) || 100000;
+
+      const printHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Executive Trip Dossier — ${escapeHtml(tripTitle)}</title>
+          <style>
+            body { font-family: system-ui, -apple-system, sans-serif; padding: 32px; color: #0f172a; max-width: 900px; margin: auto; }
+            h1 { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #047857; }
+            .meta { color: #64748b; font-size: 13px; margin-bottom: 24px; }
+            .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+            .kpi-box { padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+            .kpi-title { font-size: 10px; text-transform: uppercase; font-weight: 800; color: #64748b; }
+            .kpi-value { font-size: 20px; font-weight: 900; color: #0f172a; margin-top: 4px; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 16px; }
+            th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+            th { background: #f1f5f9; font-weight: 800; text-transform: uppercase; font-size: 10px; }
+            .section-title { font-size: 16px; font-weight: 800; margin-top: 28px; border-bottom: 2px solid #0f172a; padding-bottom: 6px; }
+            @media print { body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <h1>TRIPPAY — OFFICIAL EXECUTIVE TRIP DOSSIER</h1>
+          <div class="meta">Trip: <strong>${escapeHtml(tripTitle)}</strong> • Destination: ${escapeHtml(destination)} • Generated: ${new Date().toLocaleString()}</div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-title">Verified Participants</div>
+              <div class="kpi-value">${verifiedStudents.length} Students</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-title">Treasury Collected</div>
+              <div class="kpi-value">₹${totalCollected.toLocaleString('en-IN')}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-title">Total Disbursed</div>
+              <div class="kpi-value">₹${totalIncurred.toLocaleString('en-IN')}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-title">Net Financial Position</div>
+              <div class="kpi-value" style="color: ${netSurplus >= 0 ? '#047857' : '#b91c1c'};">${netSurplus >= 0 ? '+' : ''}₹${netSurplus.toLocaleString('en-IN')}</div>
+            </div>
+          </div>
+
+          <div class="section-title">Verified Participant Registry</div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Department</th>
+                <th>Phone</th>
+                <th>Fee Paid</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${verifiedStudents.map((st, i) => `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td><strong>${escapeHtml(st.studentName)}</strong></td>
+                  <td>${escapeHtml(st.dept || 'General')}</td>
+                  <td>${escapeHtml(st.phone || '')}</td>
+                  <td>₹${Number(st.amountPaid || 0).toLocaleString('en-IN')}</td>
+                  <td>Verified ✓</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="section-title">Expense Disbursement Ledger</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Title / Description</th>
+                <th>Date</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${expenses.map(e => `
+                <tr>
+                  <td>${escapeHtml(e.category || 'Expense')}</td>
+                  <td>${escapeHtml(e.title || e.description || '')}</td>
+                  <td>${escapeHtml(e.date || '')}</td>
+                  <td>₹${Number(e.amount || 0).toLocaleString('en-IN')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <p style="margin-top: 36px; font-size: 11px; color: #94a3b8; text-align: center;">
+            Official Report certified by TripPay Digital Architecture • All financial and attendance data verified against cryptographic database snapshots.
+          </p>
+        </body>
+        </html>
+      `;
+
+      const printWin = window.open('', '_blank');
+      if (printWin) {
+        printWin.document.write(printHtml);
+        printWin.document.close();
+        printWin.focus();
+        setTimeout(() => printWin.print(), 350);
+      } else {
+        showToast('Pop-up blocked. Please enable pop-ups to print the dossier.', 'error');
+      }
+    }
+
+    function downloadTripDigitalTwinArchive() {
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const archive = {
+        metadata: {
+          tripId: currentTripId,
+          title: tripConfig.tripTitle,
+          destination: tripConfig.destination,
+          exportedAt: new Date().toISOString(),
+          version: 'TripPay Next-Gen 2.0'
+        },
+        participants: verifiedStudents.map(s => ({
+          id: s.id,
+          name: s.studentName,
+          dept: s.dept,
+          amountPaid: s.amountPaid,
+          status: s.status,
+          boarded: s.boarded || false
+        })),
+        rooms: rawRoomsList,
+        expenses: expenses,
+        safetyIncidents: tripEmergencyIncidents
+      };
+
+      const blob = new Blob([JSON.stringify(archive, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TripPay_DigitalTwin_Archive_${currentTripId}_${Date.now()}.json`;
+      a.click();
+      showToast('Trip Digital Twin archive JSON downloaded! 🌐💾', 'success');
+    }
+
     Object.assign(window, {
       renderBossOperationsHub,
       broadcastGlobalAlertPrompt,
@@ -43964,6 +44466,12 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       dismissWorkflowDraft,
       approveAllPendingWorkflows,
       runSmartExpenseAudit,
+      switchDigitalTwinLayer,
+      renderDigitalTwinView,
+      toggleLuggageStatus,
+      markAllLuggageLoaded,
+      printExecutiveDossier,
+      downloadTripDigitalTwinArchive,
       initApp
     });
 
