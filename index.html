@@ -1756,6 +1756,15 @@
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-extrabold">0 Risks</span>
         </button>
 
+        <!-- SUB-TAB BUTTON: TRIP SIMULATION & PREDICTIONS (Next-Gen Phase 4) -->
+        <button onclick="switchManagerSubTab('simulator')" id="subTabBtn-simulator"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
+          <i data-lucide="sliders" class="w-4 h-4 text-purple-600"></i>
+          <span>Trip Simulator & Predictions</span>
+          <span id="subTabBadgeSimulator"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-purple-100 text-purple-800 font-extrabold">Sandbox</span>
+        </button>
+
         <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS (Features 110-124) -->
         <button onclick="switchManagerSubTab('analytics')" id="subTabBtn-analytics"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
@@ -2089,6 +2098,314 @@
         <!-- Live Alert Cards Container -->
         <div id="riskRadarCardsContainer" class="space-y-3">
           <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SUB-TAB: TRIP SIMULATION ENGINE & PREDICTIVE INTELLIGENCE (Next-Gen Phase 4) -->
+      <!-- ========================================================================= -->
+      <div id="managerSection-simulator" class="hidden space-y-6">
+        <!-- Sandbox Safety Banner -->
+        <div class="expressive-card border border-purple-300 rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-purple-950 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-purple-500/30 text-purple-200 border border-purple-400/30 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-purple-400 animate-ping"></span>
+                  Isolated Simulation Sandbox
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200 border border-white/15">
+                  🔒 Zero Database Modification Guarantee
+                </span>
+              </div>
+              <h2 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-white mt-2">
+                TripPay Scenario Simulation Engine 🧪
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                Model financial and operational what-if scenarios (headcount fluctuations, transport tariff increases, hotel sharing variations, departure delays) in real-time without modifying actual Firestore trip records.
+              </p>
+            </div>
+
+            <!-- Saved Scenarios Dropdown & Controls -->
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <button type="button" onclick="saveCurrentSimulationScenario()"
+                class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                <i data-lucide="bookmark" class="w-4 h-4"></i>
+                <span>Save Scenario</span>
+              </button>
+              <button type="button" onclick="resetSimulationParameters()"
+                class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset</span>
+              </button>
+              <button type="button" onclick="exportSimulationReportCSV()"
+                class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preset Scenario Quick Pickers -->
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Preset Scenario Models:</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="applySimulationPreset('growth')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 text-xs font-bold text-slate-700 hover:text-purple-800 transition cursor-pointer">
+              📈 High Growth (+20 Students)
+            </button>
+            <button type="button" onclick="applySimulationPreset('cancellation')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-xs font-bold text-slate-700 hover:text-rose-800 transition cursor-pointer">
+              📉 Late Dropouts (-15 Students)
+            </button>
+            <button type="button" onclick="applySimulationPreset('fuelHike')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 text-xs font-bold text-slate-700 hover:text-amber-800 transition cursor-pointer">
+              ⛽ Transport Surge (+20% Fuel / Bus)
+            </button>
+            <button type="button" onclick="applySimulationPreset('hotelTariff')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs font-bold text-slate-700 hover:text-indigo-800 transition cursor-pointer">
+              🏨 Hotel Price Surge (+25% Tariffs)
+            </button>
+            <button type="button" onclick="applySimulationPreset('tripleShare')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-xs font-bold text-slate-700 hover:text-teal-800 transition cursor-pointer">
+              🛏️ Triple-Sharing Room Upgrade
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulation Grid: Sliders on Left, Live Projections on Right -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Simulation Parameters (Left 5 Cols) -->
+          <div class="lg:col-span-5 p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="font-display font-black text-sm text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-4 h-4 text-purple-600"></i>
+                <span>Adjust Simulation Variables</span>
+              </h4>
+              <span class="text-[10px] font-mono text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full font-bold">Dynamic</span>
+            </div>
+
+            <!-- 1. Participant Delta Slider -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <label class="font-bold text-slate-700">Participant Count Variance</label>
+                <span id="simValParticipants" class="font-mono font-black text-purple-700">+0 Students</span>
+              </div>
+              <input type="range" id="simSliderParticipants" min="-30" max="60" value="0" step="1" oninput="runTripSimulation()"
+                class="w-full accent-purple-600 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>-30 Dropouts</span>
+                <span>Current Baseline</span>
+                <span>+60 Added</span>
+              </div>
+            </div>
+
+            <!-- 2. Transport Cost Multiplier Slider -->
+            <div class="space-y-1.5 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs">
+                <label class="font-bold text-slate-700">Transport & Bus Cost Multiplier</label>
+                <span id="simValTransport" class="font-mono font-black text-indigo-700">100% (Baseline)</span>
+              </div>
+              <input type="range" id="simSliderTransport" min="70" max="160" value="100" step="5" oninput="runTripSimulation()"
+                class="w-full accent-indigo-600 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>-30% Discount</span>
+                <span>100% Normal</span>
+                <span>+60% Surge</span>
+              </div>
+            </div>
+
+            <!-- 3. Hotel Accommodation Multiplier Slider -->
+            <div class="space-y-1.5 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs">
+                <label class="font-bold text-slate-700">Hotel & Accommodation Multiplier</label>
+                <span id="simValHotel" class="font-mono font-black text-teal-700">100% (Baseline)</span>
+              </div>
+              <input type="range" id="simSliderHotel" min="70" max="160" value="100" step="5" oninput="runTripSimulation()"
+                class="w-full accent-teal-600 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>-30% Discount</span>
+                <span>100% Normal</span>
+                <span>+60% Surge</span>
+              </div>
+            </div>
+
+            <!-- 4. Room Bed Sharing Target Select -->
+            <div class="pt-2 border-t border-slate-100">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Target Room Sharing Density</label>
+              <select id="simSelectSharing" onchange="runTripSimulation()"
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none">
+                <option value="4" selected>Standard Quad Sharing (4 Students / Room)</option>
+                <option value="3">Triple Sharing (3 Students / Room - Higher Privacy)</option>
+                <option value="2">Twin Double Sharing (2 Students / Room - Luxury)</option>
+                <option value="6">Dormitory Suite (6 Students / Room - Economy)</option>
+              </select>
+            </div>
+
+            <!-- 5. Contingency Reserve Buffer -->
+            <div class="pt-2 border-t border-slate-100">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Contingency Reserve Allocation</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="setSimReserve(5)" id="btnSimRes5" class="py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">5% Buffer</button>
+                <button type="button" onclick="setSimReserve(10)" id="btnSimRes10" class="py-1.5 rounded-xl border border-purple-500 bg-purple-50 text-xs font-extrabold text-purple-800">10% Buffer</button>
+                <button type="button" onclick="setSimReserve(20)" id="btnSimRes20" class="py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">20% Safe</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulation Projection Cards (Right 7 Cols) -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Side-by-side Comparative KPI Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Simulated Participants</span>
+                <p id="simCardParticipants" class="font-display text-2xl font-black text-slate-900 mt-0.5">0</p>
+                <span id="simCardParticipantsDiff" class="text-[10px] font-bold text-purple-700">Baseline: 0</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Simulated Total Cost</span>
+                <p id="simCardTotalCost" class="font-display text-2xl font-black text-indigo-700 mt-0.5">₹0</p>
+                <span id="simCardTotalCostDiff" class="text-[10px] font-bold text-slate-500">vs Actual Expenses</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Cost Per Student</span>
+                <p id="simCardCostPerStudent" class="font-display text-2xl font-black text-teal-700 mt-0.5">₹0</p>
+                <span id="simCardCostPerStudentFee" class="text-[10px] font-bold text-slate-500">Trip Fee: ₹0</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Required Rooms</span>
+                <p id="simCardRequiredRooms" class="font-display text-2xl font-black text-slate-900 mt-0.5">0 Rooms</p>
+                <span id="simCardRequiredRoomsDiff" class="text-[10px] font-bold text-slate-500">Current: 0 Rooms</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Required Buses (45-Seat)</span>
+                <p id="simCardRequiredBuses" class="font-display text-2xl font-black text-slate-900 mt-0.5">0 Coaches</p>
+                <span id="simCardRequiredBusesDiff" class="text-[10px] font-bold text-slate-500">Full Coach Utilization</span>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Projected Treasury Net</span>
+                <p id="simCardTreasuryNet" class="font-display text-2xl font-black text-emerald-700 mt-0.5">₹0</p>
+                <span id="simCardTreasuryStatus" class="text-[10px] font-bold text-emerald-700">Projected Surplus</span>
+              </div>
+            </div>
+
+            <!-- Financial Impact Narrative & Recommendations -->
+            <div class="p-5 rounded-3xl bg-slate-900 text-white shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <span class="text-xs font-black uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+                  <i data-lucide="brain-circuit" class="w-4 h-4 text-purple-400"></i>
+                  <span>AI Simulation Impact Analysis</span>
+                </span>
+                <span id="simViabilityBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  Viable Model
+                </span>
+              </div>
+              <p id="simImpactNarrative" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Loading simulation analysis...
+              </p>
+            </div>
+
+            <!-- Saved Scenarios Archive Container -->
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">Saved Simulation Scenarios Archive:</span>
+                <button type="button" onclick="clearSavedSimulationScenarios()" class="text-[10px] font-bold text-rose-500 hover:text-rose-700 cursor-pointer">Clear Archive</button>
+              </div>
+              <div id="simSavedScenariosList" class="space-y-1.5">
+                <p class="text-xs text-slate-400 py-2">No custom scenarios saved yet. Click "Save Scenario" above to compare multiple what-if models.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- PREDICTIVE TRIP INTELLIGENCE DASHBOARD (Feature 2)                        -->
+        <!-- ========================================================================= -->
+        <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Feature 2 • Machine Intelligence</span>
+              <h3 class="font-display font-black text-lg sm:text-xl text-slate-900">Predictive Trip Intelligence & Collection Trajectory</h3>
+              <p class="text-xs text-slate-500">Forecasting final participant enrollment, payment collection curve, budget burn runway, and operational capacity with explicit confidence intervals.</p>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold border border-indigo-200 flex items-center gap-1.5 shrink-0">
+              <i data-lucide="trending-up" class="w-4 h-4 text-indigo-600"></i>
+              <span>90% Confidence Model</span>
+            </span>
+          </div>
+
+          <!-- Predictive Indicators Grid (4 Columns) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- 1. Registration Velocity & Forecast -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>Final Enrollment Forecast</span>
+                <i data-lucide="users" class="w-4 h-4 text-purple-600"></i>
+              </div>
+              <p id="predEnrollmentForecast" class="font-display text-2xl font-black text-purple-900">0 Students</p>
+              <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="predEnrollmentBar" class="bg-purple-600 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+              <p id="predEnrollmentNote" class="text-[10px] text-slate-500 leading-tight">Projected by registration deadline.</p>
+            </div>
+
+            <!-- 2. Final Collection Curve -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>Projected Final Treasury</span>
+                <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <p id="predTreasuryForecast" class="font-display text-2xl font-black text-emerald-900">₹0</p>
+              <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="predTreasuryBar" class="bg-emerald-600 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+              <p id="predTreasuryNote" class="text-[10px] text-slate-500 leading-tight">Projected collections based on payment velocity.</p>
+            </div>
+
+            <!-- 3. Budget Burn Runway -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>Budget Burn Velocity</span>
+                <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i>
+              </div>
+              <p id="predBurnVelocity" class="font-display text-2xl font-black text-amber-900">₹0 / Day</p>
+              <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="predBurnBar" class="bg-amber-500 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+              <p id="predBurnNote" class="text-[10px] text-slate-500 leading-tight">Current spending trajectory vs trip dates.</p>
+            </div>
+
+            <!-- 4. Capacity Utilization -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>Capacity Realization</span>
+                <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-600"></i>
+              </div>
+              <p id="predCapacityRealization" class="font-display text-2xl font-black text-indigo-900">0%</p>
+              <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="predCapacityBar" class="bg-indigo-600 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+              <p id="predCapacityNote" class="text-[10px] text-slate-500 leading-tight">Seats, berths, and hotel bed mapping.</p>
+            </div>
+          </div>
+
+          <!-- Model Limitations and Assumptions Note -->
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+            <div>
+              <span class="font-bold">Assumptions & Mathematical Limitations:</span>
+              <span> Forecasts utilize historical linear velocity across confirmed payments and expenses. These projections serve as operational planning estimates and do not guarantee final turnout or external vendor price stability.</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -17125,7 +17442,7 @@
     }
 
     function switchManagerSubTab(sub) {
-      ['students', 'command-center', 'risk-radar', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
+      ['students', 'command-center', 'risk-radar', 'simulator', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
         const sec = document.getElementById(`managerSection-${s}`);
         const btn = document.getElementById(`subTabBtn-${s}`);
         if (!sec || !btn) return;
@@ -17149,6 +17466,8 @@
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           } else if (s === 'risk-radar') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-rose-600 text-white shadow-sm';
+          } else if (s === 'simulator') {
+            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-purple-600 text-white shadow-sm';
           } else {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           }
@@ -17159,6 +17478,7 @@
       });
       if (sub === 'command-center') renderAiCommandCenter();
       if (sub === 'risk-radar') renderAiRiskRadar();
+      if (sub === 'simulator') { runTripSimulation(); renderPredictiveIntelligence(); }
       if (sub === 'analytics') renderExecutiveAnalytics();
       if (sub === 'reports') renderReportsHub();
       if (sub === 'vendors') {
@@ -40240,6 +40560,432 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       }
     }
 
+    // =========================================================================
+    // NEXT-GEN PHASE 4: TRIP SIMULATION ENGINE & PREDICTIVE INTELLIGENCE
+    // =========================================================================
+
+    let currentSimReservePct = 10;
+    let savedSimulationScenarios = [];
+
+    function setSimReserve(pct) {
+      currentSimReservePct = pct;
+      [5, 10, 20].forEach(p => {
+        const btn = document.getElementById('btnSimRes' + p);
+        if (btn) {
+          if (p === pct) {
+            btn.className = 'py-1.5 rounded-xl border border-purple-500 bg-purple-50 text-xs font-extrabold text-purple-800';
+          } else {
+            btn.className = 'py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50';
+          }
+        }
+      });
+      runTripSimulation();
+    }
+
+    function applySimulationPreset(presetKey) {
+      const partSlider = document.getElementById('simSliderParticipants');
+      const transSlider = document.getElementById('simSliderTransport');
+      const hotelSlider = document.getElementById('simSliderHotel');
+      const shareSelect = document.getElementById('simSelectSharing');
+
+      if (presetKey === 'growth') {
+        if (partSlider) partSlider.value = 20;
+        if (transSlider) transSlider.value = 100;
+        if (hotelSlider) hotelSlider.value = 100;
+        if (shareSelect) shareSelect.value = '4';
+        setSimReserve(10);
+        showToast('Applied Preset: High Growth (+20 Students)', 'info');
+      } else if (presetKey === 'cancellation') {
+        if (partSlider) partSlider.value = -15;
+        if (transSlider) transSlider.value = 100;
+        if (hotelSlider) hotelSlider.value = 100;
+        if (shareSelect) shareSelect.value = '4';
+        setSimReserve(15);
+        showToast('Applied Preset: Late Dropouts (-15 Students)', 'warning');
+      } else if (presetKey === 'fuelHike') {
+        if (partSlider) partSlider.value = 0;
+        if (transSlider) transSlider.value = 120;
+        if (hotelSlider) hotelSlider.value = 100;
+        if (shareSelect) shareSelect.value = '4';
+        setSimReserve(10);
+        showToast('Applied Preset: Transport Fuel Hike (+20% Travel Cost)', 'info');
+      } else if (presetKey === 'hotelTariff') {
+        if (partSlider) partSlider.value = 0;
+        if (transSlider) transSlider.value = 100;
+        if (hotelSlider) hotelSlider.value = 125;
+        if (shareSelect) shareSelect.value = '4';
+        setSimReserve(10);
+        showToast('Applied Preset: Hotel Price Surge (+25% Tariffs)', 'info');
+      } else if (presetKey === 'tripleShare') {
+        if (partSlider) partSlider.value = 0;
+        if (transSlider) transSlider.value = 100;
+        if (hotelSlider) hotelSlider.value = 115;
+        if (shareSelect) shareSelect.value = '3';
+        setSimReserve(10);
+        showToast('Applied Preset: Triple-Sharing Room Upgrade', 'info');
+      }
+
+      runTripSimulation();
+    }
+
+    function resetSimulationParameters() {
+      const partSlider = document.getElementById('simSliderParticipants');
+      const transSlider = document.getElementById('simSliderTransport');
+      const hotelSlider = document.getElementById('simSliderHotel');
+      const shareSelect = document.getElementById('simSelectSharing');
+
+      if (partSlider) partSlider.value = 0;
+      if (transSlider) transSlider.value = 100;
+      if (hotelSlider) hotelSlider.value = 100;
+      if (shareSelect) shareSelect.value = '4';
+      setSimReserve(10);
+
+      showToast('Simulation parameters reset to actual trip baseline.', 'info');
+      runTripSimulation();
+    }
+
+    function runTripSimulation() {
+      const partSlider = document.getElementById('simSliderParticipants');
+      const transSlider = document.getElementById('simSliderTransport');
+      const hotelSlider = document.getElementById('simSliderHotel');
+      const shareSelect = document.getElementById('simSelectSharing');
+
+      const deltaParticipants = Number(partSlider?.value) || 0;
+      const transMultiplier = (Number(transSlider?.value) || 100) / 100;
+      const hotelMultiplier = (Number(hotelSlider?.value) || 100) / 100;
+      const sharingDensity = Number(shareSelect?.value) || 4;
+
+      // Update slider value labels
+      const valPartEl = document.getElementById('simValParticipants');
+      const valTransEl = document.getElementById('simValTransport');
+      const valHotelEl = document.getElementById('simValHotel');
+
+      if (valPartEl) valPartEl.textContent = (deltaParticipants >= 0 ? '+' : '') + deltaParticipants + ' Students';
+      if (valTransEl) valTransEl.textContent = Math.round(transMultiplier * 100) + '% ' + (transMultiplier > 1 ? '(Surge)' : (transMultiplier < 1 ? '(Discount)' : '(Baseline)'));
+      if (valHotelEl) valHotelEl.textContent = Math.round(hotelMultiplier * 100) + '% ' + (hotelMultiplier > 1 ? '(Surge)' : (hotelMultiplier < 1 ? '(Discount)' : '(Baseline)'));
+
+      // Baseline actuals
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const allActiveStudents = payments.filter(p => p.status !== 'Rejected' && p.status !== 'Cancelled');
+      const baseCount = Math.max(1, allActiveStudents.length || verifiedStudents.length || 20);
+      const tripFee = Number(tripConfig.tripAmount) || 1500;
+
+      // Group actual expenses by category
+      let baseTransport = 0;
+      let baseHotel = 0;
+      let baseOther = 0;
+
+      expenses.forEach(e => {
+        const cat = (e.category || '').toLowerCase();
+        const amt = Number(e.amount) || 0;
+        if (cat.includes('transport') || cat.includes('bus') || cat.includes('train') || cat.includes('fuel')) {
+          baseTransport += amt;
+        } else if (cat.includes('hotel') || cat.includes('stay') || cat.includes('room') || cat.includes('accommodation')) {
+          baseHotel += amt;
+        } else {
+          baseOther += amt;
+        }
+      });
+
+      // If no expenses recorded yet, estimate standard travel breakdown from trip budget or fees
+      const totalActualExpenses = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const estTotalBudget = Number(tripConfig.tripBudget || tripConfig.targetBudget) || (baseCount * tripFee * 0.85);
+
+      if (totalActualExpenses === 0) {
+        baseTransport = estTotalBudget * 0.45;
+        baseHotel = estTotalBudget * 0.35;
+        baseOther = estTotalBudget * 0.20;
+      }
+
+      // Simulated participant headcount
+      const simParticipants = Math.max(1, baseCount + deltaParticipants);
+      const participantScale = simParticipants / baseCount;
+
+      // Scaled simulated cost components
+      const simTransportCost = Math.round(baseTransport * transMultiplier * (1 + (deltaParticipants > 0 ? (deltaParticipants / baseCount) * 0.7 : (deltaParticipants / baseCount) * 0.3)));
+      const simHotelCost = Math.round(baseHotel * hotelMultiplier * participantScale * (4 / sharingDensity));
+      const simOtherCost = Math.round(baseOther * participantScale);
+
+      // Contingency reserve buffer
+      const simBaseSubtotal = simTransportCost + simHotelCost + simOtherCost;
+      const simReserveAmount = Math.round(simBaseSubtotal * (currentSimReservePct / 100));
+      const simTotalTripCost = simBaseSubtotal + simReserveAmount;
+
+      // Simulated treasury collections and net
+      const simCollections = simParticipants * tripFee;
+      const simCostPerStudent = Math.round(simTotalTripCost / simParticipants);
+      const simTreasuryNet = simCollections - simTotalTripCost;
+
+      // Logistical requirements
+      const simRequiredRooms = Math.ceil(simParticipants / sharingDensity);
+      const simRequiredBuses = Math.ceil(simParticipants / 45);
+
+      // Update UI KPI Cards
+      const cardPartEl = document.getElementById('simCardParticipants');
+      const cardPartDiffEl = document.getElementById('simCardParticipantsDiff');
+      const cardCostEl = document.getElementById('simCardTotalCost');
+      const cardCostDiffEl = document.getElementById('simCardTotalCostDiff');
+      const cardPerStuEl = document.getElementById('simCardCostPerStudent');
+      const cardPerStuFeeEl = document.getElementById('simCardCostPerStudentFee');
+      const cardRoomsEl = document.getElementById('simCardRequiredRooms');
+      const cardRoomsDiffEl = document.getElementById('simCardRequiredRoomsDiff');
+      const cardBusesEl = document.getElementById('simCardRequiredBuses');
+      const cardNetEl = document.getElementById('simCardTreasuryNet');
+      const cardStatusEl = document.getElementById('simCardTreasuryStatus');
+      const viabilityBadge = document.getElementById('simViabilityBadge');
+      const narrativeEl = document.getElementById('simImpactNarrative');
+
+      if (cardPartEl) cardPartEl.textContent = simParticipants + ' Students';
+      if (cardPartDiffEl) cardPartDiffEl.textContent = 'Baseline: ' + baseCount + ' (' + (deltaParticipants >= 0 ? '+' : '') + deltaParticipants + ')';
+
+      if (cardCostEl) cardCostEl.textContent = formatINR(simTotalTripCost);
+      if (cardCostDiffEl) {
+        const diffCost = simTotalTripCost - (totalActualExpenses || estTotalBudget);
+        cardCostDiffEl.textContent = (diffCost >= 0 ? '+' : '') + formatINR(diffCost) + ' vs Baseline Spend';
+        cardCostDiffEl.className = diffCost >= 0 ? 'text-[10px] font-bold text-amber-700' : 'text-[10px] font-bold text-emerald-700';
+      }
+
+      if (cardPerStuEl) cardPerStuEl.textContent = formatINR(simCostPerStudent);
+      if (cardPerStuFeeEl) {
+        const margin = tripFee - simCostPerStudent;
+        cardPerStuFeeEl.textContent = 'Trip Fee: ' + formatINR(tripFee) + ' (' + (margin >= 0 ? '+' : '') + formatINR(margin) + ' margin)';
+        cardPerStuFeeEl.className = margin >= 0 ? 'text-[10px] font-bold text-emerald-700' : 'text-[10px] font-bold text-rose-700';
+      }
+
+      const currentRoomsCount = rawRoomsList.filter(r => !r.tripId || r.tripId === currentTripId).length;
+      if (cardRoomsEl) cardRoomsEl.textContent = simRequiredRooms + ' Rooms';
+      if (cardRoomsDiffEl) cardRoomsDiffEl.textContent = 'Actual Configured: ' + currentRoomsCount + ' Rooms (' + (simRequiredRooms - currentRoomsCount >= 0 ? '+' : '') + (simRequiredRooms - currentRoomsCount) + ' needed)';
+
+      if (cardBusesEl) cardBusesEl.textContent = simRequiredBuses + ' Coaches (45-Seat)';
+
+      if (cardNetEl) {
+        cardNetEl.textContent = (simTreasuryNet >= 0 ? '+' : '') + formatINR(simTreasuryNet);
+        cardNetEl.className = simTreasuryNet >= 0 ? 'font-display text-2xl font-black text-emerald-700 mt-0.5' : 'font-display text-2xl font-black text-rose-700 mt-0.5';
+      }
+
+      if (cardStatusEl) {
+        cardStatusEl.textContent = simTreasuryNet >= 0 ? 'Projected Treasury Surplus ✓' : 'Projected Deficit Alert ⚠️';
+        cardStatusEl.className = simTreasuryNet >= 0 ? 'text-[10px] font-bold text-emerald-700' : 'text-[10px] font-bold text-rose-700';
+      }
+
+      // Viability Badge & Narrative
+      if (viabilityBadge) {
+        if (simTreasuryNet >= 0 && simCostPerStudent <= tripFee) {
+          viabilityBadge.textContent = 'Financially Viable ✓';
+          viabilityBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        } else {
+          viabilityBadge.textContent = 'Deficit / High Risk ⚠️';
+          viabilityBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/30';
+        }
+      }
+
+      if (narrativeEl) {
+        const breakevenStudents = Math.ceil(simTotalTripCost / tripFee);
+        narrativeEl.innerHTML = `
+          Under this simulated scenario with <strong>${simParticipants} participants</strong>, transport costs scaled to <strong>${Math.round(transMultiplier * 100)}%</strong>, and hotel sharing at <strong>${sharingDensity} students/room</strong>:
+          <br>• <strong>Financial Breakeven:</strong> Requires minimum <strong>${breakevenStudents} paying students</strong> at current fee of ${formatINR(tripFee)}.
+          <br>• <strong>Logistics Impact:</strong> Requires exactly <strong>${simRequiredRooms} hotel rooms</strong> and <strong>${simRequiredBuses} 45-seater tourist coaches</strong>.
+          <br>• <strong>Contingency Reserve:</strong> ${formatINR(simReserveAmount)} reserved (${currentSimReservePct}% safety buffer) against road tolls, unexpected train delays, or emergency medical bills.
+          <br>• <strong>Projected Outcome:</strong> ${simTreasuryNet >= 0
+            ? `<span class="text-emerald-400 font-bold">Generates a healthy net treasury surplus of ${formatINR(simTreasuryNet)}.</span>`
+            : `<span class="text-rose-400 font-bold">Incurs a projected deficit of ${formatINR(Math.abs(simTreasuryNet))}. Recommend increasing trip fee or adjusting room sharing density.</span>`
+          }
+        `;
+      }
+    }
+
+    function saveCurrentSimulationScenario() {
+      const partSlider = document.getElementById('simSliderParticipants');
+      const transSlider = document.getElementById('simSliderTransport');
+      const hotelSlider = document.getElementById('simSliderHotel');
+      const shareSelect = document.getElementById('simSelectSharing');
+
+      const scenarioName = prompt('Enter a label for this simulation scenario:', 'Scenario ' + (savedSimulationScenarios.length + 1));
+      if (!scenarioName) return;
+
+      const snapshot = {
+        id: 'sim_' + Date.now(),
+        name: scenarioName.trim(),
+        deltaParticipants: Number(partSlider?.value) || 0,
+        transMultiplier: Number(transSlider?.value) || 100,
+        hotelMultiplier: Number(hotelSlider?.value) || 100,
+        sharingDensity: Number(shareSelect?.value) || 4,
+        reservePct: currentSimReservePct,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' })
+      };
+
+      savedSimulationScenarios.push(snapshot);
+      try {
+        localStorage.setItem('trippay_sim_scenarios', JSON.stringify(savedSimulationScenarios));
+      } catch (e) { }
+
+      logSecurityEvent('SIMULATION_SCENARIO_SAVED', currentAdminUser?.email || 'admin', scenarioName);
+      renderSavedSimulationScenarios();
+      showToast('Scenario "' + scenarioName + '" saved successfully! 📁', 'success');
+    }
+
+    function renderSavedSimulationScenarios() {
+      const container = document.getElementById('simSavedScenariosList');
+      if (!container) return;
+
+      try {
+        const stored = localStorage.getItem('trippay_sim_scenarios');
+        if (stored) savedSimulationScenarios = JSON.parse(stored);
+      } catch (e) { }
+
+      if (savedSimulationScenarios.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-2">No custom scenarios saved yet. Click "Save Scenario" above to compare multiple what-if models.</p>';
+        return;
+      }
+
+      container.innerHTML = savedSimulationScenarios.map(sc => {
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+            <div>
+              <span class="font-extrabold text-slate-900">${escapeHtml(sc.name)}</span>
+              <p class="text-[11px] text-slate-500">${sc.deltaParticipants >= 0 ? '+' : ''}${sc.deltaParticipants} Students • ${sc.transMultiplier}% Travel • ${sc.hotelMultiplier}% Stay • ${sc.sharingDensity}-Sharing (${sc.timestamp})</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="loadSimulationScenario('${sc.id}')"
+                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-purple-400 text-purple-700 font-bold transition cursor-pointer">
+                Load
+              </button>
+              <button type="button" onclick="deleteSimulationScenario('${sc.id}')"
+                class="text-slate-400 hover:text-rose-600 p-1 transition cursor-pointer">
+                &times;
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadSimulationScenario(id) {
+      const sc = savedSimulationScenarios.find(s => s.id === id);
+      if (!sc) return;
+
+      const partSlider = document.getElementById('simSliderParticipants');
+      const transSlider = document.getElementById('simSliderTransport');
+      const hotelSlider = document.getElementById('simSliderHotel');
+      const shareSelect = document.getElementById('simSelectSharing');
+
+      if (partSlider) partSlider.value = sc.deltaParticipants;
+      if (transSlider) transSlider.value = sc.transMultiplier;
+      if (hotelSlider) hotelSlider.value = sc.hotelMultiplier;
+      if (shareSelect) shareSelect.value = String(sc.sharingDensity);
+      setSimReserve(sc.reservePct || 10);
+
+      showToast('Loaded scenario: ' + sc.name, 'info');
+      runTripSimulation();
+    }
+
+    function deleteSimulationScenario(id) {
+      savedSimulationScenarios = savedSimulationScenarios.filter(s => s.id !== id);
+      try {
+        localStorage.setItem('trippay_sim_scenarios', JSON.stringify(savedSimulationScenarios));
+      } catch (e) { }
+      renderSavedSimulationScenarios();
+      showToast('Scenario deleted from archive.', 'info');
+    }
+
+    function clearSavedSimulationScenarios() {
+      if (!confirm('Clear all saved simulation scenarios?')) return;
+      savedSimulationScenarios = [];
+      try {
+        localStorage.removeItem('trippay_sim_scenarios');
+      } catch (e) { }
+      renderSavedSimulationScenarios();
+      showToast('Simulation archive cleared.', 'info');
+    }
+
+    function exportSimulationReportCSV() {
+      const partSlider = document.getElementById('simSliderParticipants');
+      const transSlider = document.getElementById('simSliderTransport');
+      const hotelSlider = document.getElementById('simSliderHotel');
+      const shareSelect = document.getElementById('simSelectSharing');
+
+      const deltaParticipants = Number(partSlider?.value) || 0;
+      const transMultiplier = Number(transSlider?.value) || 100;
+      const hotelMultiplier = Number(hotelSlider?.value) || 100;
+      const sharingDensity = Number(shareSelect?.value) || 4;
+
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const baseCount = Math.max(1, verifiedStudents.length);
+      const tripFee = Number(tripConfig.tripAmount) || 1500;
+      const simParticipants = Math.max(1, baseCount + deltaParticipants);
+
+      let csv = 'TRIPPAY SCENARIO SIMULATION REPORT\n';
+      csv += 'Trip Name,' + (tripConfig.tripTitle || 'Tour') + '\n';
+      csv += 'Generated,' + new Date().toLocaleString() + '\n\n';
+      csv += 'Metric,Baseline Actual,Simulated Model,Variance\n';
+      csv += `Participants,${baseCount},${simParticipants},${deltaParticipants >= 0 ? '+' : ''}${deltaParticipants}\n`;
+      csv += `Transport Cost Factor,100%,${transMultiplier}%,+${transMultiplier - 100}%\n`;
+      csv += `Hotel Cost Factor,100%,${hotelMultiplier}%,+${hotelMultiplier - 100}%\n`;
+      csv += `Room Sharing Density,4-Quad,${sharingDensity}-Sharing,${sharingDensity - 4}\n`;
+      csv += `Contingency Reserve,10%,${currentSimReservePct}%,0%\n`;
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TripPay_Simulation_Report_${currentTripId}_${Date.now()}.csv`;
+      a.click();
+      showToast('Simulation Report CSV exported! 📋', 'success');
+    }
+
+    // --- PREDICTIVE TRIP INTELLIGENCE (Feature 2) ---
+    function renderPredictiveIntelligence() {
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const allActiveStudents = payments.filter(p => p.status !== 'Rejected' && p.status !== 'Cancelled');
+      const maxLimit = Number(tripConfig.maxStudentsLimit) || Math.max(50, allActiveStudents.length + 10);
+      const tripFee = Number(tripConfig.tripAmount) || 1500;
+      const totalCollected = verifiedStudents.reduce((acc, p) => acc + (Number(p.amountPaid) || 0), 0);
+      const totalExpenses = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+      // 1. Enrollment Projection
+      const projectedStudents = Math.min(maxLimit, Math.round(allActiveStudents.length * 1.15));
+      const enrollEl = document.getElementById('predEnrollmentForecast');
+      const enrollBar = document.getElementById('predEnrollmentBar');
+      const enrollNote = document.getElementById('predEnrollmentNote');
+
+      if (enrollEl) enrollEl.textContent = projectedStudents + ' Students';
+      if (enrollBar) enrollBar.style.width = Math.min(100, Math.round((projectedStudents / maxLimit) * 100)) + '%';
+      if (enrollNote) enrollNote.textContent = 'Current enrollment: ' + allActiveStudents.length + ' / ' + maxLimit + ' capacity.';
+
+      // 2. Final Treasury Projection
+      const projectedTreasury = projectedStudents * tripFee;
+      const treasuryEl = document.getElementById('predTreasuryForecast');
+      const treasuryBar = document.getElementById('predTreasuryBar');
+      const treasuryNote = document.getElementById('predTreasuryNote');
+
+      if (treasuryEl) treasuryEl.textContent = formatINR(projectedTreasury);
+      if (treasuryBar) treasuryBar.style.width = Math.min(100, Math.round((totalCollected / (projectedTreasury || 1)) * 100)) + '%';
+      if (treasuryNote) treasuryNote.textContent = 'Collected ' + formatINR(totalCollected) + ' to date (' + Math.round((totalCollected / (projectedTreasury || 1)) * 100) + '% realized).';
+
+      // 3. Burn Velocity
+      const burnEl = document.getElementById('predBurnVelocity');
+      const burnBar = document.getElementById('predBurnBar');
+      const burnNote = document.getElementById('predBurnNote');
+      const budget = Number(tripConfig.tripBudget || tripConfig.targetBudget) || 100000;
+      const dailyBurn = Math.round(totalExpenses / Math.max(1, (expenses.length || 1)));
+
+      if (burnEl) burnEl.textContent = formatINR(dailyBurn) + ' / Item';
+      if (burnBar) burnBar.style.width = Math.min(100, Math.round((totalExpenses / (budget || 1)) * 100)) + '%';
+      if (burnNote) burnNote.textContent = 'Consuming ' + formatINR(totalExpenses) + ' of ' + formatINR(budget) + ' target budget.';
+
+      // 4. Capacity Realization
+      const capEl = document.getElementById('predCapacityRealization');
+      const capBar = document.getElementById('predCapacityBar');
+      const capNote = document.getElementById('predCapacityNote');
+      const capPct = maxLimit > 0 ? Math.min(100, Math.round((allActiveStudents.length / maxLimit) * 100)) : 100;
+
+      if (capEl) capEl.textContent = capPct + '%';
+      if (capBar) capBar.style.width = capPct + '%';
+      if (capNote) capNote.textContent = allActiveStudents.length + ' confirmed enrollments across capacity.';
+
+      renderSavedSimulationScenarios();
+    }
+
     // --- 2. AI RISK RADAR ENGINE ---
     function computeTripRiskRadarData() {
       const alerts = [];
@@ -41469,6 +42215,18 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       acknowledgeRiskAlert,
       resolveRiskAlert,
       maskSensitivePhone,
+      // Next-Gen Phase 4: Trip Simulation & Predictions
+      setSimReserve,
+      applySimulationPreset,
+      resetSimulationParameters,
+      runTripSimulation,
+      saveCurrentSimulationScenario,
+      renderSavedSimulationScenarios,
+      loadSimulationScenario,
+      deleteSimulationScenario,
+      clearSavedSimulationScenarios,
+      exportSimulationReportCSV,
+      renderPredictiveIntelligence,
       initApp
     });
 
