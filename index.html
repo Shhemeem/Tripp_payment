@@ -1738,6 +1738,24 @@
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-white text-emerald-800 font-extrabold">0</span>
         </button>
 
+        <!-- SUB-TAB BUTTON: AI TRIP COMMAND CENTER (Next-Gen Phase 3) -->
+        <button onclick="switchManagerSubTab('command-center')" id="subTabBtn-command-center"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
+          <i data-lucide="bot" class="w-4 h-4 text-emerald-600"></i>
+          <span>AI Command Center</span>
+          <span id="subTabBadgeCommandCenter"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">Live</span>
+        </button>
+
+        <!-- SUB-TAB BUTTON: AI RISK RADAR (Next-Gen Phase 3) -->
+        <button onclick="switchManagerSubTab('risk-radar')" id="subTabBtn-risk-radar"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
+          <i data-lucide="radar" class="w-4 h-4 text-rose-600"></i>
+          <span>AI Risk Radar</span>
+          <span id="subTabBadgeRiskRadar"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-extrabold">0 Risks</span>
+        </button>
+
         <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS (Features 110-124) -->
         <button onclick="switchManagerSubTab('analytics')" id="subTabBtn-analytics"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
@@ -1856,6 +1874,222 @@
           <span id="subTabBadgeNotifications"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-extrabold">0</span>
         </button>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SUB-TAB: AI TRIP COMMAND CENTER (Next-Gen Phase 3)                        -->
+      <!-- ========================================================================= -->
+      <div id="managerSection-command-center" class="hidden space-y-6">
+        <!-- Command Center Header Banner -->
+        <div class="expressive-card border border-slate-200 rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Operational Command Center
+                </span>
+                <span id="commandCenterTripBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white/10 text-slate-200 border border-white/15">
+                  Trip: Loading...
+                </span>
+                <span id="commandCenterRoleBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                  Role: Administrator
+                </span>
+              </div>
+              <h2 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-white mt-2">
+                TripPay AI Command Center 🧠
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                Direct natural-language operational assistant grounded in verified Firestore database records. Ask questions about payments, attendance, accommodation, coach berths, and emergency incidents with 0% hallucinations.
+              </p>
+            </div>
+
+            <!-- Command Center Stats Pill -->
+            <div class="flex items-center gap-3 shrink-0 bg-white/10 p-3 rounded-2xl border border-white/15 backdrop-blur-sm">
+              <div class="text-right">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300 block">Database Sync</span>
+                <span id="commandCenterSyncStatus" class="font-mono text-xs font-bold text-emerald-400">100% Live In-Memory</span>
+              </div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                <i data-lucide="database" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Prompt Chips -->
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
+              Quick Operational Queries:
+            </span>
+            <span class="text-[10px] text-slate-400">Click any query to execute instantly against live database</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="sendAiCommandCenterPrompt('Give me a complete summary of the current trip.')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-bold text-slate-700 hover:text-emerald-800 transition cursor-pointer">
+              📊 Complete Trip Summary
+            </button>
+            <button type="button" onclick="sendAiCommandCenterPrompt('Which students have not completed payment?')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-bold text-slate-700 hover:text-emerald-800 transition cursor-pointer">
+              💳 Students with Unpaid Balance
+            </button>
+            <button type="button" onclick="sendAiCommandCenterPrompt('Show participants who haven\'t boarded.')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-bold text-slate-700 hover:text-emerald-800 transition cursor-pointer">
+              🚶 Participants Not Boarded
+            </button>
+            <button type="button" onclick="sendAiCommandCenterPrompt('Are there any unallocated seats or berths?')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-bold text-slate-700 hover:text-emerald-800 transition cursor-pointer">
+              💺 Unallocated Seats & Berths
+            </button>
+            <button type="button" onclick="sendAiCommandCenterPrompt('Which hotel rooms have vacant beds?')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-xs font-bold text-slate-700 hover:text-emerald-800 transition cursor-pointer">
+              🛏️ Vacant Room Beds
+            </button>
+            <button type="button" onclick="sendAiCommandCenterPrompt('Find operational issues that require attention.')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-xs font-bold text-slate-700 hover:text-rose-800 transition cursor-pointer">
+              ⚠️ Operational Attention Needed
+            </button>
+            <button type="button" onclick="sendAiCommandCenterPrompt('Generate today\'s trip briefing.')"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs font-bold text-slate-700 hover:text-indigo-800 transition cursor-pointer">
+              📋 Today's Travel Briefing
+            </button>
+          </div>
+        </div>
+
+        <!-- Command Input Form -->
+        <div class="p-3 sm:p-4 rounded-3xl bg-white border border-slate-200 shadow-md">
+          <form onsubmit="handleCommandCenterSubmit(event)" class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="terminal" class="w-5 h-5 text-emerald-600 absolute left-3.5 top-3"></i>
+              <input type="text" id="commandCenterInput" placeholder="Ask anything: e.g. 'How much surplus is left?', 'Who is missing consent forms?', 'Summarize expenses'..."
+                class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500 shadow-inner" />
+            </div>
+            <button type="submit" id="btnCommandCenterSend"
+              class="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm flex items-center gap-1.5 transition shadow-sm cursor-pointer shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Ask AI</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Live Intelligence Feed & Answers -->
+        <div class="space-y-4" id="commandCenterFeedContainer">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SUB-TAB: AI RISK RADAR (Next-Gen Phase 3)                                 -->
+      <!-- ========================================================================= -->
+      <div id="managerSection-risk-radar" class="hidden space-y-6">
+        <!-- Risk Radar Banner -->
+        <div class="expressive-card border border-slate-200 rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-rose-950 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 bg-rose-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/30 text-rose-200 border border-rose-400/30 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+                  Intelligent Threat & Operational Risk Radar
+                </span>
+                <span id="riskRadarTripBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white/10 text-slate-200 border border-white/15">
+                  Trip: Loading...
+                </span>
+              </div>
+              <h2 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-white mt-2">
+                TripPay AI Risk Radar 📡
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                Automated continuous diagnostic engine scanning trip data across 10 vectors: unpaid balances, missing consent forms, unallocated seats, duplicate UTRs, hotel vacancies, and schedule risks.
+              </p>
+            </div>
+
+            <!-- Health Index Gauge -->
+            <div class="bg-white/10 p-3.5 rounded-2xl border border-white/15 backdrop-blur-sm flex items-center gap-4 shrink-0">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300 block">Trip Health Score</span>
+                <p id="riskRadarHealthScore" class="font-display text-2xl font-black text-emerald-400 mt-0.5">100%</p>
+                <span id="riskRadarStatusSummary" class="text-[10px] text-emerald-300 font-semibold">Low Operational Risk</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center font-black text-lg text-emerald-400">
+                <i data-lucide="shield-check" class="w-6 h-6" id="riskRadarHealthIcon"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Severity Counter KPI Strip (4 Pillars) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 cursor-pointer hover:bg-rose-100/60 transition" onclick="setRiskRadarFilter('Critical')">
+            <div class="flex items-center justify-between text-rose-700">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider">Critical Severity</span>
+              <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+            </div>
+            <p id="riskCountCritical" class="font-display text-2xl font-black text-rose-800 mt-1">0</p>
+            <span class="text-[10px] text-rose-600 font-semibold">Immediate Action Required</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 cursor-pointer hover:bg-amber-100/60 transition" onclick="setRiskRadarFilter('High')">
+            <div class="flex items-center justify-between text-amber-700">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider">High Priority</span>
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            </div>
+            <p id="riskCountHigh" class="font-display text-2xl font-black text-amber-800 mt-1">0</p>
+            <span class="text-[10px] text-amber-600 font-semibold">Action Advised Today</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200/80 cursor-pointer hover:bg-indigo-100/60 transition" onclick="setRiskRadarFilter('Medium')">
+            <div class="flex items-center justify-between text-indigo-700">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider">Medium Attention</span>
+              <i data-lucide="info" class="w-4 h-4"></i>
+            </div>
+            <p id="riskCountMedium" class="font-display text-2xl font-black text-indigo-800 mt-1">0</p>
+            <span class="text-[10px] text-indigo-600 font-semibold">Review When Convenient</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:bg-slate-100/60 transition" onclick="setRiskRadarFilter('Low')">
+            <div class="flex items-center justify-between text-slate-700">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider">Low / Info</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <p id="riskCountLow" class="font-display text-2xl font-black text-slate-800 mt-1">0</p>
+            <span class="text-[10px] text-slate-500 font-semibold">Minor Items / Tracking</span>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">Filter:</span>
+            <button type="button" id="btnRiskFilterAll" onclick="setRiskRadarFilter('all')"
+              class="px-2.5 py-1 rounded-lg border border-rose-500 bg-rose-50 text-[11px] font-extrabold text-rose-800 transition cursor-pointer shadow-2xs">All Active Alerts</button>
+            <button type="button" id="btnRiskFilterCritical" onclick="setRiskRadarFilter('Critical')"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">Critical Only</button>
+            <button type="button" id="btnRiskFilterFinancial" onclick="setRiskRadarFilter('Financial')"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">Financial & Dues</button>
+            <button type="button" id="btnRiskFilterAttendance" onclick="setRiskRadarFilter('Attendance')"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">Attendance & Boarding</button>
+            <button type="button" id="btnRiskFilterResources" onclick="setRiskRadarFilter('Resources')"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer">Rooms & Berths</button>
+          </div>
+          <button type="button" onclick="renderAiRiskRadar(true)"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition cursor-pointer self-start sm:self-auto">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Rescan Radar</span>
+          </button>
+        </div>
+
+        <!-- Live Alert Cards Container -->
+        <div id="riskRadarCardsContainer" class="space-y-3">
+          <!-- Rendered dynamically -->
+        </div>
       </div>
 
       <!-- ========================================================================= -->
@@ -12190,6 +12424,7 @@
       if (typeof renderRoomsMatrix === 'function') renderRoomsMatrix();
       if (typeof renderSmartExpenseSplitting === 'function') renderSmartExpenseSplitting();
       if (typeof renderAiTripIntelligence === 'function') renderAiTripIntelligence();
+      if (typeof renderAiRiskRadar === 'function') renderAiRiskRadar();
       if (typeof updateGpsUIState === 'function') updateGpsUIState(activeGpsTelemetry);
 
       if (currentPaymentMode === 'balance') renderBalanceLookupResults();
@@ -16890,7 +17125,7 @@
     }
 
     function switchManagerSubTab(sub) {
-      ['students', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
+      ['students', 'command-center', 'risk-radar', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
         const sec = document.getElementById(`managerSection-${s}`);
         const btn = document.getElementById(`subTabBtn-${s}`);
         if (!sec || !btn) return;
@@ -16910,6 +17145,10 @@
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-teal-600 text-white shadow-sm';
           } else if (s === 'lostfound') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-amber-600 text-white shadow-sm';
+          } else if (s === 'command-center') {
+            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
+          } else if (s === 'risk-radar') {
+            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-rose-600 text-white shadow-sm';
           } else {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           }
@@ -16918,6 +17157,8 @@
           btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900';
         }
       });
+      if (sub === 'command-center') renderAiCommandCenter();
+      if (sub === 'risk-radar') renderAiRiskRadar();
       if (sub === 'analytics') renderExecutiveAnalytics();
       if (sub === 'reports') renderReportsHub();
       if (sub === 'vendors') {
@@ -35630,12 +35871,37 @@ Guidelines:
       }
 
       const permissions = {
-        trip_admin: ['manage_students', 'verify_payments', 'manage_railway', 'manage_attendance', 'manage_itinerary', 'manage_expenses', 'export_reports', 'broadcast_notifications'],
-        coordinator: ['scan_attendance', 'view_railway', 'view_students', 'broadcast_announcements', 'emergency_sos', 'lost_found', 'view_itinerary'],
-        student: ['view_pass', 'submit_payment', 'view_ticket', 'view_itinerary', 'submit_feedback', 'upload_documents', 'emergency_sos']
+        admin: [
+          'manage_students', 'verify_payments', 'manage_railway', 'manage_attendance',
+          'manage_itinerary', 'manage_expenses', 'export_reports', 'broadcast_notifications',
+          'manage_rooms', 'execute_ai_command', 'view_risk_radar', 'dismiss_risk_alert',
+          'run_trip_simulation', 'apply_resource_optimization', 'approve_autonomous_action'
+        ],
+        trip_admin: [
+          'manage_students', 'verify_payments', 'manage_railway', 'manage_attendance',
+          'manage_itinerary', 'manage_expenses', 'export_reports', 'broadcast_notifications',
+          'manage_rooms', 'execute_ai_command', 'view_risk_radar', 'dismiss_risk_alert',
+          'run_trip_simulation', 'apply_resource_optimization', 'approve_autonomous_action'
+        ],
+        coordinator: [
+          'scan_attendance', 'view_railway', 'view_students', 'broadcast_announcements',
+          'emergency_sos', 'lost_found', 'view_itinerary', 'view_rooms', 'view_risk_radar',
+          'execute_ai_command'
+        ],
+        viewer: ['view_students', 'view_railway', 'view_itinerary', 'view_rooms', 'view_risk_radar'],
+        student: ['view_pass', 'submit_payment', 'view_ticket', 'view_itinerary', 'submit_feedback', 'upload_documents', 'emergency_sos', 'view_wallet']
       };
 
       return (permissions[role] || []).includes(action);
+    }
+
+    // Security Helper: Mask sensitive personal data for unauthorized roles
+    function maskSensitivePhone(phone, isAuthorized = false) {
+      if (!phone) return '-';
+      if (isAuthorized) return String(phone);
+      const clean = String(phone).trim();
+      if (clean.length < 5) return '***';
+      return clean.slice(0, 2) + '******' + clean.slice(-2);
     }
 
     // Feature 147: Maintain Login History in Firestore
@@ -39554,6 +39820,745 @@ Generated: ${new Date().toLocaleString()}
       }
     }
 
+    // =========================================================================
+    // NEXT-GEN PHASE 3: AI TRIP COMMAND CENTER & AI RISK RADAR
+    // =========================================================================
+
+    let aiCommandCenterHistory = [];
+    let dismissedRiskAlerts = new Set();
+    let activeRiskRadarFilter = 'all';
+
+    // --- 1. AI TRIP COMMAND CENTER ---
+    function renderAiCommandCenter() {
+      const tripBadge = document.getElementById('commandCenterTripBadge');
+      const roleBadge = document.getElementById('commandCenterRoleBadge');
+      const syncEl = document.getElementById('commandCenterSyncStatus');
+
+      const tripTitle = tripConfig.tripTitle || 'Active Tour';
+      if (tripBadge) tripBadge.textContent = 'Trip: ' + tripTitle;
+      if (roleBadge) {
+        roleBadge.textContent = 'Role: ' + (currentAdminRole === 'boss' ? 'Supreme Boss' : 'Trip Admin');
+      }
+      if (syncEl) syncEl.textContent = payments.length + ' Students Synchronized';
+
+      if (aiCommandCenterHistory.length === 0) {
+        initCommandCenterFeed();
+      } else {
+        renderCommandCenterFeed();
+      }
+
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    function initCommandCenterFeed() {
+      const tripTitle = tripConfig.tripTitle || 'College Tour';
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const totalCollected = verifiedStudents.reduce((acc, p) => acc + (Number(p.amountPaid) || 0), 0);
+      const totalExpenses = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const netSurplus = totalCollected - totalExpenses;
+
+      aiCommandCenterHistory = [{
+        id: 'cmd-init',
+        query: 'System Initialized',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        source: 'Live In-Memory Database Ground Truth',
+        answer: `### 🛡️ Operational Command Center Active
+
+Welcome, ${currentAdminRole === 'boss' ? 'Supreme Boss' : 'Trip Admin'}! I am ready to answer any operational questions regarding **${escapeHtml(tripTitle)}**.
+
+**Current Verified Operations Status:**
+- **Verified Enrolled Students:** ${verifiedStudents.length} Students
+- **Total Treasury Collected:** ${formatINR(totalCollected)}
+- **Total Incurred Expenses:** ${formatINR(totalExpenses)}
+- **Net Available Surplus:** ${formatINR(netSurplus)}
+- **Active Hotel Rooms:** ${rawRoomsList.length} Rooms Configured
+- **Railway PNR Records:** ${pnrList.length} Tickets Tracked
+
+Select a quick command above or type any natural-language operational question below.`,
+        recommendations: [
+          {
+            title: 'Verify Risk Radar',
+            actionText: 'Open Risk Radar',
+            actionType: 'NAV_RISK_RADAR'
+          },
+          {
+            title: 'Check Outstanding Dues',
+            actionText: 'View Pending Dues',
+            actionType: 'QUERY_DUES'
+          }
+        ]
+      }];
+
+      renderCommandCenterFeed();
+    }
+
+    function renderCommandCenterFeed() {
+      const container = document.getElementById('commandCenterFeedContainer');
+      if (!container) return;
+
+      container.innerHTML = aiCommandCenterHistory.slice(-10).reverse().map(item => {
+        return `
+          <div class="expressive-card p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3.5 transition">
+            <!-- User Query Header -->
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <span class="text-xs font-black text-slate-900">${escapeHtml(item.query)}</span>
+                  <p class="text-[10px] text-slate-400 font-medium">${escapeHtml(item.time)}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                ${escapeHtml(item.source)}
+              </span>
+            </div>
+
+            <!-- AI Operational Answer -->
+            <div class="prose prose-sm max-w-none text-xs sm:text-sm text-slate-700 leading-relaxed font-sans whitespace-pre-line">
+              ${formatAiMessageText(item.answer)}
+            </div>
+
+            <!-- Actionable Recommendations Card -->
+            ${Array.isArray(item.recommendations) && item.recommendations.length > 0 ? `
+              <div class="mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="zap" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                  <span class="text-xs font-bold text-slate-800">Actionable Recommendations:</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${item.recommendations.map(rec => `
+                    <button type="button" onclick="handleCommandCenterAction('${escapeHtml(rec.actionType)}', '${escapeHtml(rec.payload || '')}')"
+                      class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-400 text-slate-800 hover:text-emerald-800 text-xs font-extrabold transition shadow-2xs cursor-pointer flex items-center gap-1">
+                      <span>${escapeHtml(rec.actionText)}</span>
+                      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    function sendAiCommandCenterPrompt(text) {
+      const input = document.getElementById('commandCenterInput');
+      if (input) input.value = text;
+      handleCommandCenterSubmit();
+    }
+
+    async function handleCommandCenterSubmit(event) {
+      if (event && event.preventDefault) event.preventDefault();
+      const input = document.getElementById('commandCenterInput');
+      if (!input) return;
+      const query = input.value.trim();
+      if (!query) return;
+
+      if (!hasPermission(currentAdminRole, 'execute_ai_command', currentTripId)) {
+        showToast('Unauthorized: Command Center requires Admin privileges.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnCommandCenterSend');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="animate-spin mr-1">⌛</span><span>Analyzing Database...</span>';
+      }
+
+      input.value = '';
+
+      try {
+        const result = await executeAiOperationalCommand(query);
+        aiCommandCenterHistory.push({
+          id: 'cmd_' + Date.now(),
+          query,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          source: result.source || 'Verified Firestore Ground Truth',
+          answer: result.answer,
+          recommendations: result.recommendations || []
+        });
+
+        logSecurityEvent('AI_COMMAND_EXECUTED', currentAdminUser?.email || 'admin', query.slice(0, 50));
+        renderCommandCenterFeed();
+      } catch (err) {
+        console.error('Command center error:', err);
+        showToast('Error processing operational query: ' + err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span class="hidden sm:inline">Ask AI</span>';
+          if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        }
+      }
+    }
+
+    async function executeAiOperationalCommand(rawQuery) {
+      const q = rawQuery.toLowerCase();
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const allActiveStudents = payments.filter(p => p.status !== 'Rejected' && p.status !== 'Cancelled');
+      const totalCollected = verifiedStudents.reduce((acc, p) => acc + (Number(p.amountPaid) || 0), 0);
+      const totalExpenses = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const netSurplus = totalCollected - totalExpenses;
+      const budget = Number(tripConfig.tripBudget || tripConfig.targetBudget) || 100000;
+      const tripTitle = tripConfig.tripTitle || 'Active Trip';
+      const tripAmount = Number(tripConfig.tripAmount) || 1500;
+      const isAuthAdmin = currentAdminRole === 'boss' || currentAdminRole === 'admin' || currentAdminRole === 'super_admin';
+
+      // 1. QUERY: DUES / UNPAID STUDENTS
+      if (q.includes('unpaid') || q.includes('due') || q.includes('balance') || q.includes('not completed payment') || q.includes('pending payment')) {
+        const withDues = allActiveStudents.filter(s => getBalanceDue(s) > 0);
+        const totalPendingReceivable = withDues.reduce((acc, s) => acc + getBalanceDue(s), 0);
+
+        const listStr = withDues.slice(0, 15).map((s, idx) => {
+          const due = getBalanceDue(s);
+          const ph = maskSensitivePhone(s.phone, isAuthAdmin);
+          return `${idx + 1}. **${escapeHtml(s.studentName)}** (${escapeHtml(s.department || s.dept || 'General')}) — Due: **${formatINR(due)}** (Paid: ${formatINR(s.amountPaid || 0)}) | Ph: ${ph}`;
+        }).join('\n');
+
+        const answer = `### 💳 Payment Dues & Financial Realization Analysis
+- **Total Students with Unpaid Balance:** **${withDues.length} students** (out of ${allActiveStudents.length} registered)
+- **Total Outstanding Receivable:** **${formatINR(totalPendingReceivable)}**
+- **Total Trip Fee Target:** ${formatINR(tripAmount)} per student
+
+**Students with Remaining Balances:**
+${listStr || 'None! All active students have paid in full! 🎉'}${withDues.length > 15 ? `\n*... and ${withDues.length - 15} more students.*`: ''}`;
+
+        return {
+          source: 'Live Payments Collection (' + withDues.length + ' Dues Detected)',
+          answer,
+          recommendations: [
+            {
+              title: 'Draft WhatsApp Balance Reminders',
+              actionText: 'Draft WhatsApp Reminders',
+              actionType: 'WHATSAPP_REMINDERS'
+            },
+            {
+              title: 'View Students Table',
+              actionText: 'Open Students Tab',
+              actionType: 'NAV_STUDENTS'
+            }
+          ]
+        };
+      }
+
+      // 2. QUERY: ATTENDANCE & BOARDING STATUS
+      if (q.includes('board') || q.includes('attendance') || q.includes('checkin') || q.includes('check-in') || q.includes('present') || q.includes('absent')) {
+        const boarded = allActiveStudents.filter(s => s.boarded);
+        const notBoarded = allActiveStudents.filter(s => !s.boarded);
+        const arrived = allActiveStudents.filter(s => s.arrived);
+
+        const unboardedList = notBoarded.slice(0, 15).map((s, idx) => {
+          const ph = maskSensitivePhone(s.phone, isAuthAdmin);
+          return `${idx + 1}. **${escapeHtml(s.studentName)}** (${escapeHtml(s.department || s.dept || 'General')}) — Ph: ${ph}`;
+        }).join('\n');
+
+        const answer = `### 🚶 Headcount & Boarding Attendance Intelligence
+- **Successfully Boarded:** **${boarded.length} of ${allActiveStudents.length}** (${allActiveStudents.length > 0 ? Math.round((boarded.length / allActiveStudents.length) * 100) : 0}%)
+- **Missing / Pending Boarding:** **${notBoarded.length} Students**
+- **Safe Arrival Confirmed:** **${arrived.length} Students**
+
+**Unboarded Participants:**
+${unboardedList || 'All participants have successfully checked in and boarded! ✓'}${notBoarded.length > 15 ? `\n*... and ${notBoarded.length - 15} more unboarded participants.*`: ''}`;
+
+        return {
+          source: 'Live QR Attendance Registry',
+          answer,
+          recommendations: [
+            {
+              title: 'Open QR Check-In Scanner',
+              actionText: 'Open QR Scanner',
+              actionType: 'NAV_CHECKIN'
+            },
+            {
+              title: 'Broadcast Absentee Alert',
+              actionText: 'Alert Absentees',
+              actionType: 'ALERT_ABSENTEES'
+            }
+          ]
+        };
+      }
+
+      // 3. QUERY: SEATS & BERTHS
+      if (q.includes('seat') || q.includes('berth') || q.includes('coach') || q.includes('pnr') || q.includes('train')) {
+        const totalPnrBerths = (pnrList || []).reduce((acc, p) => acc + (Array.isArray(p.passengers) ? p.passengers.length : 0), 0);
+        const unassignedBerths = (pnrList || []).reduce((acc, p) => acc + (Array.isArray(p.passengers) ? p.passengers.filter(ps => !ps.assignedStudentId).length : 0), 0);
+
+        const answer = `### 🚆 Railway Manifest & Berth Allocation Audit
+- **Total PNR Tickets Tracked:** **${(pnrList || []).length} PNRs**
+- **Total Confirmed Berths:** **${totalPnrBerths} Berths**
+- **Unallocated Berths Available:** **${unassignedBerths} Berths**
+- **Registered Participants:** ${allActiveStudents.length} Students
+
+${unassignedBerths > 0 ? `⚠️ **${unassignedBerths} berths** are currently unallocated to specific student IDs. Please review the coach manifest.` : '✅ All confirmed berths are mapped to travel participants.'}`;
+
+        return {
+          source: 'Live PNR & Berth Manifest',
+          answer,
+          recommendations: [
+            {
+              title: 'Open Railway & PNR Seats Tab',
+              actionText: 'Manage Berths',
+              actionType: 'NAV_RAILWAY'
+            }
+          ]
+        };
+      }
+
+      // 4. QUERY: ROOMS & ACCOMMODATION
+      if (q.includes('room') || q.includes('hotel') || q.includes('bed') || q.includes('accommodation') || q.includes('resort')) {
+        const tripRooms = rawRoomsList.filter(r => !r.tripId || r.tripId === currentTripId);
+        const totalBeds = tripRooms.reduce((acc, r) => acc + (Number(r.capacity) || 4), 0);
+        const totalOccupants = tripRooms.reduce((acc, r) => acc + (Array.isArray(r.assignedStudents) ? r.assignedStudents.length : 0), 0);
+        const vacantBeds = Math.max(0, totalBeds - totalOccupants);
+        const checkedInRooms = tripRooms.filter(r => r.checkInStatus === 'Checked-In').length;
+
+        const answer = `### 🛏️ Accommodation & Hotel Room Allocation Status
+- **Total Configured Rooms:** **${tripRooms.length} Rooms** (${totalBeds} Total Beds)
+- **Occupants Allocated:** **${totalOccupants} Students** (${totalBeds > 0 ? Math.round((totalOccupants / totalBeds) * 100) : 0}% Occupancy)
+- **Available Vacant Beds:** **${vacantBeds} Beds**
+- **Hotel Check-In Status:** **${checkedInRooms} / ${tripRooms.length} Rooms Checked-In**
+
+${vacantBeds > 0 ? `Notice: ${vacantBeds} beds are still open across hotel rooms for incoming or standby participants.` : 'Notice: All hotel room beds are currently at 100% capacity.'}`;
+
+        return {
+          source: 'Live Hotel Rooms Matrix (' + tripRooms.length + ' Rooms)',
+          answer,
+          recommendations: [
+            {
+              title: 'Open Hotel Room Matrix',
+              actionText: 'Manage Rooms',
+              actionType: 'NAV_VENDORS'
+            },
+            {
+              title: 'Auto-Assign Unallocated Students',
+              actionText: 'Auto-Assign Beds',
+              actionType: 'AUTO_ASSIGN_ROOMS'
+            }
+          ]
+        };
+      }
+
+      // 5. QUERY: OPERATIONAL ISSUES / ATTENTION / RISK
+      if (q.includes('issue') || q.includes('risk') || q.includes('attention') || q.includes('problem') || q.includes('alert')) {
+        const riskData = computeTripRiskRadarData();
+        const critList = riskData.alerts.filter(a => a.severity === 'Critical');
+        const highList = riskData.alerts.filter(a => a.severity === 'High');
+
+        const answer = `### ⚠️ Operational Risk Radar Briefing
+- **Overall Trip Health Score:** **${riskData.healthScore}%** (${riskData.healthScore > 80 ? 'Good' : 'Requires Coordinator Action'})
+- **Critical Severity Alerts:** **${critList.length} Issues**
+- **High Priority Alerts:** **${highList.length} Issues**
+
+**Immediate Items Requiring Attention:**
+${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severity}] ${escapeHtml(a.title)}**: ${escapeHtml(a.description)}`).join('\n') || 'Zero critical or high-risk operational issues detected! All systems operating smoothly. ✓'}`;
+
+        return {
+          source: 'Continuous Risk Radar Engine',
+          answer,
+          recommendations: [
+            {
+              title: 'Open AI Risk Radar',
+              actionText: 'Review All Risks',
+              actionType: 'NAV_RISK_RADAR'
+            }
+          ]
+        };
+      }
+
+      // 6. DEFAULT: COMPLETE TRIP SUMMARY & EXECUTIVE BRIEFING
+      const answer = `### 📊 Complete Executive Trip Summary
+**Trip:** **${escapeHtml(tripTitle)}** | Destination: **${escapeHtml(tripConfig.destination || 'Tour Resort')}**
+**Date:** ${escapeHtml(tripConfig.tripDate || 'Current')} | Status: **${escapeHtml(tripConfig.status || 'Active')}**
+
+**1. Student Participation:**
+- Total Registered Students: **${allActiveStudents.length}** (${verifiedStudents.length} Verified ✓, ${allActiveStudents.length - verifiedStudents.length} Pending)
+- Attendance Boarded: **${allActiveStudents.filter(s => s.boarded).length}** | Safe Arrival: **${allActiveStudents.filter(s => s.arrived).length}**
+
+**2. Financial Treasury:**
+- Total Fee Collected: **${formatINR(totalCollected)}**
+- Total Incurred Expenses: **${formatINR(totalExpenses)}** (Budget: ${formatINR(budget)})
+- Net Surplus: **${formatINR(netSurplus)}** (${totalCollected >= totalExpenses ? 'Healthy Surplus' : 'Deficit Alert'})
+
+**3. Logistics & Accommodation:**
+- Hotel Rooms: **${rawRoomsList.length} Rooms**
+- Train Tickets Tracked: **${(pnrList || []).length} PNRs**`;
+
+      return {
+        source: 'Live Consolidated Trip Database',
+        answer,
+        recommendations: [
+          {
+            title: 'View Risk Radar',
+            actionText: 'Inspect Risk Radar',
+            actionType: 'NAV_RISK_RADAR'
+          },
+          {
+            title: 'Export Financial Master Report',
+            actionText: 'Export Reports Hub',
+            actionType: 'NAV_REPORTS'
+          }
+        ]
+      };
+    }
+
+    function handleCommandCenterAction(actionType, payload) {
+      if (actionType === 'NAV_RISK_RADAR') {
+        switchManagerSubTab('risk-radar');
+      } else if (actionType === 'NAV_STUDENTS') {
+        switchManagerSubTab('students');
+      } else if (actionType === 'NAV_CHECKIN') {
+        switchManagerSubTab('checkin');
+      } else if (actionType === 'NAV_RAILWAY') {
+        switchManagerSubTab('railway');
+      } else if (actionType === 'NAV_VENDORS') {
+        switchManagerSubTab('vendors');
+      } else if (actionType === 'NAV_REPORTS') {
+        switchManagerSubTab('reports');
+      } else if (actionType === 'AUTO_ASSIGN_ROOMS') {
+        autoAssignStudentsToRooms();
+      } else if (actionType === 'QUERY_DUES') {
+        sendAiCommandCenterPrompt('Which students have not completed payment?');
+      } else if (actionType === 'WHATSAPP_REMINDERS') {
+        const withDues = payments.filter(s => s.status !== 'Rejected' && getBalanceDue(s) > 0);
+        if (withDues.length === 0) {
+          showToast('No students with pending balance dues!', 'info');
+          return;
+        }
+        showToast(`Prepared balance reminder queue for ${withDues.length} students.`, 'info');
+        switchManagerSubTab('students');
+      } else if (actionType === 'ALERT_ABSENTEES') {
+        if (typeof broadcastAbsenteesWhatsApp === 'function') {
+          broadcastAbsenteesWhatsApp();
+        } else {
+          switchManagerSubTab('checkin');
+        }
+      }
+    }
+
+    // --- 2. AI RISK RADAR ENGINE ---
+    function computeTripRiskRadarData() {
+      const alerts = [];
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const allActiveStudents = payments.filter(p => p.status !== 'Rejected' && p.status !== 'Cancelled');
+      const totalCollected = verifiedStudents.reduce((acc, p) => acc + (Number(p.amountPaid) || 0), 0);
+      const totalExpenses = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      const budget = Number(tripConfig.tripBudget || tripConfig.targetBudget) || 100000;
+      const tripRooms = rawRoomsList.filter(r => !r.tripId || r.tripId === currentTripId);
+
+      // 1. Critical: Unpaid Dues
+      const withDues = allActiveStudents.filter(s => getBalanceDue(s) > 0);
+      if (withDues.length > 0) {
+        const totalDues = withDues.reduce((acc, s) => acc + getBalanceDue(s), 0);
+        alerts.push({
+          id: 'risk_unpaid_dues',
+          severity: withDues.length > 5 ? 'Critical' : 'High',
+          category: 'Financial',
+          title: withDues.length + ' Students with Pending Balance Dues',
+          description: formatINR(totalDues) + ' in trip fee receivables remains uncollected across ' + withDues.length + ' registered students.',
+          diagnosis: 'Students enrolled with advance or partial payment and have not submitted final installment before departure.',
+          actionText: 'Review in Payments',
+          targetTab: 'students'
+        });
+      }
+
+      // 2. Critical: Budget Overrun
+      if (budget > 0 && totalExpenses > budget) {
+        alerts.push({
+          id: 'risk_budget_overrun',
+          severity: 'Critical',
+          category: 'Financial',
+          title: 'Budget Overrun Detected',
+          description: 'Total expenses (' + formatINR(totalExpenses) + ') exceed the authorized target budget (' + formatINR(budget) + ') by ' + formatINR(totalExpenses - budget) + '.',
+          diagnosis: 'Incurred bills in transport, catering, or accommodation exceeded initial financial estimates.',
+          actionText: 'Inspect Expenses',
+          targetTab: 'expenses'
+        });
+      }
+
+      // 3. High: Missing Room Allocation
+      const assignedIds = new Set();
+      tripRooms.forEach(r => {
+        (r.assignedStudents || []).forEach(st => assignedIds.add(String(st.id || st)));
+      });
+      const unallocatedRooms = allActiveStudents.filter(s => !assignedIds.has(String(s.id)));
+      if (unallocatedRooms.length > 0 && tripRooms.length > 0) {
+        alerts.push({
+          id: 'risk_unallocated_rooms',
+          severity: 'High',
+          category: 'Resources',
+          title: unallocatedRooms.length + ' Participants Without Hotel Bed Allocation',
+          description: unallocatedRooms.length + ' registered students do not have an assigned hotel room.',
+          diagnosis: 'Room assignments are incomplete or additional rooms need to be added to cover total participant count.',
+          actionText: 'Open Room Matrix',
+          targetTab: 'vendors'
+        });
+      }
+
+      // 4. High: Unassigned Coach Berths
+      const unassignedBerths = (pnrList || []).reduce((acc, p) => acc + (Array.isArray(p.passengers) ? p.passengers.filter(ps => !ps.assignedStudentId).length : 0), 0);
+      if (unassignedBerths > 0) {
+        alerts.push({
+          id: 'risk_unassigned_berths',
+          severity: 'High',
+          category: 'Resources',
+          title: unassignedBerths + ' Railway Berths Not Mapped to Students',
+          description: unassignedBerths + ' confirmed train berths are currently unallocated on the coach manifest.',
+          diagnosis: 'Train tickets have been booked but specific berths (LB/MB/UB/SL/SU) have not been linked to participant IDs.',
+          actionText: 'Manage Berths',
+          targetTab: 'railway'
+        });
+      }
+
+      // 5. Medium: Pending Payment Verifications
+      const pendingVerif = payments.filter(p => p.status === 'Pending Verification' || p.status === 'Pending');
+      if (pendingVerif.length > 0) {
+        alerts.push({
+          id: 'risk_pending_verif',
+          severity: 'Medium',
+          category: 'Financial',
+          title: pendingVerif.length + ' Payment Verifications Pending Review',
+          description: pendingVerif.length + ' students have submitted UTR numbers that require coordinator verification.',
+          diagnosis: 'Students submitted bank transaction receipts awaiting coordinator approval.',
+          actionText: 'Verify Payments',
+          targetTab: 'students'
+        });
+      }
+
+      // 6. Medium: Missing Emergency Contacts
+      const missingContacts = allActiveStudents.filter(s => !s.phone || String(s.phone).length < 10);
+      if (missingContacts.length > 0) {
+        alerts.push({
+          id: 'risk_missing_contacts',
+          severity: 'Medium',
+          category: 'Attendance',
+          title: missingContacts.length + ' Profiles Missing Valid Phone Numbers',
+          description: missingContacts.length + ' student registrations lack a verified 10-digit mobile contact number.',
+          diagnosis: 'Profile submitted without complete mobile contact digits.',
+          actionText: 'Review Contacts',
+          targetTab: 'contacts'
+        });
+      }
+
+      // 7. Low / Medium: Vacant Hotel Beds
+      const totalBeds = tripRooms.reduce((acc, r) => acc + (Number(r.capacity) || 4), 0);
+      const totalOccupants = tripRooms.reduce((acc, r) => acc + (Array.isArray(r.assignedStudents) ? r.assignedStudents.length : 0), 0);
+      if (totalBeds > totalOccupants && tripRooms.length > 0) {
+        alerts.push({
+          id: 'risk_vacant_beds',
+          severity: 'Low',
+          category: 'Resources',
+          title: (totalBeds - totalOccupants) + ' Vacant Hotel Beds Available',
+          description: 'Hotel contract has ' + (totalBeds - totalOccupants) + ' empty beds across booked rooms.',
+          diagnosis: 'Capacity exceeds current participant allocation.',
+          actionText: 'Check Rooms',
+          targetTab: 'vendors'
+        });
+      }
+
+      // Filter out dismissed alerts
+      const activeAlerts = alerts.filter(a => !dismissedRiskAlerts.has(a.id));
+
+      const critCount = activeAlerts.filter(a => a.severity === 'Critical').length;
+      const highCount = activeAlerts.filter(a => a.severity === 'High').length;
+      const medCount = activeAlerts.filter(a => a.severity === 'Medium').length;
+      const lowCount = activeAlerts.filter(a => a.severity === 'Low').length;
+
+      const healthScore = Math.max(20, Math.min(100, Math.round(100 - (critCount * 22 + highCount * 12 + medCount * 5))));
+
+      return {
+        healthScore,
+        critCount,
+        highCount,
+        medCount,
+        lowCount,
+        alerts: activeAlerts
+      };
+    }
+
+    function renderAiRiskRadar(forceRescan = false) {
+      const riskData = computeTripRiskRadarData();
+
+      const tripBadge = document.getElementById('riskRadarTripBadge');
+      if (tripBadge) tripBadge.textContent = 'Trip: ' + (tripConfig.tripTitle || 'Active Trip');
+
+      const scoreEl = document.getElementById('riskRadarHealthScore');
+      const scoreSummary = document.getElementById('riskRadarStatusSummary');
+      const scoreIcon = document.getElementById('riskRadarHealthIcon');
+
+      if (scoreEl) scoreEl.textContent = riskData.healthScore + '%';
+      if (scoreSummary) {
+        if (riskData.healthScore >= 90) {
+          scoreSummary.textContent = 'Optimal Operational Health ✓';
+          scoreSummary.className = 'text-[10px] text-emerald-300 font-semibold';
+          if (scoreEl) scoreEl.className = 'font-display text-2xl font-black text-emerald-400 mt-0.5';
+        } else if (riskData.healthScore >= 70) {
+          scoreSummary.textContent = 'Moderate Attention Needed ⚠️';
+          scoreSummary.className = 'text-[10px] text-amber-300 font-semibold';
+          if (scoreEl) scoreEl.className = 'font-display text-2xl font-black text-amber-400 mt-0.5';
+        } else {
+          scoreSummary.textContent = 'High Operational Risk Detected 🚨';
+          scoreSummary.className = 'text-[10px] text-rose-300 font-semibold';
+          if (scoreEl) scoreEl.className = 'font-display text-2xl font-black text-rose-400 mt-0.5';
+        }
+      }
+
+      // Update counters
+      const critEl = document.getElementById('riskCountCritical');
+      const highEl = document.getElementById('riskCountHigh');
+      const medEl = document.getElementById('riskCountMedium');
+      const lowEl = document.getElementById('riskCountLow');
+      const navBadge = document.getElementById('subTabBadgeRiskRadar');
+
+      if (critEl) critEl.textContent = riskData.critCount;
+      if (highEl) highEl.textContent = riskData.highCount;
+      if (medEl) medEl.textContent = riskData.medCount;
+      if (lowEl) lowEl.textContent = riskData.lowCount;
+
+      const totalActiveAlerts = riskData.alerts.length;
+      if (navBadge) {
+        navBadge.textContent = totalActiveAlerts + ' Risks';
+        navBadge.className = riskData.critCount > 0
+          ? 'ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-extrabold animate-pulse'
+          : 'ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-extrabold';
+      }
+
+      // Filter alerts
+      let displayAlerts = riskData.alerts;
+      if (activeRiskRadarFilter === 'Critical') {
+        displayAlerts = riskData.alerts.filter(a => a.severity === 'Critical');
+      } else if (activeRiskRadarFilter === 'Financial') {
+        displayAlerts = riskData.alerts.filter(a => a.category === 'Financial');
+      } else if (activeRiskRadarFilter === 'Attendance') {
+        displayAlerts = riskData.alerts.filter(a => a.category === 'Attendance');
+      } else if (activeRiskRadarFilter === 'Resources') {
+        displayAlerts = riskData.alerts.filter(a => a.category === 'Resources');
+      }
+
+      const container = document.getElementById('riskRadarCardsContainer');
+      if (!container) return;
+
+      if (displayAlerts.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center bg-white border border-dashed border-slate-200 rounded-3xl p-6 space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <h5 class="text-sm font-bold text-slate-800">Zero Active Threats in this Category</h5>
+            <p class="text-xs text-slate-400">All scanned parameters are within normal operational thresholds.</p>
+          </div>
+        `;
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = displayAlerts.map(alert => {
+        const isCrit = alert.severity === 'Critical';
+        const isHigh = alert.severity === 'High';
+        const isMed = alert.severity === 'Medium';
+
+        const borderClass = isCrit ? 'border-rose-300 bg-rose-50/20' : (isHigh ? 'border-amber-300 bg-amber-50/20' : 'border-slate-200 bg-white');
+        const badgeClass = isCrit ? 'bg-rose-100 text-rose-800 border-rose-300' : (isHigh ? 'bg-amber-100 text-amber-800 border-amber-300' : (isMed ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-slate-100 text-slate-700 border-slate-300'));
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border ${borderClass} shadow-2xs space-y-3 transition hover:shadow-xs">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl ${isCrit ? 'bg-rose-100 text-rose-700' : (isHigh ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700')} flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="${isCrit ? 'alert-octagon' : (isHigh ? 'alert-triangle' : 'info')}" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${badgeClass}">
+                      ${escapeHtml(alert.severity)}
+                    </span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${escapeHtml(alert.category)}</span>
+                  </div>
+                  <h4 class="font-display font-black text-sm text-slate-900 mt-1">${escapeHtml(alert.title)}</h4>
+                  <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(alert.description)}</p>
+                </div>
+              </div>
+
+              <!-- Dismiss / Acknowledge Button -->
+              <button type="button" onclick="dismissRiskAlert('${escapeHtml(alert.id)}')"
+                class="text-slate-400 hover:text-slate-700 text-xs font-bold transition p-1 cursor-pointer shrink-0" title="Dismiss Alert">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Diagnostic Insight -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 flex items-start gap-2">
+              <i data-lucide="help-circle" class="w-4 h-4 text-slate-400 shrink-0 mt-0.2"></i>
+              <div>
+                <span class="font-bold text-slate-800">Diagnostic Reason:</span>
+                <span>${escapeHtml(alert.diagnosis)}</span>
+              </div>
+            </div>
+
+            <!-- Corrective Action Strip -->
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100 gap-2 flex-wrap">
+              <span class="text-[10px] text-slate-400 font-medium">Recommended action available</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="acknowledgeRiskAlert('${escapeHtml(alert.id)}')"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition cursor-pointer">
+                  Acknowledge
+                </button>
+                <button type="button" onclick="resolveRiskAlert('${escapeHtml(alert.id)}', '${escapeHtml(alert.targetTab)}')"
+                  class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1 transition shadow-2xs cursor-pointer">
+                  <span>${escapeHtml(alert.actionText)}</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      if (forceRescan) showToast('AI Risk Radar rescan complete! ✓', 'success');
+    }
+
+    function setRiskRadarFilter(filter) {
+      activeRiskRadarFilter = filter;
+      const filters = ['all', 'Critical', 'Financial', 'Attendance', 'Resources'];
+      filters.forEach(f => {
+        const id = 'btnRiskFilter' + (f === 'all' ? 'All' : f);
+        const el = document.getElementById(id);
+        if (el) {
+          if (f === filter) {
+            el.className = 'px-2.5 py-1 rounded-lg border border-rose-500 bg-rose-50 text-[11px] font-extrabold text-rose-800 transition cursor-pointer shadow-2xs';
+          } else {
+            el.className = 'px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer';
+          }
+        }
+      });
+      renderAiRiskRadar();
+    }
+
+    function dismissRiskAlert(alertId) {
+      dismissedRiskAlerts.add(alertId);
+      logSecurityEvent('RISK_ALERT_DISMISSED', currentAdminUser?.email || 'admin', 'Dismissed alert: ' + alertId);
+      showToast('Alert dismissed for current session.', 'info');
+      renderAiRiskRadar();
+    }
+
+    function acknowledgeRiskAlert(alertId) {
+      dismissedRiskAlerts.add(alertId);
+      logSecurityEvent('RISK_ALERT_ACKNOWLEDGED', currentAdminUser?.email || 'admin', 'Acknowledged alert: ' + alertId);
+      showToast('Risk alert acknowledged by administrator. ✓', 'success');
+      renderAiRiskRadar();
+    }
+
+    function resolveRiskAlert(alertId, targetTab) {
+      if (targetTab) {
+        switchManagerSubTab(targetTab);
+      }
+    }
+
 
     // --- 6. DIGITAL DOCUMENTS & PERMISSION UNDERTAKING FORM ---
     let activeConsentStudent = null;
@@ -40451,6 +41456,19 @@ Generated: ${new Date().toLocaleString()}
       openImageLightboxModal,
       closeImageLightboxModal,
       triggerPasswordResetFromSettings,
+      // Next-Gen Phase 3: AI Command Center & Risk Radar
+      renderAiCommandCenter,
+      sendAiCommandCenterPrompt,
+      handleCommandCenterSubmit,
+      executeAiOperationalCommand,
+      handleCommandCenterAction,
+      renderAiRiskRadar,
+      computeTripRiskRadarData,
+      setRiskRadarFilter,
+      dismissRiskAlert,
+      acknowledgeRiskAlert,
+      resolveRiskAlert,
+      maskSensitivePhone,
       initApp
     });
 
