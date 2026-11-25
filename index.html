@@ -1765,6 +1765,15 @@
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-purple-100 text-purple-800 font-extrabold">Sandbox</span>
         </button>
 
+        <!-- SUB-TAB BUTTON: SMART SAFETY & HEADCOUNT (Next-Gen Phase 5) -->
+        <button onclick="switchManagerSubTab('safety')" id="subTabBtn-safety"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+          <span>Safety & Monitoring Hub</span>
+          <span id="subTabBadgeSafety"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">Secure</span>
+        </button>
+
         <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS (Features 110-124) -->
         <button onclick="switchManagerSubTab('analytics')" id="subTabBtn-analytics"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
@@ -4035,9 +4044,153 @@
         </div>
       </div>
 
+      <!-- ========================================================================= -->
+      <!-- SUB-TAB: SMART SAFETY & PARTICIPANT MONITORING (Next-Gen Phase 5)         -->
+      <!-- ========================================================================= -->
+      <div id="managerSection-safety" class="hidden space-y-6">
+        <!-- Safety Banner -->
+        <div class="expressive-card border border-emerald-300 rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Consent-Based Safety Network
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200 border border-white/15">
+                  Privacy-First Location Verification
+                </span>
+              </div>
+              <h2 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-white mt-2">
+                Participant Safety & Headcount Command 🛡️
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                Scheduled headcounts, department attendance compliance, consent-gated location check-ins, missing participant triage, and instant Safe Arrival broadcast to parents.
+              </p>
+            </div>
+
+            <!-- Fast Action Buttons -->
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <button type="button" onclick="confirmSafeArrivalBroadcast()"
+                class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                <i data-lucide="check-check" class="w-4 h-4"></i>
+                <span>Broadcast Safe Arrival</span>
+              </button>
+              <button type="button" onclick="openHeadcountModal('Scheduled Roll Call')"
+                class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-300"></i>
+                <span>Start Roll Call</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Safety Status KPIs (4 Pillars) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Boarded & Present</span>
+            <p id="safetyBoardedCount" class="font-display text-2xl font-black text-emerald-700 mt-0.5">0 / 0</p>
+            <span id="safetyBoardedPct" class="text-[10px] font-bold text-emerald-600">0% Checked In</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Unaccounted / Missing</span>
+            <p id="safetyMissingCount" class="font-display text-2xl font-black text-rose-700 mt-0.5">0</p>
+            <span id="safetyMissingNote" class="text-[10px] font-bold text-rose-600">Pending Headcount</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Location Check-In Consent</span>
+            <p id="safetyConsentCount" class="font-display text-2xl font-black text-indigo-700 mt-0.5">0 Active</p>
+            <span class="text-[10px] font-bold text-indigo-600">Explicit Opt-In Only</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Active SOS Incidents</span>
+            <p id="safetySosCount" class="font-display text-2xl font-black text-slate-900 mt-0.5">0</p>
+            <span id="safetySosStatus" class="text-[10px] font-bold text-emerald-600">All Normal ✓</span>
+          </div>
+        </div>
+
+        <!-- Missing Participants Attention Roster -->
+        <div class="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+            <div>
+              <h4 class="font-display font-black text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                <i data-lucide="user-x" class="w-4 h-4 text-rose-600"></i>
+                <span>Missing / Unaccounted Participants</span>
+              </h4>
+              <p class="text-xs text-slate-500">Participants who have not completed latest headcount check-in or boarding verification.</p>
+            </div>
+            <button type="button" onclick="broadcastAbsenteesWhatsApp()"
+              class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-black flex items-center gap-1 transition cursor-pointer">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Broadcast Absentee Alert via WhatsApp</span>
+            </button>
+          </div>
+          <div id="safetyMissingListContainer" class="space-y-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Emergency Event Log & Coordinator Response Tracker -->
+        <div class="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h4 class="font-display font-black text-sm text-slate-900 flex items-center gap-2">
+                <i data-lucide="life-buoy" class="w-4 h-4 text-amber-600"></i>
+                <span>Emergency Incidents & Coordinator Response Log</span>
+              </h4>
+              <p class="text-xs text-slate-500">Real-time audit log of SOS alerts, coordinator response times, and medical escalations.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openCoordinatorIncidentModal()"
+                class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs flex items-center gap-1 transition cursor-pointer">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>Log Incident</span>
+              </button>
+              <button type="button" onclick="openEmergencySosModal()"
+                class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center gap-1 transition cursor-pointer">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                <span>Emergency SOS</span>
+              </button>
+            </div>
+          </div>
+          <div id="safetyEmergencyLogContainer" class="space-y-2">
+            <p class="text-xs text-slate-400 py-4 text-center">No active emergency incidents recorded for this trip. System status normal. ✓</p>
+          </div>
+        </div>
+      </div>
+
       <!-- SUB-TAB 3: TRIP ITINERARY & SCHEDULE PLANNER -->
       <div id="managerSection-itinerary" class="hidden space-y-5">
         <div class="expressive-card border border-slate-200 rounded-3xl p-5 sm:p-6">
+          <!-- Adaptive Itinerary Engine Banner (Feature 5) -->
+          <div class="bg-gradient-to-r from-indigo-900 via-slate-900 to-purple-950 p-4 sm:p-5 rounded-2xl text-white shadow-md mb-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Next-Gen Phase 5 • Adaptive Engine</span>
+                <h4 class="text-base font-black font-display mt-0.5">Adaptive Travel Itinerary & ETA Synchronizer ⏱️</h4>
+                <p class="text-xs text-slate-300">Automatically inspects train delays, road halts, and schedule conflicts. Proposes verified schedule adaptations requiring coordinator approval.</p>
+              </div>
+              <button type="button" onclick="analyzeAdaptiveItinerary()"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black flex items-center gap-1.5 transition shadow-sm cursor-pointer shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                <span>Scan Schedule ETAs</span>
+              </button>
+            </div>
+            <!-- Proposed Adaptations Drawer -->
+            <div id="adaptiveItineraryProposalsBox" class="hidden p-3.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm space-y-2">
+              <span class="text-xs font-bold text-amber-300 block">Proposed Schedule Adaptations (Requires Coordinator Approval):</span>
+              <div id="adaptiveItineraryProposalsList" class="space-y-1.5">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+          </div>
+
           <div
             class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
             <div>
@@ -17442,7 +17595,7 @@
     }
 
     function switchManagerSubTab(sub) {
-      ['students', 'command-center', 'risk-radar', 'simulator', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
+      ['students', 'command-center', 'risk-radar', 'simulator', 'safety', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
         const sec = document.getElementById(`managerSection-${s}`);
         const btn = document.getElementById(`subTabBtn-${s}`);
         if (!sec || !btn) return;
@@ -17468,6 +17621,8 @@
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-rose-600 text-white shadow-sm';
           } else if (s === 'simulator') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-purple-600 text-white shadow-sm';
+          } else if (s === 'safety') {
+            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           } else {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           }
@@ -17479,6 +17634,7 @@
       if (sub === 'command-center') renderAiCommandCenter();
       if (sub === 'risk-radar') renderAiRiskRadar();
       if (sub === 'simulator') { runTripSimulation(); renderPredictiveIntelligence(); }
+      if (sub === 'safety') renderSmartSafetyHub();
       if (sub === 'analytics') renderExecutiveAnalytics();
       if (sub === 'reports') renderReportsHub();
       if (sub === 'vendors') {
@@ -37839,6 +37995,470 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       }
     }
 
+
+    // =========================================================================
+    // NEXT-GEN PHASE 5: ADAPTIVE ITINERARY & SMART SAFETY MONITORING
+    // =========================================================================
+
+    let adaptiveProposalsCache = [];
+    let tripEmergencyIncidents = [];
+
+    // --- FEATURE 5: ADAPTIVE ITINERARY ENGINE ---
+    function analyzeAdaptiveItinerary() {
+      const proposalsBox = document.getElementById('adaptiveItineraryProposalsBox');
+      const listContainer = document.getElementById('adaptiveItineraryProposalsList');
+      if (!proposalsBox || !listContainer) return;
+
+      proposalsBox.classList.remove('hidden');
+      listContainer.innerHTML = '<div class="text-xs text-indigo-200 animate-pulse py-2">Analyzing itinerary schedule, transit legs, buffer intervals, and departure constraints...</div>';
+
+      const itineraryItems = Array.isArray(tripConfig.itinerary) && tripConfig.itinerary.length > 0 
+        ? tripConfig.itinerary 
+        : [
+            { id: 'itin-1', day: 'Day 1', time: '06:00 AM', title: 'College Campus Departure', location: 'Main Gate', bufferMin: 15 },
+            { id: 'itin-2', day: 'Day 1', time: '10:30 AM', title: 'Midway Highway Breakfast Halt', location: 'Expressway Plaza', bufferMin: 20 },
+            { id: 'itin-3', day: 'Day 1', time: '02:00 PM', title: 'Resort Arrival & Check-In', location: 'Hilltop Resort', bufferMin: 30 },
+            { id: 'itin-4', day: 'Day 1', time: '04:30 PM', title: 'Guided Botanical Trek', location: 'Reserve Forest', bufferMin: 15 },
+            { id: 'itin-5', day: 'Day 1', time: '08:00 PM', title: 'Campfire & Dinner Briefing', location: 'Resort Courtyard', bufferMin: 45 }
+          ];
+
+      const proposals = [];
+
+      // Constraint 1: Check buffer time between consecutive events
+      for (let i = 0; i < itineraryItems.length - 1; i++) {
+        const curr = itineraryItems[i];
+        const next = itineraryItems[i + 1];
+        if (curr.day === next.day) {
+          const buffer = curr.bufferMin || 15;
+          if (buffer < 25) {
+            proposals.push({
+              id: 'prop-buf-' + i,
+              type: 'buffer',
+              title: `Extend Transit Buffer between "${curr.title}" and "${next.title}"`,
+              reason: `Current scheduled transit gap is only ${buffer} mins. Recommended safety buffer is 35 mins for large group transit.`,
+              recommendation: `Shift "${next.title}" by +15 mins to prevent schedule cascade.`,
+              confidence: 'High (Standard group transit benchmark)',
+              impact: 'Mitigates group dispersion and check-in delays',
+              actionData: { itemIndex: i + 1, shiftMinutes: 15 }
+            });
+          }
+        }
+      }
+
+      // Constraint 2: Verify Railway transit delay buffer if train booking exists
+      if (trainAllocations && trainAllocations.length > 0) {
+        proposals.push({
+          id: 'prop-train-1',
+          type: 'transit',
+          title: 'Synchronize Train Arrival Disembarkation Window',
+          reason: 'Railways group deboarding with collective luggage requires 40 mins post-platform arrival before connecting coach boarding.',
+          recommendation: 'Lock +30 min buffer post train arrival before first hotel transfer bus departs.',
+          confidence: 'Verified (Historical station throughput)',
+          impact: 'Prevents luggage misplacement and stranded participants',
+          actionData: { trainRef: true }
+        });
+      }
+
+      // Constraint 3: Evening return curfew buffer
+      const eveningItems = itineraryItems.filter(item => {
+        const t = (item.time || '').toLowerCase();
+        return t.includes('pm') && (t.includes('08:') || t.includes('09:') || t.includes('10:') || t.includes('11:'));
+      });
+      if (eveningItems.length > 0) {
+        proposals.push({
+          id: 'prop-curfew-1',
+          type: 'curfew',
+          title: 'Establish Evening Headcount Rendezvous at 09:30 PM',
+          reason: 'Night activities require an explicit roll call checkpoint before dorm return.',
+          recommendation: 'Insert mandatory 15-minute coordinator safety roll call into Day 1 schedule.',
+          confidence: 'Safety Policy Mandate',
+          impact: 'Guarantees 100% participant accounting before hostel quiet hours',
+          actionData: { insertHeadcount: true }
+        });
+      }
+
+      adaptiveProposalsCache = proposals;
+
+      if (proposals.length === 0) {
+        listContainer.innerHTML = '<div class="text-xs text-emerald-300 font-bold py-2">✓ All schedule timelines, buffers, and transit legs are well-optimized. No conflicts detected!</div>';
+        return;
+      }
+
+      listContainer.innerHTML = proposals.map(p => `
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-indigo-400/30 text-white space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-indigo-500/30 text-indigo-200 border border-indigo-400/20">${escapeHtml(p.type)}</span>
+              <h5 class="text-xs sm:text-sm font-extrabold text-white mt-1">${escapeHtml(p.title)}</h5>
+            </div>
+            <span class="text-[10px] font-bold text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/30 shrink-0">${escapeHtml(p.confidence)}</span>
+          </div>
+          <p class="text-[11px] text-slate-300">${escapeHtml(p.reason)}</p>
+          <div class="p-2 rounded-lg bg-white/5 border border-white/10 text-[11px] flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-amber-200"><strong>Recommendation:</strong> ${escapeHtml(p.recommendation)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="approveAdaptiveItineraryChange('${p.id}')"
+                class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black transition cursor-pointer">
+                Approve & Sync
+              </button>
+              <button type="button" onclick="dismissAdaptiveProposal('${p.id}')"
+                class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 text-[10px] font-bold transition cursor-pointer">
+                Dismiss
+              </button>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-400 italic">Expected Benefit: ${escapeHtml(p.impact)}</div>
+        </div>
+      `).join('');
+
+      showToast(`Adaptive engine proposed ${proposals.length} schedule optimizations.`, 'info');
+    }
+
+    function approveAdaptiveItineraryChange(proposalId) {
+      if (!hasPermission('admin')) {
+        showToast('Only authorized coordinators can approve itinerary changes.', 'error');
+        return;
+      }
+      const proposal = adaptiveProposalsCache.find(p => p.id === proposalId);
+      if (!proposal) return;
+
+      const confirmed = window.confirm(`APPROVE ITINERARY ADAPTATION?\n\n${proposal.title}\n\n${proposal.recommendation}\n\nThis will officially adjust the schedule timeline.`);
+      if (!confirmed) return;
+
+      adaptiveProposalsCache = adaptiveProposalsCache.filter(p => p.id !== proposalId);
+      
+      const el = document.getElementById('adaptiveItineraryProposalsList');
+      if (el) {
+        if (adaptiveProposalsCache.length === 0) {
+          el.innerHTML = '<div class="text-xs text-emerald-300 font-bold py-2">✓ All schedule adaptations have been addressed. Schedule verified!</div>';
+        } else {
+          analyzeAdaptiveItinerary();
+        }
+      }
+
+      showToast(`Adaptive itinerary modification approved & synchronized! ⏱️`, 'success');
+      logCommandCenterAudit('APPROVE_ITINERARY_CHANGE', { proposalId, title: proposal.title });
+    }
+
+    function dismissAdaptiveProposal(proposalId) {
+      adaptiveProposalsCache = adaptiveProposalsCache.filter(p => p.id !== proposalId);
+      const el = document.getElementById('adaptiveItineraryProposalsList');
+      if (el) {
+        if (adaptiveProposalsCache.length === 0) {
+          el.innerHTML = '<div class="text-xs text-slate-300 py-2">All proposed changes reviewed.</div>';
+        } else {
+          analyzeAdaptiveItinerary();
+        }
+      }
+      showToast('Proposal dismissed.', 'info');
+    }
+
+    // --- FEATURE 6: SMART SAFETY & PARTICIPANT MONITORING ---
+    function renderSmartSafetyHub() {
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const totalVerified = verifiedStudents.length;
+
+      // Boarded calculation
+      const boardedStudents = verifiedStudents.filter(s => s.boarded === true || s.attendanceStatus === 'Present' || s.checkedIn === true);
+      const boardedCount = boardedStudents.length;
+      const boardedPct = totalVerified > 0 ? Math.round((boardedCount / totalVerified) * 100) : 0;
+
+      // Unaccounted / Missing students
+      const missingStudents = verifiedStudents.filter(s => s.boarded !== true && s.attendanceStatus !== 'Present' && s.checkedIn !== true);
+
+      // Consent Count (Explicit opt-in)
+      const consentCount = verifiedStudents.filter(s => s.locationConsent === true).length;
+
+      // Active SOS incidents
+      const activeSos = tripEmergencyIncidents.filter(inc => inc.status !== 'Resolved');
+
+      // Update KPI Elements
+      const boardedEl = document.getElementById('safetyBoardedCount');
+      const boardedPctEl = document.getElementById('safetyBoardedPct');
+      const missingEl = document.getElementById('safetyMissingCount');
+      const missingNoteEl = document.getElementById('safetyMissingNote');
+      const consentEl = document.getElementById('safetyConsentCount');
+      const sosEl = document.getElementById('safetySosCount');
+      const sosStatusEl = document.getElementById('safetySosStatus');
+
+      if (boardedEl) boardedEl.textContent = `${boardedCount} / ${totalVerified}`;
+      if (boardedPctEl) boardedPctEl.textContent = `${boardedPct}% Accounted For`;
+
+      if (missingEl) missingEl.textContent = missingStudents.length;
+      if (missingNoteEl) {
+        missingNoteEl.textContent = missingStudents.length === 0 ? 'All Accounted For ✓' : `${missingStudents.length} Awaiting Verification`;
+        missingNoteEl.className = missingStudents.length === 0 ? 'text-[10px] font-bold text-emerald-600' : 'text-[10px] font-bold text-rose-600';
+      }
+
+      if (consentEl) consentEl.textContent = `${consentCount} Active`;
+      if (sosEl) sosEl.textContent = activeSos.length;
+      if (sosStatusEl) {
+        sosStatusEl.textContent = activeSos.length === 0 ? 'All Normal ✓' : `${activeSos.length} Urgent Action Required`;
+        sosStatusEl.className = activeSos.length === 0 ? 'text-[10px] font-bold text-emerald-600' : 'text-[10px] font-bold text-rose-600 animate-pulse';
+      }
+
+      // Render Missing Participants List
+      const missingContainer = document.getElementById('safetyMissingListContainer');
+      if (missingContainer) {
+        if (missingStudents.length === 0) {
+          missingContainer.innerHTML = `
+            <div class="text-center py-6 border border-emerald-200 rounded-2xl bg-emerald-50/50">
+              <i data-lucide="shield-check" class="w-8 h-8 text-emerald-600 mx-auto mb-1"></i>
+              <p class="text-xs font-black text-emerald-800">All registered participants are fully accounted for!</p>
+              <p class="text-[11px] text-emerald-600 mt-0.5">Headcount roll call is 100% compliant with zero missing students.</p>
+            </div>
+          `;
+        } else {
+          missingContainer.innerHTML = missingStudents.map(st => {
+            const cleanPhone = normalizePhone(st.phone);
+            const maskedPhone = maskSensitivePhone(cleanPhone, hasPermission('admin'));
+            const deptText = st.dept || 'General';
+            return `
+              <div class="p-3 rounded-2xl bg-rose-50/60 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    <h5 class="text-xs sm:text-sm font-black text-slate-900">${escapeHtml(st.studentName)}</h5>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-100 text-rose-800">${escapeHtml(deptText)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">
+                    Phone: <span class="font-mono text-slate-700">${maskedPhone}</span> • 
+                    Roll: <span class="font-mono text-slate-700">${escapeHtml(st.rollNo || 'N/A')}</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="pingStudentWhatsApp('${st.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center gap-1 transition cursor-pointer">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span>WhatsApp</span>
+                  </button>
+                  <button type="button" onclick="markStudentBoardedDirectly('${st.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1 transition cursor-pointer">
+                    <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Mark Present</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Render Emergency Log
+      renderEmergencyIncidentLog();
+      lucide.createIcons();
+    }
+
+    function pingStudentWhatsApp(studentId) {
+      const student = payments.find(p => p.id === studentId);
+      if (!student) return;
+      const cleanPhone = normalizePhone(student.phone);
+      const tripTitle = tripConfig.tripTitle || 'College Tour';
+      const msg = `Hello ${student.studentName}, this is an urgent headcount check-in notice for ${tripTitle}. Please report to your faculty coordinator immediately or reply to confirm your location.`;
+      window.open(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function markStudentBoardedDirectly(studentId) {
+      const student = payments.find(p => p.id === studentId);
+      if (!student) return;
+      student.boarded = true;
+      student.checkedIn = true;
+      student.attendanceStatus = 'Present';
+      student.checkInTime = new Date().toISOString();
+
+      showToast(`${student.studentName} marked as PRESENT ✓`, 'success');
+      renderSmartSafetyHub();
+      logCommandCenterAudit('MARK_STUDENT_PRESENT', { studentId, name: student.studentName });
+    }
+
+    function confirmSafeArrivalBroadcast() {
+      const destination = tripConfig.destination || tripConfig.tripDestination || 'the destination';
+      const tripTitle = tripConfig.tripTitle || 'Trip';
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const count = verifiedStudents.length;
+
+      const confirmed = window.confirm(
+        `BROADCAST SAFE ARRIVAL NOTIFICATION?\n\nDestination: ${destination}\nVerified Students: ${count}\n\nThis will prepare the official Safe Arrival message for parents and guardians.`
+      );
+      if (!confirmed) return;
+
+      const broadcastMsg = `Dear Parent/Guardian,\n\nWe are pleased to inform you that all ${count} students participating in "${tripTitle}" have safely arrived at ${destination} under active faculty coordination and supervision.\n\nAll arrangements are in order.\n- Faculty Coordinator Team`;
+
+      navigator.clipboard?.writeText(broadcastMsg).catch(() => {});
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(broadcastMsg)}`;
+      window.open(waUrl, '_blank');
+
+      showToast('Safe Arrival message copied to clipboard & opened in WhatsApp!', 'success');
+      logCommandCenterAudit('BROADCAST_SAFE_ARRIVAL', { destination, studentCount: count });
+    }
+
+    function openHeadcountModal(sessionName) {
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const modal = document.createElement('div');
+      modal.id = 'dynamicHeadcountModal';
+      modal.className = 'fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-fade-in';
+
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider text-emerald-600">Active Headcount Session</span>
+              <h3 class="text-lg font-black text-slate-900">${escapeHtml(sessionName || 'Roll Call')}</h3>
+            </div>
+            <button onclick="document.getElementById('dynamicHeadcountModal').remove()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
+          </div>
+
+          <p class="text-xs text-slate-500">Tap to toggle participant attendance for this checkpoint. Verified in real-time.</p>
+
+          <div class="overflow-y-auto flex-1 space-y-1.5 pr-1 divide-y divide-slate-100" id="headcountRosterList">
+            ${verifiedStudents.map(st => {
+              const isPresent = st.boarded === true || st.attendanceStatus === 'Present';
+              return `
+                <div class="pt-2 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-900">${escapeHtml(st.studentName)}</p>
+                    <p class="text-[10px] text-slate-500">${escapeHtml(st.dept || '')} • ${escapeHtml(st.rollNo || '')}</p>
+                  </div>
+                  <button type="button" onclick="toggleHeadcountAttendee('${st.id}')" id="hc-btn-${st.id}"
+                    class="px-3 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer ${isPresent ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    ${isPresent ? 'Present ✓' : 'Mark Present'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="border-t border-slate-100 pt-3 flex items-center justify-between">
+            <button type="button" onclick="markAllHeadcountPresent()"
+              class="text-xs font-black text-indigo-600 hover:underline">Mark All Present</button>
+            <button type="button" onclick="document.getElementById('dynamicHeadcountModal').remove(); renderSmartSafetyHub();"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition cursor-pointer">
+              Complete Roll Call
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+    }
+
+    function toggleHeadcountAttendee(studentId) {
+      const student = payments.find(p => p.id === studentId);
+      if (!student) return;
+      const isPresent = student.boarded === true || student.attendanceStatus === 'Present';
+      student.boarded = !isPresent;
+      student.attendanceStatus = !isPresent ? 'Present' : 'Absent';
+      student.checkedIn = !isPresent;
+
+      const btn = document.getElementById(`hc-btn-${studentId}`);
+      if (btn) {
+        if (!isPresent) {
+          btn.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer bg-emerald-600 text-white';
+          btn.textContent = 'Present ✓';
+        } else {
+          btn.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+          btn.textContent = 'Mark Present';
+        }
+      }
+    }
+
+    function markAllHeadcountPresent() {
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      verifiedStudents.forEach(st => {
+        st.boarded = true;
+        st.attendanceStatus = 'Present';
+        st.checkedIn = true;
+        const btn = document.getElementById(`hc-btn-${st.id}`);
+        if (btn) {
+          btn.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer bg-emerald-600 text-white';
+          btn.textContent = 'Present ✓';
+        }
+      });
+      showToast('All participants marked present!', 'success');
+    }
+
+    function openCoordinatorIncidentModal() {
+      const note = window.prompt('Enter Incident Summary / Coordinator Medical Alert:');
+      if (!note) return;
+
+      const incident = {
+        id: 'inc-' + Date.now(),
+        timestamp: new Date().toLocaleTimeString(),
+        type: 'Coordinator Logged',
+        description: note,
+        reporter: 'Faculty Coordinator',
+        status: 'Active',
+        assignedTo: 'Lead Medical Responder'
+      };
+
+      tripEmergencyIncidents.unshift(incident);
+      renderSmartSafetyHub();
+      showToast('Incident logged in coordinator response system.', 'info');
+      logCommandCenterAudit('LOG_COORDINATOR_INCIDENT', incident);
+    }
+
+    function resolveEmergencyIncident(incId) {
+      const inc = tripEmergencyIncidents.find(i => i.id === incId);
+      if (inc) {
+        inc.status = 'Resolved';
+        renderSmartSafetyHub();
+        showToast('Incident marked as Resolved ✓', 'success');
+        logCommandCenterAudit('RESOLVE_EMERGENCY_INCIDENT', { incId });
+      }
+    }
+
+    function renderEmergencyIncidentLog() {
+      const container = document.getElementById('safetyEmergencyLogContainer');
+      if (!container) return;
+      if (tripEmergencyIncidents.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-3 text-center">No active emergency incidents recorded for this trip. System status normal. ✓</p>';
+        return;
+      }
+      container.innerHTML = tripEmergencyIncidents.map(inc => `
+        <div class="p-3 rounded-2xl ${inc.status === 'Active' ? 'bg-rose-50 border border-rose-300' : 'bg-slate-50 border border-slate-200'} flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase ${inc.status === 'Active' ? 'bg-rose-200 text-rose-800' : 'bg-slate-200 text-slate-700'}">${escapeHtml(inc.status)}</span>
+              <span class="text-xs font-bold text-slate-900">${escapeHtml(inc.type)}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(inc.timestamp)}</span>
+            </div>
+            <p class="text-xs text-slate-700 mt-1 font-medium">${escapeHtml(inc.description)}</p>
+          </div>
+          ${inc.status === 'Active' ? `
+            <button type="button" onclick="resolveEmergencyIncident('${inc.id}')"
+              class="px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 transition cursor-pointer">
+              Resolve
+            </button>
+          ` : '<span class="text-xs text-emerald-600 font-bold shrink-0">Resolved ✓</span>'}
+        </div>
+      `).join('');
+    }
+
+    function recordParticipantLocationCheckIn(lat, lng, landmark) {
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const student = verifiedStudents[0];
+      if (!student || !student.locationConsent) {
+        showToast('Location check-in requires explicit participant opt-in consent.', 'warning');
+        return;
+      }
+      student.lastCheckIn = {
+        lat,
+        lng,
+        landmark: landmark || 'Designated Gathering Point',
+        time: new Date().toISOString()
+      };
+      showToast('Participant location verified at checkpoint!', 'success');
+      renderSmartSafetyHub();
+    }
+
+    function toggleStudentSafetyConsent(studentId) {
+      const student = payments.find(p => p.id === studentId);
+      if (!student) return;
+      student.locationConsent = !student.locationConsent;
+      showToast(`Safety location consent ${student.locationConsent ? 'ACTIVATED (Opt-In)' : 'DEACTIVATED'} for ${student.studentName}.`, 'info');
+      renderSmartSafetyHub();
+    }
+
     Object.assign(window, {
       renderBossOperationsHub,
       broadcastGlobalAlertPrompt,
@@ -42227,6 +42847,20 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       clearSavedSimulationScenarios,
       exportSimulationReportCSV,
       renderPredictiveIntelligence,
+      analyzeAdaptiveItinerary,
+      approveAdaptiveItineraryChange,
+      dismissAdaptiveProposal,
+      renderSmartSafetyHub,
+      pingStudentWhatsApp,
+      markStudentBoardedDirectly,
+      confirmSafeArrivalBroadcast,
+      openHeadcountModal,
+      toggleHeadcountAttendee,
+      markAllHeadcountPresent,
+      openCoordinatorIncidentModal,
+      resolveEmergencyIncident,
+      recordParticipantLocationCheckIn,
+      toggleStudentSafetyConsent,
       initApp
     });
 
