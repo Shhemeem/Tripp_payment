@@ -1738,78 +1738,6 @@
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-white text-emerald-800 font-extrabold">0</span>
         </button>
 
-        <!-- SUB-TAB BUTTON: AI TRIP COMMAND CENTER (Next-Gen Phase 3) -->
-        <button onclick="switchManagerSubTab('command-center')" id="subTabBtn-command-center"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
-          <i data-lucide="bot" class="w-4 h-4 text-emerald-600"></i>
-          <span>AI Command Center</span>
-          <span id="subTabBadgeCommandCenter"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">Live</span>
-        </button>
-
-        <!-- SUB-TAB BUTTON: AI RISK RADAR (Next-Gen Phase 3) -->
-        <button onclick="switchManagerSubTab('risk-radar')" id="subTabBtn-risk-radar"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
-          <i data-lucide="radar" class="w-4 h-4 text-rose-600"></i>
-          <span>AI Risk Radar</span>
-          <span id="subTabBadgeRiskRadar"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-extrabold">0 Risks</span>
-        </button>
-
-        <!-- SUB-TAB BUTTON: TRIP SIMULATION & PREDICTIONS (Next-Gen Phase 4) -->
-        <button onclick="switchManagerSubTab('simulator')" id="subTabBtn-simulator"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
-          <i data-lucide="sliders" class="w-4 h-4 text-purple-600"></i>
-          <span>Trip Simulator & Predictions</span>
-          <span id="subTabBadgeSimulator"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-purple-100 text-purple-800 font-extrabold">Sandbox</span>
-        </button>
-
-        <!-- SUB-TAB BUTTON: SMART SAFETY & HEADCOUNT (Next-Gen Phase 5) -->
-        <button onclick="switchManagerSubTab('safety')" id="subTabBtn-safety"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
-          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-          <span>Safety & Monitoring Hub</span>
-          <span id="subTabBadgeSafety"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">Secure</span>
-        </button>
-
-        <!-- SUB-TAB BUTTON: SMART RESOURCE OPTIMIZER (Next-Gen Phase 6) -->
-        <button onclick="switchManagerSubTab('optimizer')" id="subTabBtn-optimizer"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
-          <i data-lucide="cpu" class="w-4 h-4 text-cyan-600"></i>
-          <span>Resource Optimizer</span>
-          <span id="subTabBadgeOptimizer"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-100 text-cyan-800 font-extrabold">AI Solver</span>
-        </button>
-
-        <!-- SUB-TAB BUTTON: AI AUTONOMOUS WORKFLOWS (Next-Gen Phase 7) -->
-        <button onclick="switchManagerSubTab('workflows')" id="subTabBtn-workflows"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
-          <i data-lucide="bot" class="w-4 h-4 text-violet-600"></i>
-          <span>AI Workflow Queue</span>
-          <span id="subTabBadgeWorkflows"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-violet-100 text-violet-800 font-extrabold">Staged</span>
-        </button>
-
-        <!-- SUB-TAB BUTTON: TRIP DIGITAL TWIN & LUGGAGE (Next-Gen Phase 8) -->
-        <button onclick="switchManagerSubTab('digital-twin')" id="subTabBtn-digital-twin"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
-          <i data-lucide="layers" class="w-4 h-4 text-sky-600"></i>
-          <span>Digital Twin & Luggage</span>
-          <span id="subTabBadgeDigitalTwin"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">Twin Hub</span>
-        </button>
-
-        <!-- SUB-TAB BUTTON: PERFORMANCE, SUSTAINABILITY & PRIVACY (Next-Gen Phase 9) -->
-        <button onclick="switchManagerSubTab('performance')" id="subTabBtn-performance"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
-          <i data-lucide="award" class="w-4 h-4 text-emerald-600"></i>
-          <span>Score, Eco & Privacy</span>
-          <span id="subTabBadgePerformance"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">100-Score</span>
-        </button>
-
         <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS (Features 110-124) -->
         <button onclick="switchManagerSubTab('analytics')" id="subTabBtn-analytics"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
@@ -1862,7 +1790,7 @@
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold">0</span>
         </button>
 
-                <!-- SUB-TAB BUTTON: LIVE GPS TRIP TRACKING -->
+        <!-- SUB-TAB BUTTON: LIVE GPS TRIP TRACKING -->
         <button onclick="switchManagerSubTab('gps')" id="subTabBtn-gps"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
           <i data-lucide="navigation" class="w-4 h-4 text-emerald-600"></i>
@@ -1928,6 +1856,79 @@
           <span id="subTabBadgeNotifications"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-extrabold">0</span>
         </button>
+
+        <!-- SUB-TAB BUTTON: AI COMMAND SUITE & FUTURISTIC HUB (Next-Gen) -->
+        <button onclick="switchManagerSubTab('command-center')" id="subTabBtn-command-center"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-slate-900 border border-slate-700 text-emerald-400 hover:text-emerald-300 shadow-sm">
+          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+          <span>AI Command Suite</span>
+          <span id="subTabBadgeCommandCenter"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold border border-emerald-500/30">Next-Gen</span>
+        </button>
+      </div>
+
+      <!-- Next-Gen AI Command Suite Module Bar (Only visible when AI Command Suite is active) -->
+      <div id="nextGenSuiteNav" class="hidden my-4 p-2.5 rounded-2xl bg-slate-950 border border-slate-800 shadow-xl space-y-2">
+        <div class="flex items-center justify-between px-2 pt-1 pb-1.5 border-b border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-black uppercase tracking-wider text-emerald-400">Next-Gen Intelligent Suite 🚀</span>
+            <span class="text-[10px] text-slate-400 font-mono hidden sm:inline">• 8 Autonomous Operational Engines</span>
+          </div>
+          <button type="button" onclick="switchManagerSubTab('students')" class="text-[11px] font-bold text-slate-400 hover:text-white transition flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-3 h-3"></i>
+            <span>Back to Standard View</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" onclick="switchManagerSubTab('command-center')" id="nextGenPill-command-center"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-xs">
+            <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+            <span>Command Center</span>
+          </button>
+          <button type="button" onclick="switchManagerSubTab('risk-radar')" id="nextGenPill-risk-radar"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+            <i data-lucide="radar" class="w-3.5 h-3.5 text-rose-400"></i>
+            <span>Risk Radar</span>
+            <span id="subTabBadgeRiskRadar" class="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500/20 text-rose-300 font-extrabold ml-1">0 Risks</span>
+          </button>
+          <button type="button" onclick="switchManagerSubTab('simulator')" id="nextGenPill-simulator"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+            <i data-lucide="sliders" class="w-3.5 h-3.5 text-purple-400"></i>
+            <span>Trip Simulator</span>
+            <span id="subTabBadgeSimulator" class="px-1.5 py-0.2 rounded-full text-[10px] bg-purple-500/20 text-purple-300 font-extrabold ml-1">Sandbox</span>
+          </button>
+          <button type="button" onclick="switchManagerSubTab('safety')" id="nextGenPill-safety"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Safety Hub</span>
+            <span id="subTabBadgeSafety" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold ml-1">Secure</span>
+          </button>
+          <button type="button" onclick="switchManagerSubTab('optimizer')" id="nextGenPill-optimizer"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Resource Optimizer</span>
+            <span id="subTabBadgeOptimizer" class="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 font-extrabold ml-1">AI Solver</span>
+          </button>
+          <button type="button" onclick="switchManagerSubTab('workflows')" id="nextGenPill-workflows"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+            <i data-lucide="bot" class="w-3.5 h-3.5 text-violet-400"></i>
+            <span>Workflows</span>
+            <span id="subTabBadgeWorkflows" class="px-1.5 py-0.2 rounded-full text-[10px] bg-violet-500/20 text-violet-300 font-extrabold ml-1">Staged</span>
+          </button>
+          <button type="button" onclick="switchManagerSubTab('digital-twin')" id="nextGenPill-digital-twin"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>Digital Twin & Luggage</span>
+            <span id="subTabBadgeDigitalTwin" class="px-1.5 py-0.2 rounded-full text-[10px] bg-sky-500/20 text-sky-300 font-extrabold ml-1">Twin Hub</span>
+          </button>
+          <button type="button" onclick="switchManagerSubTab('performance')" id="nextGenPill-performance"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+            <i data-lucide="award" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Score, Eco & Privacy</span>
+            <span id="subTabBadgePerformance" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold ml-1">100-Score</span>
+          </button>
+        </div>
       </div>
 
       <!-- ========================================================================= -->
@@ -3942,7 +3943,7 @@
       <!-- SUB-TAB 2: EXPENSE TRACKER -->
       <div id="managerSection-expenses" class="hidden space-y-5">
         <!-- Smart Expense Intelligence & Anomaly Audit (Next-Gen Feature 10) -->
-        <div class="p-5 rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white border border-emerald-500/30 shadow-xl space-y-4">
+        <div id="expIntelDrawer" class="hidden p-5 rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white border border-emerald-500/30 shadow-xl space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2">
@@ -4016,6 +4017,7 @@
                       <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                       <span>Adjust Budget Target</span>
                     </button>
+                    <button type="button" onclick="toggleSmartExpenseAuditDrawer()" id="btnToggleExpIntel" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold transition flex items-center gap-1 border border-emerald-500/30"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i><span id="btnToggleExpIntelText">AI Expense Audit</span></button>
                   </div>
                 </div>
                 <!-- Progress Bar -->
@@ -4834,7 +4836,7 @@
       <div id="managerSection-itinerary" class="hidden space-y-5">
         <div class="expressive-card border border-slate-200 rounded-3xl p-5 sm:p-6">
           <!-- Adaptive Itinerary Engine Banner (Feature 5) -->
-          <div class="bg-gradient-to-r from-indigo-900 via-slate-900 to-purple-950 p-4 sm:p-5 rounded-2xl text-white shadow-md mb-5 space-y-3">
+          <div id="adaptiveItinDrawer" class="hidden bg-gradient-to-r from-indigo-900 via-slate-900 to-purple-950 p-4 sm:p-5 rounded-2xl text-white shadow-md mb-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Next-Gen Phase 5 • Adaptive Engine</span>
@@ -4871,6 +4873,7 @@
               </p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="toggleAdaptiveItineraryDrawer()" id="btnToggleAdaptiveItin" class="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center gap-1.5 transition shadow-sm"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i><span id="btnToggleAdaptiveItinText">AI Schedule Sync</span></button>
               <button type="button" onclick="toggleStudentFeatureVisibility('itinerary')" id="itinHeaderToggleBtn"
                 class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
                 <i data-lucide="eye" class="w-3.5 h-3.5 text-indigo-600"></i>
@@ -18394,13 +18397,32 @@
       lucide.createIcons();
     }
 
+    const NEXT_GEN_SUBTABS = ['command-center', 'risk-radar', 'simulator', 'safety', 'optimizer', 'workflows', 'digital-twin', 'performance'];
+    const CLASSIC_SUBTABS = ['students', 'analytics', 'reports', 'vendors', 'lostfound', 'checkin', 'access-codes', 'gps', 'railway', 'admins', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications'];
+
     function switchManagerSubTab(sub) {
-      ['students', 'command-center', 'risk-radar', 'simulator', 'safety', 'optimizer', 'workflows', 'digital-twin', 'performance', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
+      const allSubTabs = [...CLASSIC_SUBTABS, ...NEXT_GEN_SUBTABS];
+      const isNextGen = NEXT_GEN_SUBTABS.includes(sub);
+
+      const nextGenNav = document.getElementById('nextGenSuiteNav');
+      if (nextGenNav) {
+        if (isNextGen) nextGenNav.classList.remove('hidden');
+        else nextGenNav.classList.add('hidden');
+      }
+
+      // 1. Show/hide manager section views
+      allSubTabs.forEach(s => {
         const sec = document.getElementById(`managerSection-${s}`);
+        if (!sec) return;
+        if (s === sub) sec.classList.remove('hidden');
+        else sec.classList.add('hidden');
+      });
+
+      // 2. Update classic subtab button styles
+      CLASSIC_SUBTABS.forEach(s => {
         const btn = document.getElementById(`subTabBtn-${s}`);
-        if (!sec || !btn) return;
+        if (!btn) return;
         if (s === sub) {
-          sec.classList.remove('hidden');
           if (s === 'admins') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-purple-600 text-white shadow-sm';
           } else if (s === 'railway') {
@@ -18415,30 +18437,41 @@
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-teal-600 text-white shadow-sm';
           } else if (s === 'lostfound') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-amber-600 text-white shadow-sm';
-          } else if (s === 'command-center') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
-          } else if (s === 'risk-radar') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-rose-600 text-white shadow-sm';
-          } else if (s === 'simulator') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-purple-600 text-white shadow-sm';
-          } else if (s === 'safety') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
-          } else if (s === 'optimizer') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-cyan-600 text-white shadow-sm';
-          } else if (s === 'workflows') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-violet-600 text-white shadow-sm';
-          } else if (s === 'digital-twin') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-sky-600 text-white shadow-sm';
-          } else if (s === 'performance') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           } else {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           }
         } else {
-          sec.classList.add('hidden');
           btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900';
         }
       });
+
+      // 3. Update Next-Gen AI Command Suite button on main bar
+      const cmdBtn = document.getElementById('subTabBtn-command-center');
+      if (cmdBtn) {
+        if (isNextGen) {
+          cmdBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-slate-950 border border-emerald-400 text-emerald-400 shadow-md ring-2 ring-emerald-500/20';
+        } else {
+          cmdBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-slate-900 border border-slate-700 text-emerald-400 hover:text-emerald-300 shadow-2xs';
+        }
+      }
+
+      // 4. Update Next-Gen suite pills inside nextGenSuiteNav
+      NEXT_GEN_SUBTABS.forEach(s => {
+        const pill = document.getElementById(`nextGenPill-${s}`);
+        if (!pill) return;
+        if (s === sub) {
+          if (s === 'risk-radar') pill.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition shrink-0 bg-rose-600 text-white shadow-xs';
+          else if (s === 'simulator') pill.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition shrink-0 bg-purple-600 text-white shadow-xs';
+          else if (s === 'optimizer') pill.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition shrink-0 bg-cyan-600 text-white shadow-xs';
+          else if (s === 'workflows') pill.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition shrink-0 bg-violet-600 text-white shadow-xs';
+          else if (s === 'digital-twin') pill.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition shrink-0 bg-sky-600 text-white shadow-xs';
+          else pill.className = 'px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-xs';
+        } else {
+          pill.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shrink-0 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white';
+        }
+      });
+
+      // 5. Trigger operational hooks
       if (sub === 'command-center') renderAiCommandCenter();
       if (sub === 'risk-radar') renderAiRiskRadar();
       if (sub === 'simulator') { runTripSimulation(); renderPredictiveIntelligence(); }
@@ -18447,7 +18480,7 @@
       if (sub === 'workflows') refreshWorkflowQueue();
       if (sub === 'digital-twin') renderDigitalTwinView();
       if (sub === 'performance') calculateTripPerformanceScore();
-      if (sub === 'expenses') runSmartExpenseAudit();
+      if (sub === 'expenses') renderExpenses();
       if (sub === 'analytics') renderExecutiveAnalytics();
       if (sub === 'reports') renderReportsHub();
       if (sub === 'vendors') {
@@ -18461,6 +18494,42 @@
       if (sub === 'railway') renderRailwayManagerUI();
       if (sub === 'notifications') renderNotificationsManagerUI();
       if (sub === 'admins') { updateBossGlobalKPIs(); switchBossDashboardTab(activeBossDashboardTab || 'admins'); }
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function toggleSmartExpenseAuditDrawer() {
+      const drawer = document.getElementById('expIntelDrawer');
+      const txt = document.getElementById('btnToggleExpIntelText');
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        if (txt) txt.textContent = 'Hide AI Audit';
+        runSmartExpenseAudit();
+      } else {
+        drawer.classList.add('hidden');
+        if (txt) txt.textContent = 'AI Expense Audit';
+      }
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function toggleAdaptiveItineraryDrawer() {
+      const drawer = document.getElementById('adaptiveItinDrawer');
+      const txt = document.getElementById('btnToggleAdaptiveItinText');
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        if (txt) txt.textContent = 'Hide AI Sync';
+        analyzeAdaptiveItinerary();
+      } else {
+        drawer.classList.add('hidden');
+        if (txt) txt.textContent = 'AI Schedule Sync';
+      }
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
@@ -43435,6 +43504,9 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
 
     // Supreme Global Bridge: Expose all 744+ module-scoped functions to window for 100% error-free execution
     Object.assign(window, {
+      toggleSmartExpenseAuditDrawer,
+      toggleAdaptiveItineraryDrawer,
+
       acknowledgeRiskAlert,
       addCustomVendorFacility,
       addDepartmentOption,
