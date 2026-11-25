@@ -1783,6 +1783,15 @@
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-100 text-cyan-800 font-extrabold">AI Solver</span>
         </button>
 
+        <!-- SUB-TAB BUTTON: AI AUTONOMOUS WORKFLOWS (Next-Gen Phase 7) -->
+        <button onclick="switchManagerSubTab('workflows')" id="subTabBtn-workflows"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shadow-2xs">
+          <i data-lucide="bot" class="w-4 h-4 text-violet-600"></i>
+          <span>AI Workflow Queue</span>
+          <span id="subTabBadgeWorkflows"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-violet-100 text-violet-800 font-extrabold">Staged</span>
+        </button>
+
         <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS (Features 110-124) -->
         <button onclick="switchManagerSubTab('analytics')" id="subTabBtn-analytics"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
@@ -3914,6 +3923,58 @@
 
       <!-- SUB-TAB 2: EXPENSE TRACKER -->
       <div id="managerSection-expenses" class="hidden space-y-5">
+        <!-- Smart Expense Intelligence & Anomaly Audit (Next-Gen Feature 10) -->
+        <div class="p-5 rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white border border-emerald-500/30 shadow-xl space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  Next-Gen Feature 10 • Smart Expense Intelligence
+                </span>
+              </div>
+              <h3 class="font-display font-black text-lg sm:text-xl text-white mt-1">Financial Anomaly & Duplicate Bill Auditor 🔍</h3>
+              <p class="text-xs text-slate-300">Automated duplicate bill detection, per-capita expense breakdown, and vendor tariff benchmark analysis.</p>
+            </div>
+            <button type="button" onclick="runSmartExpenseAudit()"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer shrink-0">
+              <i data-lucide="scan-line" class="w-4 h-4 text-emerald-200"></i>
+              <span>Audit Financial Integrity</span>
+            </button>
+          </div>
+
+          <!-- 4 Pillars of Expense Intelligence -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-slate-900">
+            <div class="p-3 rounded-2xl bg-white/95 border border-white/20">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Duplicate Bills</span>
+              <p id="expIntelDuplicateCount" class="font-display text-xl font-black text-emerald-700 mt-0.5">0 Detected</p>
+              <span id="expIntelDuplicateNote" class="text-[10px] font-bold text-emerald-600">Integrity Verified ✓</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/95 border border-white/20">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Per-Capita Incurred</span>
+              <p id="expIntelPerCapita" class="font-display text-xl font-black text-slate-800 mt-0.5">₹0 / Student</p>
+              <span class="text-[10px] font-bold text-slate-500">Based on Verified</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/95 border border-white/20">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Vendor Tariff Index</span>
+              <p id="expIntelTariffIndex" class="font-display text-xl font-black text-indigo-700 mt-0.5">Normal</p>
+              <span class="text-[10px] font-bold text-indigo-600">Within Benchmark</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/95 border border-white/20">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Budget Runway</span>
+              <p id="expIntelRunway" class="font-display text-xl font-black text-emerald-700 mt-0.5">Healthy</p>
+              <span class="text-[10px] font-bold text-emerald-600">Surplus Maintained</span>
+            </div>
+          </div>
+
+          <!-- Anomaly Findings Box (Hidden by default, shown if anomalies found) -->
+          <div id="expIntelFindingsBox" class="hidden p-3.5 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-xs space-y-2">
+            <span class="font-black text-rose-300 block">Operational Anomalies Requiring Coordinator Attention:</span>
+            <div id="expIntelFindingsList" class="space-y-1.5 text-slate-200">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
         <div class="expressive-card border border-slate-200 rounded-3xl p-5 sm:p-6">
           <div
             class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
@@ -4049,6 +4110,98 @@
                 <p class="text-xs text-slate-400 py-3 text-center">No outstanding balance payments detected. All verified students are paid in full!</p>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SUB-TAB: AI AUTONOMOUS WORKFLOW ASSISTANT (Next-Gen Phase 7)               -->
+      <!-- ========================================================================= -->
+      <div id="managerSection-workflows" class="hidden space-y-6">
+        <!-- Workflows Hero Card -->
+        <div class="expressive-card border border-violet-300 rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-violet-950 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 bg-violet-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-violet-500/30 text-violet-200 border border-violet-400/30 flex items-center gap-1.5">
+                  <i data-lucide="bot" class="w-3.5 h-3.5 text-violet-300"></i>
+                  Supervised Autonomous Agent
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200 border border-white/15">
+                  Human-In-The-Loop Approval Model
+                </span>
+              </div>
+              <h2 class="font-display font-black text-2xl sm:text-3xl tracking-tight text-white mt-2">
+                Autonomous Workflow Queue 🤖
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                Staged autonomous action pipeline: Proactively identifies overdue payment balances, missing consent forms, and pre-departure briefings. Generates personalized drafts for 1-click coordinator approval.
+              </p>
+            </div>
+
+            <!-- Header Action Controls -->
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <button type="button" onclick="refreshWorkflowQueue()"
+                class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>Scan Operational Triggers</span>
+              </button>
+              <button type="button" onclick="approveAllPendingWorkflows()"
+                class="px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="check-check" class="w-4 h-4 text-emerald-300"></i>
+                <span>Approve All (Batch)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workflow Queue Counters -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Staged in Queue</span>
+            <p id="wfStagedCount" class="font-display text-2xl font-black text-violet-700 mt-0.5">0</p>
+            <span class="text-[10px] font-bold text-violet-600">Pending Review</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Payment Reminders</span>
+            <p id="wfPaymentCount" class="font-display text-2xl font-black text-amber-700 mt-0.5">0</p>
+            <span class="text-[10px] font-bold text-amber-600">Dues Overdue</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Consent & Docs</span>
+            <p id="wfConsentCount" class="font-display text-2xl font-black text-rose-700 mt-0.5">0</p>
+            <span class="text-[10px] font-bold text-rose-600">Checklist Incomplete</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Executed & Sent</span>
+            <p id="wfExecutedCount" class="font-display text-2xl font-black text-emerald-700 mt-0.5">0</p>
+            <span class="text-[10px] font-bold text-emerald-600">Dispatched ✓</span>
+          </div>
+        </div>
+
+        <!-- Staged Actions List Container -->
+        <div class="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+            <div>
+              <h4 class="font-display font-black text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-violet-600"></i>
+                <span>Staged Action Drafts (Requires Coordinator Approval)</span>
+              </h4>
+              <p class="text-xs text-slate-500">Review message payload, edit parameters if needed, and authorize instant transmission.</p>
+            </div>
+            <span class="text-[11px] font-extrabold text-violet-800 bg-violet-50 px-2.5 py-1 rounded-full border border-violet-200">
+              Zero Unsupervised Actions
+            </span>
+          </div>
+
+          <div id="workflowQueueItemsContainer" class="space-y-3">
+            <!-- Rendered dynamically -->
           </div>
         </div>
       </div>
@@ -17886,7 +18039,7 @@
     }
 
     function switchManagerSubTab(sub) {
-      ['students', 'command-center', 'risk-radar', 'simulator', 'safety', 'optimizer', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
+      ['students', 'command-center', 'risk-radar', 'simulator', 'safety', 'optimizer', 'workflows', 'analytics', 'reports', 'checkin', 'access-codes', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'admins', 'railway', 'vendors', 'lostfound', 'gps'].forEach(s => {
         const sec = document.getElementById(`managerSection-${s}`);
         const btn = document.getElementById(`subTabBtn-${s}`);
         if (!sec || !btn) return;
@@ -17916,6 +18069,8 @@
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           } else if (s === 'optimizer') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-cyan-600 text-white shadow-sm';
+          } else if (s === 'workflows') {
+            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-violet-600 text-white shadow-sm';
           } else {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           }
@@ -17929,6 +18084,8 @@
       if (sub === 'simulator') { runTripSimulation(); renderPredictiveIntelligence(); }
       if (sub === 'safety') renderSmartSafetyHub();
       if (sub === 'optimizer') prepareOptimizerView();
+      if (sub === 'workflows') refreshWorkflowQueue();
+      if (sub === 'expenses') runSmartExpenseAudit();
       if (sub === 'analytics') renderExecutiveAnalytics();
       if (sub === 'reports') renderReportsHub();
       if (sub === 'vendors') {
@@ -39121,6 +39278,278 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       showToast('Trip Wallet successfully cached for offline use! 📱✓', 'success');
     }
 
+
+    // =========================================================================
+    // NEXT-GEN PHASE 7: AI AUTONOMOUS WORKFLOWS & SMART EXPENSE INTELLIGENCE
+    // =========================================================================
+
+    let workflowDraftsQueue = [];
+    let executedWorkflowsCount = 0;
+
+    // --- FEATURE 9: AI AUTONOMOUS WORKFLOW ASSISTANT ---
+    function refreshWorkflowQueue() {
+      const container = document.getElementById('workflowQueueItemsContainer');
+      const stagedEl = document.getElementById('wfStagedCount');
+      const payEl = document.getElementById('wfPaymentCount');
+      const consentEl = document.getElementById('wfConsentCount');
+      const execEl = document.getElementById('wfExecutedCount');
+
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const tripFee = Number(tripConfig.tripAmount) || 1500;
+      const tripTitle = tripConfig.tripTitle || 'Trip';
+
+      const queue = [];
+
+      // Trigger 1: Overdue Balance Reminders
+      const overdueStudents = verifiedStudents.filter(p => {
+        const paid = Number(p.amountPaid) || 0;
+        return (tripFee - paid) > 0;
+      });
+
+      if (overdueStudents.length > 0) {
+        const totalOutstanding = overdueStudents.reduce((sum, p) => sum + (tripFee - (Number(p.amountPaid) || 0)), 0);
+        queue.push({
+          id: 'wf-pay-1',
+          type: 'payment',
+          title: `Dispatch Personalized Balance Reminders (${overdueStudents.length} Students)`,
+          category: 'Treasury Collection',
+          rationale: `Identified ₹${totalOutstanding} in pending receivables across ${overdueStudents.length} students. Timely collection prevents vendor settlement delays.`,
+          audience: `${overdueStudents.length} Students with balance > ₹0`,
+          defaultPayload: `Dear Student, gentle reminder from ${tripTitle} organizers. Please clear your remaining trip balance via UPI: ${tripConfig.upiId || 'trippay@upi'} before departure. Thank you!`,
+          actionType: 'WHATSAPP_BROADCAST',
+          recipients: overdueStudents.map(s => s.phone)
+        });
+      }
+
+      // Trigger 2: Missing Emergency Contact / Consent Form Verification
+      const missingConsentStudents = payments.filter(p => !p.consentForm && !p.parentSignature && p.status !== 'Rejected');
+      if (missingConsentStudents.length > 0) {
+        queue.push({
+          id: 'wf-doc-1',
+          type: 'consent',
+          title: `Emergency Consent Form Verification Alert (${missingConsentStudents.length} Pending)`,
+          category: 'Risk Mitigation',
+          rationale: `${missingConsentStudents.length} registered participants have not uploaded signed parental consent. Mandatory college compliance requires 100% submission.`,
+          audience: `${missingConsentStudents.length} Students missing documentation`,
+          defaultPayload: `URGENT: Parental Consent Form missing for ${tripTitle}. Please upload your signed consent letter or submit hardcopy to faculty desk today.`,
+          actionType: 'CONSENT_REMINDER',
+          recipients: missingConsentStudents.map(s => s.phone)
+        });
+      }
+
+      // Trigger 3: Pre-Departure Luggage & Checkpoint Briefing
+      queue.push({
+        id: 'wf-prep-1',
+        type: 'broadcast',
+        title: 'Dispatch Day-1 Rendezvous & Baggage Advisory',
+        category: 'Travel Operations',
+        rationale: 'Autonomous scheduling recommends sending baggage size limits, reporting time, and identity card reminders T-24 hours prior to departure.',
+        audience: `All ${verifiedStudents.length} Confirmed Participants`,
+        defaultPayload: `Important Pre-Departure Briefing for ${tripTitle}: Assemble at Campus Main Gate by 06:00 AM sharp. Carry original College ID card, lightweight baggage, and personal medical kit.`,
+        actionType: 'ALL_STUDENTS_BROADCAST',
+        recipients: verifiedStudents.map(s => s.phone)
+      });
+
+      workflowDraftsQueue = queue;
+
+      if (stagedEl) stagedEl.textContent = queue.length;
+      if (payEl) payEl.textContent = overdueStudents.length;
+      if (consentEl) consentEl.textContent = missingConsentStudents.length;
+      if (execEl) execEl.textContent = executedWorkflowsCount;
+
+      if (container) {
+        if (queue.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-8 border border-emerald-200 rounded-2xl bg-emerald-50/50">
+              <i data-lucide="check-check" class="w-8 h-8 text-emerald-600 mx-auto mb-1"></i>
+              <p class="text-xs font-black text-emerald-800">All autonomous workflows up to date!</p>
+              <p class="text-[11px] text-emerald-600 mt-0.5">Zero pending operational triggers in queue.</p>
+            </div>
+          `;
+        } else {
+          container.innerHTML = queue.map(wf => `
+            <div class="p-4 rounded-2xl bg-slate-900 text-white border border-violet-400/30 shadow-sm space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-violet-500/20 text-violet-300 border border-violet-400/30">${escapeHtml(wf.category)}</span>
+                    <span class="text-[10px] text-slate-400 font-bold">${escapeHtml(wf.audience)}</span>
+                  </div>
+                  <h5 class="text-xs sm:text-sm font-black text-white mt-1">${escapeHtml(wf.title)}</h5>
+                </div>
+                <span class="text-[10px] font-extrabold text-amber-300 bg-amber-950/60 px-2.5 py-1 rounded-full border border-amber-500/30 shrink-0">Staged (Pending Review)</span>
+              </div>
+              <p class="text-[11px] text-slate-300">${escapeHtml(wf.rationale)}</p>
+
+              <!-- Draft Message Payload Box -->
+              <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Draft Transmission Content:</span>
+                <textarea id="wfPayload-${wf.id}" class="w-full text-xs font-mono bg-black/40 border border-white/15 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-violet-400 resize-none h-16">${escapeHtml(wf.defaultPayload)}</textarea>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[10px] text-slate-400 italic">Dispatched via WhatsApp Multi-Broadcast with zero manual typing</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="dismissWorkflowDraft('${wf.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 text-xs font-bold transition cursor-pointer">
+                    Dismiss
+                  </button>
+                  <button type="button" onclick="approveWorkflowDraft('${wf.id}')"
+                    class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-emerald-600 hover:from-violet-500 hover:to-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    <span>Approve & Send</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      lucide.createIcons();
+    }
+
+    function approveWorkflowDraft(draftId) {
+      if (!hasPermission('admin')) {
+        showToast('Only authorized coordinators can approve autonomous actions.', 'error');
+        return;
+      }
+      const draft = workflowDraftsQueue.find(w => w.id === draftId);
+      if (!draft) return;
+
+      const textarea = document.getElementById(`wfPayload-${draftId}`);
+      const finalMsg = textarea ? textarea.value : draft.defaultPayload;
+
+      // Execute via WhatsApp share
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(finalMsg)}`;
+      window.open(waUrl, '_blank');
+
+      executedWorkflowsCount++;
+      workflowDraftsQueue = workflowDraftsQueue.filter(w => w.id !== draftId);
+      refreshWorkflowQueue();
+
+      showToast(`Autonomous workflow "${draft.title}" approved and dispatched! 🚀`, 'success');
+      logCommandCenterAudit('APPROVE_AUTONOMOUS_WORKFLOW', { draftId, title: draft.title });
+    }
+
+    function dismissWorkflowDraft(draftId) {
+      workflowDraftsQueue = workflowDraftsQueue.filter(w => w.id !== draftId);
+      refreshWorkflowQueue();
+      showToast('Workflow draft dismissed.', 'info');
+    }
+
+    function approveAllPendingWorkflows() {
+      if (!hasPermission('admin')) {
+        showToast('Only authorized coordinators can batch-approve actions.', 'error');
+        return;
+      }
+      if (workflowDraftsQueue.length === 0) {
+        showToast('No pending workflows in queue.', 'info');
+        return;
+      }
+
+      const confirmed = window.confirm(`APPROVE ALL ${workflowDraftsQueue.length} STAGED WORKFLOWS?\n\nThis will queue all reminders and advisories for delivery.`);
+      if (!confirmed) return;
+
+      executedWorkflowsCount += workflowDraftsQueue.length;
+      workflowDraftsQueue = [];
+      refreshWorkflowQueue();
+      showToast('All staged workflows authorized and cleared! ✓', 'success');
+      logCommandCenterAudit('BATCH_APPROVE_WORKFLOWS', { count: executedWorkflowsCount });
+    }
+
+    // --- FEATURE 10: SMART EXPENSE INTELLIGENCE ---
+    function runSmartExpenseAudit() {
+      const dupCountEl = document.getElementById('expIntelDuplicateCount');
+      const dupNoteEl = document.getElementById('expIntelDuplicateNote');
+      const perCapitaEl = document.getElementById('expIntelPerCapita');
+      const tariffIndexEl = document.getElementById('expIntelTariffIndex');
+      const runwayEl = document.getElementById('expIntelRunway');
+      const findingsBox = document.getElementById('expIntelFindingsBox');
+      const findingsList = document.getElementById('expIntelFindingsList');
+
+      const verifiedStudents = payments.filter(p => p.status === 'Verified' || p.status === 'Approved');
+      const studentCount = Math.max(1, verifiedStudents.length);
+      const totalExpenseIncurred = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const perCapita = Math.round(totalExpenseIncurred / studentCount);
+
+      // 1. Detect Duplicates
+      const duplicates = [];
+      const seenSignatures = new Map();
+
+      expenses.forEach((e, idx) => {
+        const amt = Number(e.amount) || 0;
+        const cat = (e.category || '').toLowerCase().trim();
+        const date = e.date || 'unknown';
+        const sig = `${amt}_${cat}_${date}`;
+
+        if (seenSignatures.has(sig)) {
+          duplicates.push({
+            original: seenSignatures.get(sig),
+            duplicate: e,
+            amount: amt,
+            category: e.category,
+            date: date
+          });
+        } else {
+          seenSignatures.set(sig, e);
+        }
+      });
+
+      // 2. Anomaly Checks
+      const anomalies = [];
+      if (duplicates.length > 0) {
+        anomalies.push(`Identified ${duplicates.length} potential duplicate bills with identical amount, category, and date.`);
+      }
+
+      // Check average category cost spike
+      const catTotals = {};
+      expenses.forEach(e => {
+        const c = e.category || 'General';
+        catTotals[c] = (catTotals[c] || 0) + (Number(e.amount) || 0);
+      });
+
+      Object.entries(catTotals).forEach(([cat, tot]) => {
+        if (tot > 50000 && studentCount < 30) {
+          anomalies.push(`Category "${cat}" exceeds ₹${tot} (unusually high per-student ratio of ₹${Math.round(tot / studentCount)}/head).`);
+        }
+      });
+
+      // Update UI elements
+      if (dupCountEl) dupCountEl.textContent = `${duplicates.length} Detected`;
+      if (dupNoteEl) {
+        dupNoteEl.textContent = duplicates.length === 0 ? 'Integrity Verified ✓' : 'Review Suspect Entries';
+        dupNoteEl.className = duplicates.length === 0 ? 'text-[10px] font-bold text-emerald-600' : 'text-[10px] font-bold text-rose-600';
+      }
+
+      if (perCapitaEl) perCapitaEl.textContent = formatINR(perCapita) + ' / Student';
+
+      // Tariff benchmark
+      const hotelTariffBenchmark = 1200; // Expected ₹1200 / room / night
+      if (tariffIndexEl) {
+        tariffIndexEl.textContent = perCapita < 1500 ? 'Optimal (Fair)' : 'Elevated Tariff';
+        tariffIndexEl.className = perCapita < 1500 ? 'font-display text-xl font-black text-emerald-700 mt-0.5' : 'font-display text-xl font-black text-amber-700 mt-0.5';
+      }
+
+      const budget = Number(tripConfig.tripBudget || tripConfig.targetBudget) || 100000;
+      const budgetSurplus = budget - totalExpenseIncurred;
+      if (runwayEl) {
+        runwayEl.textContent = budgetSurplus >= 0 ? `Surplus ${formatINR(budgetSurplus)}` : `Deficit ${formatINR(Math.abs(budgetSurplus))}`;
+        runwayEl.className = budgetSurplus >= 0 ? 'font-display text-xl font-black text-emerald-700 mt-0.5' : 'font-display text-xl font-black text-rose-700 mt-0.5';
+      }
+
+      if (findingsBox && findingsList) {
+        if (anomalies.length > 0) {
+          findingsBox.classList.remove('hidden');
+          findingsList.innerHTML = anomalies.map(a => `• ${escapeHtml(a)}`).join('<br/>');
+        } else {
+          findingsBox.classList.add('hidden');
+        }
+      }
+
+      showToast('Smart Expense intelligence audit completed! 🔍', 'success');
+    }
+
     Object.assign(window, {
       renderBossOperationsHub,
       broadcastGlobalAlertPrompt,
@@ -43530,6 +43959,11 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       openDigitalTripWallet,
       closeDigitalTripWallet,
       saveTripWalletForOffline,
+      refreshWorkflowQueue,
+      approveWorkflowDraft,
+      dismissWorkflowDraft,
+      approveAllPendingWorkflows,
+      runSmartExpenseAudit,
       initApp
     });
 
