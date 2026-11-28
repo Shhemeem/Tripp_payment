@@ -165,8 +165,10 @@
       100% { transform: translate(-60px, -30px) scale(0.94); }
     }
 
-    /* Enhanced Frosted Glassmorphism for Cards & Panels */
-    .expressive-card, .trippy-card {
+    /* Universal Frosted Glassmorphism for All Cards, Panels, Drawers & Sections */
+    .expressive-card, .trippy-card,
+    div.bg-white.rounded-3xl,
+    div.bg-white.rounded-2xl {
       background: rgba(255, 255, 255, 0.92) !important;
       backdrop-filter: blur(18px) saturate(170%) !important;
       -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
@@ -183,6 +185,45 @@
         0 18px 44px -10px rgba(15, 23, 42, 0.09), 
         0 8px 26px -4px rgba(139, 92, 246, 0.12),
         0 0 0 1px rgba(192, 132, 252, 0.40) inset !important;
+    }
+
+    /* Universal Trippy Theme for ALL Modal Dialogs */
+    div[id$="Modal"] > div.bg-white,
+    div[id$="Modal"] > div:not(.no-theme):not(#imageLightboxContent) {
+      background: rgba(255, 255, 255, 0.95) !important;
+      backdrop-filter: blur(24px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow: 
+        0 25px 60px -15px rgba(15, 23, 42, 0.22), 
+        0 8px 32px -4px rgba(139, 92, 246, 0.14),
+        0 0 0 1px rgba(255, 255, 255, 0.80) inset !important;
+    }
+
+    div[id$="Modal"] > div.bg-slate-900,
+    div[id$="Modal"] > div.bg-slate-950 {
+      background: rgba(15, 23, 42, 0.92) !important;
+      backdrop-filter: blur(24px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 
+        0 25px 60px -15px rgba(0, 0, 0, 0.5), 
+        0 8px 32px -4px rgba(139, 92, 246, 0.2),
+        0 0 0 1px rgba(255, 255, 255, 0.10) inset !important;
+    }
+
+    /* Universal Sleek Trippy Tables Across All Views */
+    table thead tr {
+      background: linear-gradient(90deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.95)) !important;
+      backdrop-filter: blur(8px) !important;
+    }
+
+    table tbody tr {
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    table tbody tr:hover {
+      background-color: rgba(241, 245, 249, 0.75) !important;
     }
 
     /* Universal Selection Accent */
@@ -6062,62 +6103,62 @@
           </div>
 
           <!-- Boss Section Navigation Tabs (Admins, All Trips, Master Payments) -->
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-purple-100 pb-3 mb-5">
+          <div class="bg-white/80 backdrop-blur-md p-1.5 rounded-2xl border border-purple-200/80 shadow-xs flex items-center gap-1 overflow-x-auto no-scrollbar mb-5">
             <button type="button" onclick="switchBossDashboardTab('admins')" id="bossSubTabBtn-admins"
-              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shrink-0 bg-purple-600 text-white shadow-sm">
+              class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shrink-0 bg-purple-600 text-white shadow-xs cursor-pointer">
               <i data-lucide="users" class="w-4 h-4"></i>
-              <span>1. Trip Managers &amp; Approvals</span>
+              <span>Managers</span>
               <span id="bossTabBadgeAdmins"
                 class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-white text-purple-900 font-extrabold">0</span>
             </button>
 
             <button type="button" onclick="switchBossDashboardTab('trips')" id="bossSubTabBtn-trips"
-              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0 bg-transparent text-slate-600 hover:text-purple-800 hover:bg-purple-50/70 cursor-pointer">
               <i data-lucide="compass" class="w-4 h-4 text-indigo-600"></i>
-              <span>2. Master Trips Hub</span>
+              <span>Trips Hub</span>
               <span id="bossTabBadgeTrips"
                 class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold">0</span>
             </button>
 
             <button type="button" onclick="switchBossDashboardTab('payments')" id="bossSubTabBtn-payments"
-              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0 bg-transparent text-slate-600 hover:text-purple-800 hover:bg-purple-50/70 cursor-pointer">
               <i data-lucide="credit-card" class="w-4 h-4 text-emerald-600"></i>
-              <span>3. Global Payments Ledger</span>
+              <span>Payments</span>
               <span id="bossTabBadgePayments"
                 class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">0</span>
             </button>
 
             <button type="button" onclick="switchBossDashboardTab('feedback')" id="bossSubTabBtn-feedback"
-              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0 bg-transparent text-slate-600 hover:text-purple-800 hover:bg-purple-50/70 cursor-pointer">
               <i data-lucide="message-square" class="w-4 h-4 text-purple-600"></i>
-              <span>4. Student Feedback</span>
+              <span>Feedback</span>
               <span id="bossTabBadgeFeedback"
                 class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-purple-100 text-purple-800 font-extrabold">0</span>
             </button>
 
             <!-- PILLAR 5: GLOBAL OPERATIONS & LOGISTICS -->
             <button type="button" onclick="switchBossDashboardTab('operations')" id="bossSubTabBtn-operations"
-              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0 bg-transparent text-slate-600 hover:text-purple-800 hover:bg-purple-50/70 cursor-pointer">
               <i data-lucide="truck" class="w-4 h-4 text-teal-600"></i>
-              <span>5. Global Operations</span>
+              <span>Operations</span>
               <span id="bossTabBadgeOperations"
                 class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-teal-100 text-teal-800 font-extrabold">Live</span>
             </button>
 
             <!-- PILLAR 6: GLOBAL BUDGETS & GATEWAY CONTROL -->
             <button type="button" onclick="switchBossDashboardTab('finances')" id="bossSubTabBtn-finances"
-              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0 bg-transparent text-slate-600 hover:text-purple-800 hover:bg-purple-50/70 cursor-pointer">
               <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i>
-              <span>6. Global Budgets &amp; Gateway</span>
+              <span>Budgets &amp; Gateway</span>
               <span id="bossTabBadgeFinances"
                 class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">Auto</span>
             </button>
 
             <!-- PILLAR 7: SECURITY, AUDITS & DATABASE BACKUP -->
             <button type="button" onclick="switchBossDashboardTab('security')" id="bossSubTabBtn-security"
-              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0 bg-transparent text-slate-600 hover:text-purple-800 hover:bg-purple-50/70 cursor-pointer">
               <i data-lucide="shield-check" class="w-4 h-4 text-purple-600"></i>
-              <span>7. Security &amp; Cloud Backup</span>
+              <span>Security &amp; Backup</span>
               <span id="bossTabBadgeSecurity"
                 class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-purple-100 text-purple-800 font-extrabold">Active</span>
             </button>
@@ -24946,10 +24987,10 @@ Thank you!`;
         if (!btn || !pillar) return;
 
         if (t === tab) {
-          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition bg-purple-600 text-white shadow-sm';
+          btn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition bg-purple-600 text-white shadow-xs cursor-pointer';
           pillar.classList.remove('hidden');
         } else {
-          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-white border border-slate-200 text-slate-600 hover:text-purple-600';
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition bg-transparent text-slate-600 hover:text-purple-800 hover:bg-purple-50/70 cursor-pointer';
           pillar.classList.add('hidden');
         }
       });
