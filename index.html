@@ -62,6 +62,11 @@
   </script>
   <style>
 
+    html {
+      background-color: #f6f8fc;
+      scroll-behavior: smooth;
+    }
+
     /* =========================================================================
        TRIPPY VIBE THEME: DYNAMIC COSMIC AURORA, GLASSMORPHISM & SILKY ANIMATIONS
        ========================================================================= */
@@ -165,17 +170,33 @@
       100% { transform: translate(-60px, -30px) scale(0.94); }
     }
 
-    /* Universal Frosted Glassmorphism for All Cards, Panels, Drawers & Sections */
-    .expressive-card, .trippy-card,
+    /* Universal Trippy Cosmic Aura on Left & Right Sides of Screen */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: 
+        radial-gradient(ellipse 55% 65% at 0% 25%, rgba(168, 85, 247, 0.24), transparent 75%),
+        radial-gradient(ellipse 55% 65% at 100% 65%, rgba(6, 182, 212, 0.24), transparent 75%),
+        radial-gradient(ellipse 45% 55% at 0% 85%, rgba(16, 185, 129, 0.20), transparent 75%),
+        radial-gradient(ellipse 45% 55% at 100% 15%, rgba(245, 158, 11, 0.18), transparent 75%),
+        radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.08), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Universal Frosted Glassmorphism for All Light Cards, Panels & Sections */
+    .expressive-card:not([class*="from-slate-"]):not([class*="from-indigo-950"]):not([class*="from-sky-950"]):not([class*="from-emerald-950"]):not([class*="bg-slate-9"]):not([class*="bg-slate-95"]):not([class*="text-white"]),
+    .trippy-card:not([class*="bg-slate-9"]),
     div.bg-white.rounded-3xl,
     div.bg-white.rounded-2xl {
       background: rgba(255, 255, 255, 0.92) !important;
-      backdrop-filter: blur(18px) saturate(170%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+      backdrop-filter: blur(20px) saturate(175%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
       border: 1px solid rgba(255, 255, 255, 0.85) !important;
       box-shadow: 
-        0 12px 32px -8px rgba(15, 23, 42, 0.06), 
-        0 4px 16px -2px rgba(139, 92, 246, 0.05),
+        0 14px 34px -8px rgba(15, 23, 42, 0.07), 
+        0 4px 18px -2px rgba(139, 92, 246, 0.06),
         0 0 0 1px rgba(255, 255, 255, 0.80) inset !important;
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
     }
@@ -187,28 +208,77 @@
         0 0 0 1px rgba(192, 132, 252, 0.40) inset !important;
     }
 
-    /* Universal Trippy Theme for ALL Modal Dialogs */
-    div[id$="Modal"] > div.bg-white,
-    div[id$="Modal"] > div:not(.no-theme):not(#imageLightboxContent) {
-      background: rgba(255, 255, 255, 0.95) !important;
+    /* Universal Cosmic Glassmorphism for Dark Cards (Next-Gen AI, Digital Twin, Simulator) */
+    .expressive-card[class*="from-slate-"],
+    .expressive-card[class*="from-indigo-950"],
+    .expressive-card[class*="from-sky-950"],
+    .expressive-card[class*="from-emerald-950"],
+    .expressive-card[class*="bg-slate-9"],
+    .expressive-card[class*="bg-slate-95"],
+    .expressive-card[class*="text-white"],
+    div.bg-slate-900.rounded-3xl,
+    div.bg-slate-950.rounded-3xl,
+    div.bg-slate-900.rounded-2xl,
+    div.bg-slate-950.rounded-2xl {
+      background: rgba(15, 23, 42, 0.88) !important;
       backdrop-filter: blur(24px) saturate(180%) !important;
       -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
       box-shadow: 
-        0 25px 60px -15px rgba(15, 23, 42, 0.22), 
-        0 8px 32px -4px rgba(139, 92, 246, 0.14),
-        0 0 0 1px rgba(255, 255, 255, 0.80) inset !important;
+        0 20px 50px -12px rgba(0, 0, 0, 0.5), 
+        0 8px 32px -4px rgba(139, 92, 246, 0.20),
+        0 0 0 1px rgba(255, 255, 255, 0.10) inset !important;
+      color: #ffffff !important;
     }
 
-    div[id$="Modal"] > div.bg-slate-900,
-    div[id$="Modal"] > div.bg-slate-950 {
-      background: rgba(15, 23, 42, 0.92) !important;
-      backdrop-filter: blur(24px) saturate(180%) !important;
-      -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    /* Universal Frosted Inner Tiles, Metrics & Containers */
+    div.bg-white.rounded-xl,
+    div.bg-white.rounded-lg {
+      background: rgba(255, 255, 255, 0.90) !important;
+      backdrop-filter: blur(12px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+      border: 1px solid rgba(226, 232, 240, 0.85) !important;
+    }
+
+    div.bg-slate-50.rounded-2xl,
+    div.bg-slate-50.rounded-xl,
+    div.bg-slate-50\/70.rounded-3xl {
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(14px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+      border: 1px solid rgba(226, 232, 240, 0.85) !important;
+    }
+
+    /* Universal Frosted Modal Backdrops & Overlays */
+    div[id$="Modal"],
+    div[id*="Modal"] {
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+    }
+
+    /* Centered Modal Dialog Cards (White) */
+    div[id*="Modal"]:not(#masterReportPreviewModal):not(#boardingPassModal):not(#paymentReceiptModal):not(#digitalTripWalletModal) > div.bg-white,
+    div[id*="Modal"]:not(#masterReportPreviewModal):not(#boardingPassModal):not(#paymentReceiptModal):not(#digitalTripWalletModal) > div.expressive-card {
+      background: rgba(255, 255, 255, 0.96) !important;
+      backdrop-filter: blur(28px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.90) !important;
       box-shadow: 
-        0 25px 60px -15px rgba(0, 0, 0, 0.5), 
-        0 8px 32px -4px rgba(139, 92, 246, 0.2),
+        0 25px 60px -15px rgba(15, 23, 42, 0.22), 
+        0 8px 32px -4px rgba(139, 92, 246, 0.16),
+        0 0 0 1px rgba(255, 255, 255, 0.85) inset !important;
+    }
+
+    /* Centered Modal Dialog Cards (Dark) */
+    div[id*="Modal"]:not(#masterReportPreviewModal):not(#boardingPassModal):not(#paymentReceiptModal):not(#digitalTripWalletModal) > div.bg-slate-900,
+    div[id*="Modal"]:not(#masterReportPreviewModal):not(#boardingPassModal):not(#paymentReceiptModal):not(#digitalTripWalletModal) > div.bg-slate-950 {
+      background: rgba(15, 23, 42, 0.94) !important;
+      backdrop-filter: blur(28px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 
+        0 25px 60px -15px rgba(0, 0, 0, 0.6), 
+        0 8px 32px -4px rgba(139, 92, 246, 0.22),
         0 0 0 1px rgba(255, 255, 255, 0.10) inset !important;
     }
 
