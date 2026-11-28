@@ -13250,6 +13250,23 @@
     let participantFailedAttempts = {};
 
     let isAdminLoggedIn = false;
+    try {
+      Object.defineProperty(window, 'isAdminLoggedIn', {
+        get: () => isAdminLoggedIn,
+        set: (v) => { isAdminLoggedIn = Boolean(v); },
+        configurable: true
+      });
+      Object.defineProperty(window, 'currentAdminRole', {
+        get: () => currentAdminRole,
+        set: (v) => { currentAdminRole = v; },
+        configurable: true
+      });
+      Object.defineProperty(window, 'currentAdminUser', {
+        get: () => currentAdminUser,
+        set: (v) => { currentAdminUser = v; },
+        configurable: true
+      });
+    } catch (e) { }
     let currentPaymentMode = 'new';
     let selectedBalanceStudent = null;
     let draftDepartments = [];
@@ -18280,6 +18297,10 @@
       showToast('Logged out of Admin mode. Session secured.');
     }
 
+    function isBossRole() {
+      return Boolean(isAdminLoggedIn && (currentAdminRole === 'boss' || currentAdminRole === 'super_admin'));
+    }
+
     function updateAdminUIState() {
       const nav = document.getElementById('adminNavTabs');
       const heroBtn = document.getElementById('heroAdminEditBtn');
@@ -18297,7 +18318,7 @@
 
         const bannerBossCredBtn = document.getElementById('bannerBossCredBtn');
         // Configure Boss Admin vs Normal Admin UI elements
-        if (currentAdminRole === 'boss') {
+        if (isBossRole()) {
           if (subTabAdmins) {
             subTabAdmins.classList.remove('hidden');
             subTabAdmins.innerHTML = '<i data-lucide="crown" class="w-4 h-4 text-purple-200"></i><span>👑 Boss Master Command Center</span><span id="subTabBadgePendingAdmins" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold hidden">0 pending</span>';
@@ -18310,6 +18331,10 @@
           if (suiteTitle) suiteTitle.textContent = 'Boss Admin Master Control';
         } else {
           if (subTabAdmins) subTabAdmins.classList.add('hidden');
+          const bannerBossCredBtn = document.getElementById('bannerBossCredBtn');
+          if (bannerBossCredBtn) bannerBossCredBtn.classList.add('hidden');
+          const bossSec = document.getElementById('managerSection-admins');
+          if (bossSec) bossSec.classList.add('hidden');
           if (roleBadge) {
             roleBadge.textContent = '👤 Trip Manager';
             roleBadge.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
@@ -18384,7 +18409,7 @@
       });
 
       if (t === 'manager') {
-        if (currentAdminRole === 'boss') {
+        if (isBossRole()) {
           switchManagerSubTab('admins');
         } else {
           renderDashboard();
@@ -18401,6 +18426,11 @@
     const CLASSIC_SUBTABS = ['students', 'analytics', 'reports', 'vendors', 'lostfound', 'checkin', 'access-codes', 'gps', 'railway', 'admins', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications'];
 
     function switchManagerSubTab(sub) {
+      if (sub === 'admins' && !isBossRole()) {
+        showToast('Access Denied: Boss Master Command Center is restricted to Boss Admin only.', 'error');
+        sub = 'students';
+      }
+
       const allSubTabs = [...CLASSIC_SUBTABS, ...NEXT_GEN_SUBTABS];
       const isNextGen = NEXT_GEN_SUBTABS.includes(sub);
 
@@ -18414,6 +18444,10 @@
       allSubTabs.forEach(s => {
         const sec = document.getElementById(`managerSection-${s}`);
         if (!sec) return;
+        if (s === 'admins' && !isBossRole()) {
+          sec.classList.add('hidden');
+          return;
+        }
         if (s === sub) sec.classList.remove('hidden');
         else sec.classList.add('hidden');
       });
@@ -18422,6 +18456,10 @@
       CLASSIC_SUBTABS.forEach(s => {
         const btn = document.getElementById(`subTabBtn-${s}`);
         if (!btn) return;
+        if (s === 'admins' && !isBossRole()) {
+          btn.classList.add('hidden');
+          return;
+        }
         if (s === sub) {
           if (s === 'admins') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-purple-600 text-white shadow-sm';
@@ -18494,7 +18532,14 @@
       if (sub === 'audit-logs') renderAuditLogs();
       if (sub === 'railway') renderRailwayManagerUI();
       if (sub === 'notifications') renderNotificationsManagerUI();
-      if (sub === 'admins') { updateBossGlobalKPIs(); switchBossDashboardTab(activeBossDashboardTab || 'admins'); }
+      if (sub === 'admins') {
+        if (!isBossRole()) {
+          showToast('Access Denied: Boss Admin privilege required.', 'error');
+          return;
+        }
+        updateBossGlobalKPIs();
+        switchBossDashboardTab(activeBossDashboardTab || 'admins');
+      }
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
@@ -24164,6 +24209,10 @@ Thank you!`;
     }
 
     function promptDeleteTrip(tripId) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Only Boss Admin can delete trips.', 'error');
+        return;
+      }
       if (allTrips.length <= 1) {
         showToast('Cannot delete the only existing trip! Create another trip first.', 'error');
         return;
@@ -24208,6 +24257,10 @@ Thank you!`;
     }
 
     async function executeDeleteTripWithKey() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Only Boss Admin can delete trips.', 'error');
+        return;
+      }
       const tripId = document.getElementById('deleteTargetTripId')?.value;
       const enteredKey = (document.getElementById('inpConfirmDeleteKey')?.value || '').trim();
       const requiredKey = document.getElementById('requiredUniqueKeyDisplay')?.textContent.trim();
@@ -24503,6 +24556,10 @@ Thank you!`;
     let activeBossAdminFilter = 'all';
 
     function switchBossDashboardTab(tab) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       activeBossDashboardTab = tab;
       const tabs = ['admins', 'trips', 'payments', 'feedback', 'operations', 'finances', 'security'];
 
@@ -24623,6 +24680,7 @@ Thank you!`;
     }
 
     function updateBossGlobalKPIs() {
+      if (!isBossRole()) return;
       // Grand collections across all trips
       const totalCol = rawPaymentsList
         .filter(p => p.status !== 'Rejected')
@@ -24690,6 +24748,11 @@ Thank you!`;
     }
 
     function renderBossAdminsList() {
+      if (!isBossRole()) {
+        const c = document.getElementById('bossAdminsListContainer');
+        if (c) c.innerHTML = '';
+        return;
+      }
       updateBossGlobalKPIs();
       updateBossFilterButtonsUI();
       const container = document.getElementById('bossAdminsListContainer');
@@ -24942,6 +25005,11 @@ Thank you!`;
     }
 
     function renderBossTripsHub() {
+      if (!isBossRole()) {
+        const c = document.getElementById('bossTripsListContainer');
+        if (c) c.innerHTML = '';
+        return;
+      }
       const container = document.getElementById('bossTripsHubContainer');
       if (!container) return;
 
@@ -25241,6 +25309,10 @@ Thank you!`;
     }
 
     function openQuickTripCapacityModal(tripId) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const target = allTrips.find(t => t.id === tripId) || (tripId === currentTripId ? { id: currentTripId, ...tripConfig } : null);
       if (!target) {
         showToast('Trip record not found.', 'error');
@@ -25273,6 +25345,10 @@ Thank you!`;
     }
 
     async function saveQuickTripCapacity() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const tripIdInput = document.getElementById('quickCapTripId');
       const tripId = tripIdInput ? tripIdInput.value.trim() : '';
       if (!tripId) return;
@@ -25330,6 +25406,10 @@ Thank you!`;
     }
 
     async function syncTripDetailsWithCloud(tripId) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       showToast(`Syncing details & capacity for #${tripId} with cloud...`, 'info');
       try {
         const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'trips_master', tripId);
@@ -25359,6 +25439,10 @@ Thank you!`;
     }
 
     function openTripAdminAssignmentModal(tripId) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const trip = allTrips.find(t => t.id === tripId);
       if (!trip) {
         showToast('Trip not found.', 'error');
@@ -25421,6 +25505,10 @@ Thank you!`;
     }
 
     async function saveTripAdminAssignments() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const tripId = document.getElementById('assignTargetTripId')?.value;
       if (!tripId) return;
 
@@ -25495,6 +25583,11 @@ Thank you!`;
     }
 
     function renderBossGlobalPayments() {
+      if (!isBossRole()) {
+        const tbody = document.getElementById('bossPaymentsTableBody');
+        if (tbody) tbody.innerHTML = '';
+        return;
+      }
       const tbody = document.getElementById('bossPaymentsTableBody');
       const emptyNotice = document.getElementById('bossPaymentsEmptyNotice');
       if (!tbody) return;
@@ -25650,6 +25743,10 @@ Thank you!`;
     }
 
     async function exportBossMasterPaymentsPDF() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const tripFilterEl = document.getElementById('bossPaymentTripFilter');
       const statusFilterEl = document.getElementById('bossPaymentStatusFilter');
       const searchEl = document.getElementById('bossPaymentSearchInput');
@@ -25848,6 +25945,10 @@ Thank you!`;
     }
 
     function openBossAssignTripsModal(adminId) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const admin = allAdminUsers.find(u => u.id === adminId);
       if (!admin) return;
 
@@ -25915,6 +26016,10 @@ Thank you!`;
     }
 
     async function bossQuickApproveAdmin(adminId) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const admin = allAdminUsers.find(u => u.id === adminId);
       if (!admin) return;
 
@@ -25956,6 +26061,10 @@ Thank you!`;
     }
 
     async function bossRejectAdmin(adminId) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const admin = allAdminUsers.find(u => u.id === adminId);
       if (!admin) return;
 
@@ -25984,6 +26093,10 @@ Thank you!`;
     }
 
     async function saveBossTripAssignments() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const adminId = document.getElementById('bossAssignAdminId')?.value;
       if (!adminId) return;
 
@@ -26059,6 +26172,10 @@ Thank you!`;
     }
 
     async function deleteAdminAccount(adminId) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const admin = allAdminUsers.find(u => u.id === adminId);
       if (!admin) return;
 
@@ -26083,6 +26200,10 @@ Thank you!`;
     }
 
     function openBossCreateAdminModal() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const nameInp = document.getElementById('bossNewAdminName');
       const emailInp = document.getElementById('bossNewAdminEmail');
       const phoneInp = document.getElementById('bossNewAdminPhone');
@@ -26122,6 +26243,11 @@ Thank you!`;
     }
 
     async function handleBossCreateAdminSubmit(e) {
+      e?.preventDefault?.();
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       e.preventDefault();
       const name = (document.getElementById('bossNewAdminName')?.value || '').trim();
       const email = (document.getElementById('bossNewAdminEmail')?.value || '').trim().toLowerCase();
@@ -26402,6 +26528,10 @@ Thank you!`;
     // ==========================================
 
     function openBossCredentialsModal() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const emailInp = document.getElementById('editBossEmail');
       const passInp = document.getElementById('editBossPassword');
       const pinInp = document.getElementById('editBossMasterPin');
@@ -26421,6 +26551,11 @@ Thank you!`;
     }
 
     async function handleSaveBossCredentialsSubmit(e) {
+      e?.preventDefault?.();
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       e.preventDefault();
       const newEmail = (document.getElementById('editBossEmail')?.value || '').trim().toLowerCase();
       const newPass = (document.getElementById('editBossPassword')?.value || '').trim();
@@ -26495,6 +26630,10 @@ Thank you!`;
     }
 
     function openBossEditAdminModal(adminId) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const admin = allAdminUsers.find(u => u.id === adminId);
       if (!admin) return;
 
@@ -26563,6 +26702,11 @@ Thank you!`;
     }
 
     async function handleBossEditAdminSubmit(e) {
+      e?.preventDefault?.();
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       e.preventDefault();
       const adminId = document.getElementById('bossEditAdminId')?.value;
       if (!adminId) return;
@@ -37222,6 +37366,14 @@ Guidelines:
 
     // Feature 143, 144, 149: Role-Based Permissions & Trip Restrictions
     function hasPermission(role, action, tripId = null) {
+      const bossOnlyActions = [
+        'manage_admins', 'edit_boss_credentials', 'system_backup', 'system_restore',
+        'global_finances', 'manage_trips', 'manage_gateways', 'reset_admin_passwords',
+        'manage_roles', 'view_security_logs', 'broadcast_global_alert', 'export_master_payments'
+      ];
+      if (bossOnlyActions.includes(action) || (typeof action === 'string' && action.startsWith('boss_'))) {
+        return role === 'boss' || role === 'super_admin';
+      }
       if (role === 'boss' || role === 'super_admin') return true;
       if (tripId && currentAdminUser && Array.isArray(currentAdminUser.assignedTrips)) {
         if (!currentAdminUser.assignedTrips.includes('*') && !currentAdminUser.assignedTrips.includes(tripId)) {
@@ -37282,6 +37434,10 @@ Guidelines:
 
     // Feature 139-142: Create Super Admin, Trip Admin, Coordinator, Student Accounts
     async function createSpecializedAccount(accountData) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return false;
+      }
       const { name, email, phone, password, role, assignedTrips = [] } = accountData;
       if (!name || !email || !password || password.length < 6) {
         showToast('Please provide valid name, email, and password (min 6 chars).', 'error');
@@ -37312,6 +37468,10 @@ Guidelines:
 
     // Feature 146: Activate & Deactivate Accounts
     async function toggleAccountStatus(userDocId, currentStatus) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const newStatus = (currentStatus === 'Approved') ? 'Suspended' : 'Approved';
       try {
         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_users', userDocId), {
@@ -37327,6 +37487,10 @@ Guidelines:
 
     // Feature 145: Password Reset Functionality
     async function executePasswordReset(email, newPassword) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return false;
+      }
       const normalizedEmail = (email || '').toLowerCase().trim();
       const match = allAdminUsers.find(u => (u.email || '').toLowerCase() === normalizedEmail);
       if (!match) {
@@ -37352,6 +37516,10 @@ Guidelines:
 
     // Feature 150: Database Backup & Recovery
     async function exportFullDatabaseBackup() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required to export system backup.', 'error');
+        return;
+      }
       showToast('Compiling complete system backup...', 'info');
       try {
         const backupPayload = {
@@ -37390,6 +37558,10 @@ Guidelines:
     }
 
     async function restoreDatabaseFromJson(jsonFile) {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required to restore database.', 'error');
+        return;
+      }
       if (!jsonFile) return;
       const reader = new FileReader();
       reader.onload = async (e) => {
@@ -38713,6 +38885,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     // BOSS MASTER COMMAND CENTER: PILLARS 5, 6, 7 LOGIC
     // =========================================================================
     function renderBossOperationsHub() {
+      if (!isBossRole()) return;
       const elPnrs = document.getElementById('bossOpsTotalPnrs');
       const elVendors = document.getElementById('bossOpsTotalVendors');
       const elLost = document.getElementById('bossOpsTotalLostFound');
@@ -38759,6 +38932,10 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     }
 
     function broadcastGlobalAlertPrompt() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required to send global alerts.', 'error');
+        return;
+      }
       const msg = prompt('Enter Global Announcement to dispatch to ALL trips:');
       if (!msg) return;
       dispatchNotification({
@@ -38773,6 +38950,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     }
 
     function renderBossFinancesHub() {
+      if (!isBossRole()) return;
       const totalBudget = allTrips.reduce((a, t) => a + (Number(t.tripBudget || t.targetBudget) || 100000), 0);
       const totalCollected = rawPaymentsList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
       const totalExpenses = rawExpensesList.reduce((a, e) => a + (Number(e.amount) || 0), 0);
@@ -38798,6 +38976,10 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     }
 
     async function saveBossGlobalGatewayConfig() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required to alter global payment gateway.', 'error');
+        return;
+      }
       const gw = document.getElementById('bossGlobalGatewaySelect')?.value || 'upi_qr';
       const upi = document.getElementById('bossGlobalUpiInput')?.value?.trim() || 'mohdshemeemkp@oksbi';
       const receiver = document.getElementById('bossGlobalReceiverInput')?.value?.trim() || 'Mohd Shemeem KP';
@@ -38822,11 +39004,13 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     }
 
     function renderBossSecurityHub() {
+      if (!isBossRole()) return;
       renderBossLoginHistoryTable();
       if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
     function renderBossLoginHistoryTable() {
+      if (!isBossRole()) return;
       const tbody = document.getElementById('bossLoginHistoryTableBody');
       const badge = document.getElementById('bossLoginHistoryCountBadge');
       if (!tbody) return;
@@ -38863,6 +39047,10 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     }
 
     async function executeBossDirectPasswordReset() {
+      if (!isBossRole()) {
+        showToast('Access Denied: Boss Admin privilege required.', 'error');
+        return;
+      }
       const email = document.getElementById('bossDirectResetEmail')?.value?.trim().toLowerCase();
       const pass = document.getElementById('bossDirectResetPass')?.value?.trim();
 
@@ -43447,7 +43635,11 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
           // Session valid for 12 hours
           if (Date.now() - ts < 12 * 60 * 60 * 1000) {
             isAdminLoggedIn = true;
-            currentAdminRole = role;
+            if (role === 'boss' && email !== getActiveBossEmail()) {
+              currentAdminRole = 'admin';
+            } else {
+              currentAdminRole = role;
+            }
             currentAdminUser = user;
             updateAdminUIState();
           } else {
@@ -43510,6 +43702,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
 
     // Supreme Global Bridge: Expose all 744+ module-scoped functions to window for 100% error-free execution
     Object.assign(window, {
+      isBossRole,
       toggleSmartExpenseAuditDrawer,
       toggleAdaptiveItineraryDrawer,
 
