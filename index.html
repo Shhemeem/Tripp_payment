@@ -979,7 +979,7 @@
     <section
       class="relative overflow-hidden rounded-3xl expressive-card border border-white/80 p-5 sm:p-7 mb-6 shadow-xl">
       <!-- Atmospheric Scenic Panoramic Backdrop -->
-      <div class="absolute inset-0 bg-cover bg-center opacity-[0.06] pointer-events-none mix-blend-luminosity" style="background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80');"></div>
+      <div id="heroScenicBackdrop" class="absolute inset-0 bg-cover bg-center opacity-[0.14] pointer-events-none mix-blend-luminosity transition-all duration-500" style="background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80');"></div>
       <div class="absolute inset-0 bg-gradient-to-r from-white/85 via-white/60 to-white/90 pointer-events-none"></div>
       <!-- Ambient Inner Trippy Glows -->
       <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gradient-to-br from-purple-400/20 via-pink-400/20 to-cyan-400/20 blur-3xl pointer-events-none"></div>
@@ -1023,8 +1023,14 @@
             </p>
           </div>
           <button id="heroAdminEditBtn" onclick="openSettingsModal()" title="Admin: Settings & Trip Config"
-            class="hidden p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+            class="hidden p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
             <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+          <button id="heroAdminCoverBtn" onclick="openSettingsModal()" title="Admin: Change Trip Images, Cover Banner & In-Charge"
+            class="hidden px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs shadow-md shadow-purple-200 flex items-center gap-1.5 transition cursor-pointer shrink-0">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Change Cover &amp; In-Charge</span>
+            <span class="sm:hidden">Cover</span>
           </button>
         </div>
       </div>
@@ -11652,55 +11658,126 @@
             </div>
           </div>
 
-          <!-- SECTION 3: Custom Brand Logo & PDF Header -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-teal-50/70 via-white to-emerald-50/50 border border-teal-200/80 space-y-3.5">
+          <!-- SECTION 3: Trip Images, Hero Panoramic Cover & College Branding (Admin Only) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-teal-50/70 via-white to-emerald-50/50 border border-teal-200/80 space-y-4">
             <div class="flex items-center justify-between border-b border-teal-100 pb-2">
               <div class="flex items-center gap-2">
                 <i data-lucide="image" class="w-4 h-4 text-teal-700"></i>
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-teal-950">
-                  Custom Trip / College Logo &amp; Pass Branding
+                  Trip Images &amp; Panoramic Cover Banner (Admin Only)
                 </h4>
               </div>
-              <button type="button" onclick="resetCustomLogoToDefault()"
-                class="text-[11px] font-bold text-teal-700 hover:text-teal-900 underline">
-                Reset Default
-              </button>
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-300">
+                Admin Exclusive
+              </span>
             </div>
 
-            <div class="flex flex-col sm:flex-row items-center gap-4">
-              <div class="w-20 h-20 rounded-2xl bg-white border-2 border-teal-300 shadow-sm p-1.5 shrink-0 flex items-center justify-center overflow-hidden">
-                <img id="setLogoPreviewImg"
-                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFi3ISGVLtcfjKcyZ1e0JtiIJHb4P1OTjldSIj3H5zNg&s=10"
-                  alt="Logo Preview" class="w-full h-full object-cover rounded-xl" />
+            <!-- 1. Hero Panoramic Cover Banner Image -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold text-slate-700">Trip Panoramic Hero / Cover Banner Image</label>
+                <span class="text-[10px] text-teal-700 font-bold">Visible on Trip Header &amp; Overview</span>
               </div>
-              <div class="flex-1 w-full space-y-2">
-                <input type="text" id="setCustomLogoUrl" oninput="previewCustomLogoUrl(this.value)"
-                  placeholder="Paste Logo Image URL (https://...)"
-                  class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-teal-500" />
-                <div class="flex flex-wrap items-center gap-2">
-                  <label
-                    class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm transition">
-                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                    <span>Upload Logo Image</span>
-                    <input type="file" id="setCustomLogoFile" accept="image/*" onchange="handleLogoFileUpload(event)"
-                      class="hidden" />
+              
+              <div class="w-full h-28 sm:h-36 rounded-2xl bg-slate-900 border-2 border-teal-300 shadow-inner overflow-hidden relative group">
+                <img id="setHeroBannerPreviewImg"
+                  src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80"
+                  alt="Cover Banner Preview" class="w-full h-full object-cover transition duration-300" />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex items-end justify-between p-3">
+                  <span class="text-xs font-bold text-white drop-shadow flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <span>Panoramic Banner Preview</span>
+                  </span>
+                  <label class="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-900 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 shadow-md transition">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-teal-700"></i>
+                    <span>Upload Banner Image</span>
+                    <input type="file" id="setHeroBannerFile" accept="image/*" onchange="handleHeroBannerFileUpload(event)" class="hidden" />
                   </label>
-                  <span class="text-[11px] text-slate-500">Auto-synced to Header, Student Pass &amp; PDF Ticket</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                <input type="text" id="setHeroBannerUrl" oninput="previewHeroBannerUrl(this.value)"
+                  placeholder="Paste Cover Banner Image URL (https://images.unsplash.com/...)"
+                  class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-teal-500" />
+              </div>
+
+              <!-- Quick 1-Click Aesthetic Image Presets -->
+              <div class="flex items-center gap-1.5 flex-wrap pt-1 text-[11px]">
+                <span class="font-bold text-slate-500">Aesthetic Presets:</span>
+                <button type="button" onclick="setBannerPreset('mountains')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-teal-50 hover:border-teal-300 text-slate-700 font-bold transition cursor-pointer">🏔️ Mountains</button>
+                <button type="button" onclick="setBannerPreset('beach')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-teal-50 hover:border-teal-300 text-slate-700 font-bold transition cursor-pointer">🏖️ Beach</button>
+                <button type="button" onclick="setBannerPreset('nature')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-teal-50 hover:border-teal-300 text-slate-700 font-bold transition cursor-pointer">🌲 Forest</button>
+                <button type="button" onclick="setBannerPreset('campus')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-teal-50 hover:border-teal-300 text-slate-700 font-bold transition cursor-pointer">🏛️ Campus</button>
+                <button type="button" onclick="setBannerPreset('city')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-teal-50 hover:border-teal-300 text-slate-700 font-bold transition cursor-pointer">🌆 Heritage</button>
+              </div>
+            </div>
+
+            <!-- 2. Custom Logo & Branding -->
+            <div class="pt-3 border-t border-teal-100/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700">College / Organization Logo</label>
+                <button type="button" onclick="resetCustomLogoToDefault()"
+                  class="text-[11px] font-bold text-teal-700 hover:text-teal-900 underline">
+                  Reset Default
+                </button>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-white border-2 border-teal-300 shadow-sm p-1.5 shrink-0 flex items-center justify-center overflow-hidden">
+                  <img id="setLogoPreviewImg"
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFi3ISGVLtcfjKcyZ1e0JtiIJHb4P1OTjldSIj3H5zNg&s=10"
+                    alt="Logo Preview" class="w-full h-full object-cover rounded-xl" />
+                </div>
+                <div class="flex-1 w-full space-y-2">
+                  <input type="text" id="setCustomLogoUrl" oninput="previewCustomLogoUrl(this.value)"
+                    placeholder="Paste Logo Image URL (https://...)"
+                    class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-teal-500" />
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label
+                      class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm transition">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                      <span>Upload Logo Image</span>
+                      <input type="file" id="setCustomLogoFile" accept="image/*" onchange="handleLogoFileUpload(event)"
+                        class="hidden" />
+                    </label>
+                    <span class="text-[11px] text-slate-500">Auto-synced to Header, Student Pass &amp; PDF Ticket</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- SECTION 4: UPI & Direct Payment Destination -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-3.5">
-            <div class="flex items-center gap-2 border-b border-slate-200/60 pb-2">
-              <i data-lucide="qr-code" class="w-4 h-4 text-slate-700"></i>
-              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Receiver UPI &amp; Banking Gateway</h4>
+          <!-- SECTION 4: Trip In-Charge & Faculty Coordinator Details (Admin Only) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-purple-50/70 via-white to-indigo-50/50 border border-purple-200/90 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-purple-100 pb-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="user-check" class="w-4 h-4 text-purple-700"></i>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-950">
+                  Trip In-Charge &amp; Faculty Lead (Admin Only)
+                </h4>
+              </div>
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300">
+                Official In-Charge
+              </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Receiver UPI ID (VPA) *</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge / Coordinator Name *</label>
+                <input type="text" id="setInChargeName" required placeholder="e.g. Mohd Shemeem KP (Faculty In-Charge)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-purple-500 text-sm font-bold text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge Phone / WhatsApp Helpline *</label>
+                <input type="tel" id="setInChargePhone" placeholder="e.g. 9876543210"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-purple-500 text-sm font-bold text-slate-900" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Receiver UPI ID (VPA) for Payments *</label>
                 <input type="text" id="setUpiId" required placeholder="e.g. mohdshemeemkp@oksbi"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-emerald-500 text-sm font-mono font-bold text-slate-900" />
               </div>
@@ -14000,9 +14077,13 @@
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           currentUser = cred.user;
-        } else {
+        } else if (auth.currentUser && !auth.currentUser.isAnonymous) {
+          currentUser = auth.currentUser;
+        } else if (!isAdminLoggedIn) {
           const cred = await signInAnonymously(auth);
           currentUser = cred.user;
+        } else {
+          currentUser = auth.currentUser || { uid: currentAdminUser?.email || 'admin-session' };
         }
       } catch (e) {
         currentUser = auth.currentUser || { uid: 'public-session' };
@@ -14476,6 +14557,59 @@
       if (bpFallback) bpFallback.style.display = 'none';
     }
 
+    const BANNER_PRESETS = {
+      mountains: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80',
+      beach: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80',
+      nature: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=80',
+      campus: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1600&q=80',
+      city: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1600&q=80'
+    };
+
+    function previewHeroBannerUrl(url) {
+      const preview = document.getElementById('setHeroBannerPreviewImg');
+      if (preview) {
+        preview.src = (url && url.trim()) ? url.trim() : BANNER_PRESETS.mountains;
+      }
+    }
+
+    function setBannerPreset(key) {
+      const url = BANNER_PRESETS[key] || BANNER_PRESETS.mountains;
+      const inp = document.getElementById('setHeroBannerUrl');
+      if (inp) inp.value = url;
+      previewHeroBannerUrl(url);
+      showToast('Panoramic cover selected! Click Save Settings to update cloud. ✓', 'info');
+    }
+
+    function handleHeroBannerFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxDim = 1280;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          const inp = document.getElementById('setHeroBannerUrl');
+          if (inp) inp.value = compressed;
+          previewHeroBannerUrl(compressed);
+          showToast('Cover image loaded! Click Save Settings to apply to Cloud.', 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function previewCustomLogoUrl(url) {
       const preview = document.getElementById('setLogoPreviewImg');
       if (preview) {
@@ -14522,6 +14656,15 @@
     }
 
     function applyTripConfigToUI() {
+      // Update Scenic Panoramic Cover Banner
+      const backdrop = document.getElementById('heroScenicBackdrop');
+      if (backdrop) {
+        const coverUrl = tripConfig.heroBannerUrl || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80';
+        backdrop.style.backgroundImage = `url('${coverUrl}')`;
+      }
+
+      const activeInCharge = tripConfig.inChargeName || tripConfig.receiverName || 'Trip Coordinator';
+
       document.getElementById('heroTripTitle').textContent = tripConfig.tripTitle;
       document.getElementById('heroDestination').textContent = tripConfig.destination;
       document.getElementById('heroTripDate').textContent = formatTripDates(tripConfig);
@@ -14532,7 +14675,12 @@
 
       document.getElementById('headerUpiId').textContent = tripConfig.upiId;
       document.getElementById('cardUpiIdText').textContent = tripConfig.upiId;
-      document.getElementById('qrReceiverName').textContent = tripConfig.receiverName;
+      document.getElementById('qrReceiverName').textContent = activeInCharge;
+
+      const bpCoord = document.getElementById('bpCoordinatorName');
+      if (bpCoord) bpCoord.textContent = activeInCharge;
+      const rcptCoord = document.getElementById('rcptCoordName');
+      if (rcptCoord) rcptCoord.textContent = activeInCharge;
 
       // Select default preset (advance) if user hasn't typed a custom amount
       const currentInp = document.getElementById('inpAmount');
@@ -14609,10 +14757,10 @@
         const coordName = document.getElementById('userTripCoordinatorName');
         const coordLinks = document.getElementById('userTripCoordinatorContactLinks');
         if (coordName) {
-          coordName.textContent = tripConfig.receiverName || 'Organizer';
+          coordName.textContent = tripConfig.inChargeName || tripConfig.receiverName || 'Organizer';
         }
         if (coordLinks) {
-          const phone = tripConfig.coordinatorPhone || tripConfig.receiverPhone || '';
+          const phone = tripConfig.inChargePhone || tripConfig.coordinatorPhone || tripConfig.receiverPhone || '';
           if (phone) {
             coordLinks.innerHTML = `
               <a href="tel:${escapeHtml(phone)}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 flex items-center gap-1 shadow-2xs">
@@ -18749,6 +18897,7 @@
       currentAdminRole = 'admin';
       currentAdminUser = null;
       localStorage.removeItem('trippay_admin_session');
+      localStorage.removeItem('trippay_active_tab');
       try {
         await signOut(auth);
         await signInAnonymously(auth);
@@ -18775,6 +18924,8 @@
       if (isAdminLoggedIn) {
         if (nav) nav.classList.remove('hidden');
         if (heroBtn) heroBtn.classList.remove('hidden');
+        const heroCoverBtn = document.getElementById('heroAdminCoverBtn');
+        if (heroCoverBtn) heroCoverBtn.classList.remove('hidden');
         if (toggle) toggle.classList.add('hidden');
 
         const bannerBossCredBtn = document.getElementById('bannerBossCredBtn');
@@ -18824,6 +18975,8 @@
       } else {
         if (nav) nav.classList.add('hidden');
         if (heroBtn) heroBtn.classList.add('hidden');
+        const heroCoverBtn = document.getElementById('heroAdminCoverBtn');
+        if (heroCoverBtn) heroCoverBtn.classList.add('hidden');
         if (toggle) toggle.classList.remove('hidden');
         if (subTabAdmins) subTabAdmins.classList.add('hidden');
         const bannerBossCredBtn = document.getElementById('bannerBossCredBtn');
@@ -18835,6 +18988,10 @@
     }
 
     function switchTab(t) {
+      try {
+        localStorage.setItem('trippay_active_tab', t);
+      } catch (e) { }
+
       if (t === 'manager' && !isAdminLoggedIn) {
         handleAdminAccessClick();
         return;
@@ -22274,8 +22431,8 @@ Thank you!`;
       const others = contacts.filter(c => !['coordinator', 'emergency'].includes(c.category) && !drivers.includes(c));
 
       // 1. Assigned Trip Coordinators Card (Feature 96)
-      const leadStaffName = tripConfig.receiverName || 'Faculty Staff In-Charge';
-      const leadStaffPhone = (tripConfig.adminPhone || tripConfig.upiId || '').split('@')[0].replace(/\D/g, '').slice(-10) || '9876543210';
+      const leadStaffName = tripConfig.inChargeName || tripConfig.receiverName || 'Faculty Staff In-Charge';
+      const leadStaffPhone = tripConfig.inChargePhone || tripConfig.coordinatorPhone || (tripConfig.adminPhone || tripConfig.upiId || '').split('@')[0].replace(/\D/g, '').slice(-10) || '9876543210';
 
       const coordinatorsCardHtml = `
         <div class="col-span-full bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-emerald-800/40 space-y-4">
@@ -22573,8 +22730,9 @@ Thank you!`;
       printDiv.style.padding = '12mm';
       printDiv.style.boxSizing = 'border-box';
 
-      const leadStaffName = tripConfig.receiverName || 'Faculty Staff In-Charge';
-      const leadStaffPhone = (tripConfig.adminPhone || tripConfig.upiId || '').split('@')[0].replace(/\D/g, '').slice(-10) || '9876543210';
+      // 1. Assigned Trip Coordinators Card (Feature 96)
+      const leadStaffName = tripConfig.inChargeName || tripConfig.receiverName || 'Faculty Staff In-Charge';
+      const leadStaffPhone = tripConfig.inChargePhone || tripConfig.coordinatorPhone || (tripConfig.adminPhone || tripConfig.upiId || '').split('@')[0].replace(/\D/g, '').slice(-10) || '9876543210';
 
       // Find any hotel entries
       const hotels = [];
@@ -23303,6 +23461,19 @@ Thank you!`;
       const effectiveReceiver = activeTrip.receiverName || tripConfig.receiverName || '';
       const effectiveEmail = tripConfig.adminEmail || 'admin@trippay.com';
 
+      const effectiveBanner = activeTrip.heroBannerUrl || tripConfig.heroBannerUrl || BANNER_PRESETS.mountains;
+      const bannerInp = document.getElementById('setHeroBannerUrl');
+      if (bannerInp) bannerInp.value = effectiveBanner;
+      previewHeroBannerUrl(effectiveBanner);
+
+      const effectiveInCharge = activeTrip.inChargeName || activeTrip.receiverName || tripConfig.inChargeName || tripConfig.receiverName || '';
+      const inChargeInp = document.getElementById('setInChargeName');
+      if (inChargeInp) inChargeInp.value = effectiveInCharge;
+
+      const effectiveInChargePhone = activeTrip.inChargePhone || activeTrip.coordinatorPhone || tripConfig.inChargePhone || tripConfig.coordinatorPhone || '';
+      const inChargePhoneInp = document.getElementById('setInChargePhone');
+      if (inChargePhoneInp) inChargePhoneInp.value = effectiveInChargePhone;
+
       const logoInp = document.getElementById('setCustomLogoUrl');
       if (logoInp) logoInp.value = effectiveLogo;
       previewCustomLogoUrl(effectiveLogo);
@@ -23464,12 +23635,24 @@ Thank you!`;
 
     async function saveTripSettings(e) {
       e.preventDefault();
+      if (!isAdminLoggedIn) {
+        showToast('Unauthorized: Admin login required to modify trip settings.', 'error');
+        return;
+      }
       const customLogoInput = (document.getElementById('setCustomLogoUrl')?.value || '').trim();
+      const heroBannerInput = (document.getElementById('setHeroBannerUrl')?.value || '').trim();
+      const inChargeNameInput = (document.getElementById('setInChargeName')?.value || document.getElementById('setReceiverName')?.value || '').trim();
+      const inChargePhoneInput = (document.getElementById('setInChargePhone')?.value || '').trim();
+      const receiverNameInput = (document.getElementById('setReceiverName')?.value || inChargeNameInput).trim();
       const setCapVal = (document.getElementById('setSeatCapacity')?.value || '').trim();
       const maxStudentsLimit = (setCapVal && !isNaN(Number(setCapVal)) && Number(setCapVal) > 0) ? Number(setCapVal) : 0;
       const registrationDeadline = (document.getElementById('setRegistrationDeadline')?.value || '').trim();
       const updated = {
         customLogoUrl: customLogoInput || DEFAULT_LOGO_URL,
+        heroBannerUrl: heroBannerInput || tripConfig.heroBannerUrl || BANNER_PRESETS.mountains,
+        inChargeName: inChargeNameInput || receiverNameInput,
+        inChargePhone: inChargePhoneInput,
+        coordinatorPhone: inChargePhoneInput,
         tripTitle: document.getElementById('setTripTitle').value.trim(),
         destination: document.getElementById('setDestination').value.trim(),
         tripDate: document.getElementById('setTripDate').value,
@@ -23478,7 +23661,7 @@ Thank you!`;
         advanceAmount: Number(document.getElementById('setAdvanceAmount').value) || 500,
         maxStudentsLimit,
         upiId: document.getElementById('setUpiId').value.trim(),
-        receiverName: document.getElementById('setReceiverName').value.trim(),
+        receiverName: receiverNameInput || inChargeNameInput,
         adminEmail: document.getElementById('setAdminEmail').value.trim() || 'admin@trippay.com',
         departments: draftDepartments.length > 0 ? draftDepartments : ['General'],
         expenseCategories: draftExpenseCategories.length > 0 ? draftExpenseCategories : ['Transportation', 'Resort / Stay', 'Food & Snacks', 'Misc / Other'],
@@ -44135,8 +44318,8 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
           const role = sessData.role || 'admin';
           const user = sessData.user || null;
 
-          // Session valid for 12 hours
-          if (Date.now() - ts < 12 * 60 * 60 * 1000) {
+          // Session valid for 30 days (auto-rolling)
+          if (Date.now() - ts < 30 * 24 * 60 * 60 * 1000) {
             isAdminLoggedIn = true;
             if (role === 'boss' && email !== getActiveBossEmail()) {
               currentAdminRole = 'admin';
@@ -44144,7 +44327,20 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
               currentAdminRole = role;
             }
             currentAdminUser = user;
+            // Roll the timestamp forward so active users never expire
+            try {
+              sessData.ts = Date.now();
+              localStorage.setItem('trippay_admin_session', JSON.stringify(sessData));
+            } catch (e) { }
             updateAdminUIState();
+
+            // Restore active tab so manager stays on their working view across refresh
+            const savedTab = localStorage.getItem('trippay_active_tab') || 'manager';
+            setTimeout(() => {
+              if (isAdminLoggedIn) {
+                switchTab(savedTab);
+              }
+            }, 60);
           } else {
             localStorage.removeItem('trippay_admin_session');
           }
@@ -44670,6 +44866,9 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       prepareOptimizerView,
       presetManualSlots,
       previewCustomLogoUrl,
+      previewHeroBannerUrl,
+      setBannerPreset,
+      handleHeroBannerFileUpload,
       previewTicketPdf,
       printBoardingPassTicket,
       printDeptCollectionReport,
