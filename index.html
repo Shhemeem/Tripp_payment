@@ -913,6 +913,17 @@
       <div id="publicNoTripNotice"
         class="hidden expressive-card border border-slate-200/90 rounded-3xl p-6 sm:p-10 text-center max-w-xl mx-auto shadow-sm my-6 bg-gradient-to-b from-white to-slate-50">
         <div
+        <!-- Adaptive Exploration Banner -->
+        <div class="w-full h-36 rounded-2xl overflow-hidden mb-5 relative shadow-sm border border-slate-200/80">
+          <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80"
+            alt="Travel Adventure" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent flex items-end p-3.5">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5 drop-shadow">
+              <i data-lucide="compass" class="w-4 h-4 text-emerald-400"></i>
+              College Excursions & Industrial Tours
+            </span>
+          </div>
+        </div>
           class="w-16 h-16 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 font-bold shadow-sm border border-emerald-100">
           <i data-lucide="compass" class="w-8 h-8 text-emerald-600"></i>
         </div>
@@ -951,6 +962,14 @@
       <div id="userTripOverviewCard"
         class="expressive-card border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm mb-6 bg-gradient-to-r from-emerald-50/50 via-teal-50/30 to-white">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Adaptive Destination Thumbnail -->
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 shadow-md border-2 border-white relative group">
+            <img id="userTripDestImage"
+              src="https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=300&q=80"
+              alt="Destination" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+              onerror="this.parentElement.style.display='none';" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
+          </div>
           <div class="space-y-1.5 flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span id="userTripStatusBadge"
@@ -1386,6 +1405,19 @@
     <section id="tabSection-participant" class="hidden space-y-6">
       <div id="participantAuthPrompt"
         class="max-w-md mx-auto expressive-card border border-indigo-200 rounded-3xl p-6 sm:p-7 space-y-4">
+        <!-- Adaptive Pass Portal Banner -->
+        <div class="w-full h-32 rounded-2xl overflow-hidden mb-3 relative shadow-md border border-indigo-200">
+          <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80"
+            alt="Boarding Pass" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+          <div class="absolute inset-0 bg-gradient-to-t from-indigo-950/85 via-indigo-900/30 to-transparent flex items-end p-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-indigo-500/80 text-white flex items-center justify-center backdrop-blur-md shadow-xs">
+                <i data-lucide="ticket" class="w-4 h-4"></i>
+              </span>
+              <span class="text-xs font-black text-white tracking-wide uppercase">Official Boarding Pass Terminal</span>
+            </div>
+          </div>
+        </div>
         <div class="text-center space-y-2">
           <div
             class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto shadow-sm">
@@ -1803,6 +1835,18 @@
     <!-- TAB 1.6: PUBLIC STUDENT HELPLINE VIEW -->
     <section id="tabSection-user-contacts" class="hidden space-y-4">
       <div class="expressive-card border border-slate-200/90 rounded-3xl p-5 sm:p-7">
+        <!-- Adaptive Crew & Support Space Banner -->
+        <div class="w-full h-32 rounded-2xl overflow-hidden mb-4 relative shadow-sm border border-sky-100">
+          <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80"
+            alt="Support Crew" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+          <div class="absolute inset-0 bg-gradient-to-r from-sky-950/85 via-slate-900/60 to-transparent flex items-center p-4 sm:p-5">
+            <div class="max-w-md">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-500 text-white shadow-xs">24/7 Crew Support</span>
+              <h4 class="font-display font-extrabold text-white text-base sm:text-lg mt-1">Tour Crew & Faculty Coordinators</h4>
+              <p class="text-xs text-sky-100/90 mt-0.5">Always available for assistance during transit, accommodations, and emergencies.</p>
+            </div>
+          </div>
+        </div>
         <div class="border-b border-slate-100 pb-4 mb-4">
           <div
             class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 mb-1">
@@ -3809,8 +3853,13 @@
         <div class="expressive-card border border-slate-200 rounded-3xl overflow-hidden p-3 sm:p-0">
           <div id="emptyStateBox" class="hidden p-12 text-center space-y-3">
             <div
-              class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto text-emerald-600">
-              <i data-lucide="users" class="w-6 h-6"></i>
+            <!-- Adaptive Student Search Illustration -->
+            <div class="w-20 h-20 rounded-3xl overflow-hidden mx-auto mb-3 shadow-md border border-slate-200 bg-emerald-50/50 flex items-center justify-center relative">
+              <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=300&q=80"
+                alt="Students" class="w-full h-full object-cover opacity-85" onerror="this.style.display='none';" />
+              <div class="absolute inset-0 bg-emerald-950/30 backdrop-blur-[0.5px] flex items-center justify-center">
+                <i data-lucide="search" class="w-7 h-7 text-white drop-shadow"></i>
+              </div>
             </div>
             <h4 class="font-display text-base font-extrabold text-slate-900">No student records match this filter</h4>
             <p class="text-xs text-slate-500 max-w-sm mx-auto">
@@ -4258,8 +4307,10 @@
           </div>
 
           <div id="expensesEmptyBox" class="hidden p-8 text-center space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-              <i data-lucide="receipt" class="w-5 h-5"></i>
+            <!-- Adaptive Expenses Space Illustration -->
+            <div class="w-16 h-16 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200 mb-2">
+              <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=300&q=80"
+                alt="Trip Expenses Ledger" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
             </div>
             <h5 class="text-sm font-bold text-slate-800">No expenses recorded yet</h5>
             <p class="text-xs text-slate-400">Click "Log Expense" to keep track of every trip spend.</p>
@@ -5050,6 +5101,18 @@
         <div class="expressive-card border border-slate-200 rounded-3xl p-5 sm:p-6">
           <!-- Adaptive Itinerary Engine Banner (Feature 5) -->
           <div id="adaptiveItinDrawer" class="hidden bg-gradient-to-r from-indigo-900 via-slate-900 to-purple-950 p-4 sm:p-5 rounded-2xl text-white shadow-md mb-5 space-y-3">
+            <!-- Adaptive Transit Landscape Banner -->
+            <div class="w-full h-28 rounded-xl overflow-hidden mb-3 relative border border-white/10 shadow-inner">
+              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80"
+                alt="Scenic Transit Route" class="w-full h-full object-cover opacity-60" onerror="this.parentElement.style.display='none';" />
+              <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/90 via-slate-950/70 to-purple-950/80 p-4 flex flex-col justify-center">
+                <div class="flex items-center gap-2 text-emerald-400 text-xs font-black">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>Live Adaptive Transit & Schedule ETA Synchronizer</span>
+                </div>
+                <p class="text-[11px] text-slate-300 mt-1">Autonomous itinerary adjustment accounting for road ghats, train station buffers, and roll call checkpoints.</p>
+              </div>
+            </div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Next-Gen Phase 5 • Adaptive Engine</span>
@@ -5111,8 +5174,10 @@
           </div>
 
           <div id="itineraryEmptyBox" class="hidden p-8 text-center space-y-2">
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-              <i data-lucide="calendar" class="w-5 h-5"></i>
+            <!-- Adaptive Itinerary Space Illustration -->
+            <div class="w-16 h-16 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200 mb-2">
+              <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80"
+                alt="Travel Itinerary" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
             </div>
             <h5 class="text-sm font-bold text-slate-800">No itinerary entries yet</h5>
             <p class="text-xs text-slate-400">Add day-by-day schedules to share with students.</p>
@@ -29645,9 +29710,12 @@ Thank you!`;
       if (pnrRecords.length === 0) {
         container.innerHTML = `
           <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-3">
-              <i data-lucide="train" class="w-6 h-6"></i>
+            <div class="w-20 h-20 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200 mb-3">
+              <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=300&q=80"
+                alt="Indian Railways Journey" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
             </div>
+
+
             <h5 class="text-sm font-bold text-slate-800">No Railway PNRs Assigned Yet</h5>
             <p class="text-xs text-slate-400 max-w-sm mx-auto mt-1">
               Enter a 10-digit Indian Railways PNR in the search bar above to fetch train seats and map them to students.
@@ -38726,7 +38794,10 @@ Guidelines:
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="col-span-full p-8 text-center text-slate-400 bg-slate-50 border border-slate-200 rounded-3xl space-y-2">
-            <i data-lucide="help-circle" class="w-8 h-8 mx-auto text-slate-300"></i>
+            <div class="w-20 h-20 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200">
+              <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=300&q=80"
+                alt="Luggage and Belongings" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+            </div>
             <h4 class="font-bold text-slate-700 text-sm">No items found</h4>
             <p class="text-xs text-slate-500">
               ${currentUserLfSearch ? 'No items match your search.' : 'No lost or found items reported in this category.'}
@@ -39995,7 +40066,16 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="py-8 col-span-full text-center text-xs text-slate-400">No rooms match the selected filter. Try clearing your search.</div>';
+        container.innerHTML = `
+          <div class="py-10 col-span-full text-center space-y-3">
+            <div class="w-20 h-20 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200">
+              <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=300&q=80"
+                alt="Resort Stay" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+            </div>
+            <h4 class="font-bold text-slate-800 text-sm">No Hotel Rooms Found</h4>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto">Click "Add Room" to create rooms, assign beds, or adjust search filters.</p>
+          </div>
+        `;
         return;
       }
 
