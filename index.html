@@ -1934,103 +1934,116 @@
         </div>
 
         <!-- KPI Metrics Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-5 border-t border-emerald-800/40">
-          <div class="bg-black/20 rounded-2xl p-3.5 border border-white/5">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Total Collected</p>
-            <p id="statTotalCollected" class="font-display text-xl sm:text-2xl font-extrabold text-white mt-0.5">₹0</p>
-            <p id="statVerifiedAmount" class="text-[10px] text-emerald-300/80 font-medium">Verified: ₹0</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6 pt-5 border-t border-emerald-800/40">
+          <div class="bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10 transition shadow-inner">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Total Collected</span>
+              <div class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+            <p id="statTotalCollected" class="font-display text-xl sm:text-2xl font-black text-white mt-1">₹0</p>
+            <p id="statVerifiedAmount" class="text-[10px] text-emerald-300/80 font-medium mt-0.5">Verified: ₹0</p>
           </div>
-          <div class="bg-black/20 rounded-2xl p-3.5 border border-white/5">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Pending Dues</p>
-            <p id="statTotalBalanceDue" class="font-display text-xl sm:text-2xl font-extrabold text-amber-400 mt-0.5">₹0
-            </p>
-            <p id="statAdvanceCountText" class="text-[10px] text-amber-200/80 font-medium">0 pending dues</p>
+          <div class="bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10 transition shadow-inner">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Pending Dues</span>
+              <div class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+            <p id="statTotalBalanceDue" class="font-display text-xl sm:text-2xl font-black text-amber-400 mt-1">₹0</p>
+            <p id="statAdvanceCountText" class="text-[10px] text-amber-200/80 font-medium mt-0.5">0 pending dues</p>
           </div>
-          <div class="bg-black/20 rounded-2xl p-3.5 border border-white/5">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-300">Total Expenses</p>
-            <p id="statTotalExpenses" class="font-display text-xl sm:text-2xl font-extrabold text-rose-300 mt-0.5">₹0
-            </p>
-            <p id="statExpensesCount" class="text-[10px] text-slate-300 font-medium">0 expenses logged</p>
+          <div class="bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10 transition shadow-inner">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-300">Total Expenses</span>
+              <div class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center">
+                <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+            <p id="statTotalExpenses" class="font-display text-xl sm:text-2xl font-black text-rose-300 mt-1">₹0</p>
+            <p id="statExpensesCount" class="text-[10px] text-slate-300 font-medium mt-0.5">0 expenses logged</p>
           </div>
-          <div class="bg-black/20 rounded-2xl p-3.5 border border-white/5">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">Net Trip Balance</p>
-            <p id="statNetTripBalance" class="font-display text-xl sm:text-2xl font-extrabold text-sky-300 mt-0.5">₹0
-            </p>
-            <p id="statNetBalanceDesc" class="text-[10px] text-sky-200/80 font-medium">Collection minus expense</p>
+          <div class="bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10 transition shadow-inner">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">Net Trip Balance</span>
+              <div class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+            <p id="statNetTripBalance" class="font-display text-xl sm:text-2xl font-black text-sky-300 mt-1">₹0</p>
+            <p id="statNetBalanceDesc" class="text-[10px] text-sky-200/80 font-medium mt-0.5">Collection minus expense</p>
           </div>
         </div>
       </div>
 
       <!-- Quick Student Visibility Bar for Admins -->
       <div
-        class="bg-indigo-50 border border-indigo-200/90 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="eye" class="w-4 h-4"></i>
+        class="bg-indigo-50/70 backdrop-blur-sm border border-indigo-200/70 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
           </div>
           <div>
-            <h4 class="font-display text-xs sm:text-sm font-extrabold text-indigo-950">
-              Student View Access Controls
-            </h4>
-            <p class="text-[11px] text-indigo-800/80">
-              Instantly enable or disable whether students can see Schedule & Helpline tabs
-            </p>
+            <span class="text-xs font-extrabold text-indigo-950 mr-1.5">Student Visibility Controls:</span>
+            <span class="text-[11px] text-indigo-800/80">Toggle schedule & helpline tabs on participant devices</span>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button type="button" id="quickToggleItineraryBtn" onclick="toggleStudentFeatureVisibility('itinerary')"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm border">
-            <i data-lucide="map" class="w-3.5 h-3.5"></i>
+            class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs border cursor-pointer">
+            <i data-lucide="map" class="w-3 h-3"></i>
             <span id="quickToggleItineraryText">Schedule: Visible</span>
           </button>
           <button type="button" id="quickToggleContactsBtn" onclick="toggleStudentFeatureVisibility('contacts')"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm border">
-            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+            class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs border cursor-pointer">
+            <i data-lucide="phone-call" class="w-3 h-3"></i>
             <span id="quickToggleContactsText">Helpline: Visible</span>
           </button>
         </div>
       </div>
 
       <!-- Manager Sub-Tabs Navigation -->
-      <div class="bg-white/70 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div class="bg-white/80 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-1 overflow-x-auto no-scrollbar">
         <button onclick="switchManagerSubTab('students')" id="subTabBtn-students"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm">
+          class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-xs cursor-pointer">
           <i data-lucide="users" class="w-4 h-4"></i>
-          <span>Students & Payments</span>
+          <span>Students</span>
           <span id="subTabBadgeStudents"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-white text-emerald-800 font-extrabold">0</span>
         </button>
 
-        <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS (Features 110-124) -->
+        <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS -->
         <button onclick="switchManagerSubTab('analytics')" id="subTabBtn-analytics"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
-          <span>Analytics & Executive Dashboard</span>
+          <span>Analytics</span>
           <span id="subTabBadgeAnalytics"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold">Live</span>
         </button>
 
-        <!-- SUB-TAB BUTTON: MASTER REPORTS & EXPORTS (Features 125-138) -->
+        <!-- SUB-TAB BUTTON: MASTER REPORTS & EXPORTS -->
         <button onclick="switchManagerSubTab('reports')" id="subTabBtn-reports"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="file-text" class="w-4 h-4 text-sky-600"></i>
-          <span>Reports & Exports Hub</span>
+          <span>Reports</span>
           <span id="subTabBadgeReports"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">10 Reports</span>
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">10</span>
         </button>
 
-        <!-- SUB-TAB BUTTON: HOTELS & VENDORS (Feature 158) -->
+        <!-- SUB-TAB BUTTON: HOTELS & VENDORS -->
         <button onclick="switchManagerSubTab('vendors')" id="subTabBtn-vendors"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="building" class="w-4 h-4 text-teal-600"></i>
           <span>Hotels & Vendors</span>
           <span id="subTabBadgeVendors"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-teal-100 text-teal-800 font-extrabold">0</span>
         </button>
 
-        <!-- SUB-TAB BUTTON: LOST & FOUND (Feature 160) -->
+        <!-- SUB-TAB BUTTON: LOST & FOUND -->
         <button onclick="switchManagerSubTab('lostfound')" id="subTabBtn-lostfound"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="help-circle" class="w-4 h-4 text-amber-600"></i>
           <span>Lost & Found</span>
           <span id="subTabBadgeLostFound"
@@ -2038,50 +2051,49 @@
         </button>
 
         <button onclick="switchManagerSubTab('checkin')" id="subTabBtn-checkin"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i>
-          <span>QR Check-In & Participation</span>
+          <span>QR Check-In</span>
           <span id="subTabBadgeCheckin"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">0/0</span>
         </button>
 
         <button onclick="switchManagerSubTab('access-codes')" id="subTabBtn-access-codes"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="key" class="w-4 h-4"></i>
-          <span>Access Codes Suite</span>
+          <span>Access Codes</span>
           <span id="subTabBadgeCodes"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold">0</span>
         </button>
 
         <!-- SUB-TAB BUTTON: LIVE GPS TRIP TRACKING -->
         <button onclick="switchManagerSubTab('gps')" id="subTabBtn-gps"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="navigation" class="w-4 h-4 text-emerald-600"></i>
-          <span>Live Vehicle GPS</span>
+          <span>Vehicle GPS</span>
           <span id="subTabBadgeGps"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-600 font-extrabold">Standby</span>
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-600 font-extrabold">Live</span>
         </button>
 
         <button onclick="switchManagerSubTab('railway')" id="subTabBtn-railway"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="train" class="w-4 h-4 text-amber-600"></i>
-          <span>Railway & PNR Seats</span>
+          <span>Railway & Seats</span>
           <span id="subTabBadgeRailway"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold">0 PNRs</span>
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold">0</span>
         </button>
 
         <!-- Boss Admin Only: Trip Managers & Approvals -->
         <button onclick="switchManagerSubTab('admins')" id="subTabBtn-admins"
-          class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-purple-200 text-purple-700 hover:bg-purple-50 shadow-xs">
+          class="hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-purple-700 hover:bg-purple-50 shadow-2xs cursor-pointer">
           <i data-lucide="crown" class="w-4 h-4 text-purple-600"></i>
-          <span>Boss: Manage Admins & Approvals</span>
+          <span>Boss Admins</span>
           <span id="subTabBadgePendingAdmins"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold hidden">0
-            pending</span>
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold hidden">0 pending</span>
         </button>
 
         <button onclick="switchManagerSubTab('audit-logs')" id="subTabBtn-audit-logs"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="shield-alert" class="w-4 h-4"></i>
           <span>Audit Logs</span>
           <span id="subTabBadgeLogs"
@@ -2089,42 +2101,42 @@
         </button>
 
         <button onclick="switchManagerSubTab('expenses')" id="subTabBtn-expenses"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="receipt" class="w-4 h-4"></i>
-          <span>Expense Tracker</span>
+          <span>Expenses</span>
           <span id="subTabBadgeExpenses"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
         </button>
 
         <button onclick="switchManagerSubTab('itinerary')" id="subTabBtn-itinerary"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="map" class="w-4 h-4"></i>
-          <span>Itinerary & Schedule</span>
+          <span>Itinerary</span>
           <span id="subTabBadgeItinerary"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
         </button>
 
         <button onclick="switchManagerSubTab('contacts')" id="subTabBtn-contacts"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="phone-call" class="w-4 h-4"></i>
-          <span>Helpline & Crew</span>
+          <span>Crew Helpline</span>
           <span id="subTabBadgeContacts"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
         </button>
 
         <button onclick="switchManagerSubTab('notifications')" id="subTabBtn-notifications"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
           <i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i>
-          <span>Notification & Broadcast Hub</span>
+          <span>Broadcasts</span>
           <span id="subTabBadgeNotifications"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-extrabold">0</span>
         </button>
 
         <!-- SUB-TAB BUTTON: AI COMMAND SUITE & FUTURISTIC HUB (Next-Gen) -->
         <button onclick="switchManagerSubTab('command-center')" id="subTabBtn-command-center"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-slate-900 border border-slate-700 text-emerald-400 hover:text-emerald-300 shadow-sm">
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-slate-900 border border-slate-700 text-emerald-400 hover:text-emerald-300 shadow-2xs cursor-pointer">
           <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
-          <span>AI Command Suite</span>
+          <span>AI Command</span>
           <span id="subTabBadgeCommandCenter"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold border border-emerald-500/30">Next-Gen</span>
         </button>
@@ -3709,147 +3721,151 @@
 
       <!-- SUB-TAB 1: STUDENTS & PAYMENTS -->
       <div id="managerSection-students" class="space-y-4">
-        <div class="expressive-card border border-slate-200 rounded-2xl p-3.5 space-y-3">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <!-- Feature 164: Auto Payment Reconciliation & Gateway Selector -->
-            <div class="flex items-center gap-2 self-end mb-1">
-              <button type="button" onclick="runAutomatedPaymentReconciliation()"
-                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-xs"
-                title="Automated Payment Reconciliation">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>Auto-Reconcile UTRs</span>
-              </button>
-            </div>
+        <!-- Clean Admin Search & Filter Control Hub -->
+        <div class="expressive-card border border-slate-200/90 rounded-2xl p-4 space-y-3.5 shadow-sm">
+          <!-- Top Row: Search & Status Selector Pills -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input type="text" id="dashSearchInput" oninput="handleDashSearch(this.value)"
-                placeholder="Search by student name, phone, dept, receipt, UTR..."
-                class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-xs sm:text-sm text-slate-900" />
+                placeholder="Search by student name, phone, department, receipt code, UTR..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 focus:bg-white focus:border-emerald-500 focus:outline-none text-xs sm:text-sm text-slate-900 font-medium transition" />
               <button type="button" id="dashSearchClearBtn" onclick="clearDashSearch()"
-                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold transition"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold transition cursor-pointer"
                 title="Clear search">
                 &times;
               </button>
             </div>
 
             <!-- List Selector Pills (Feature 42: Pending, Dues, Full, Rejected Lists) -->
-            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0 overflow-x-auto">
+            <div class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 shrink-0 overflow-x-auto no-scrollbar">
               <button type="button" id="filterPill-all" onclick="setPaymentListPill('All')"
-                class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-emerald-800 shadow-sm transition whitespace-nowrap">
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-emerald-800 shadow-xs transition whitespace-nowrap cursor-pointer">
                 All (<span id="pillCountAll">0</span>)
               </button>
               <button type="button" id="filterPill-pending" onclick="setPaymentListPill('Pending')"
-                class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold text-amber-700 hover:text-amber-900 transition flex items-center gap-1 whitespace-nowrap"
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-amber-700 hover:text-amber-900 hover:bg-white/60 transition flex items-center gap-1 whitespace-nowrap cursor-pointer"
                 title="Pending Admin Verification">
-                <i data-lucide="clock" class="w-3 h-3"></i>
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
                 <span>Pending (<span id="pillCountPending">0</span>)</span>
               </button>
               <button type="button" id="filterPill-full" onclick="setPaymentListPill('Full')"
-                class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-emerald-700 transition flex items-center gap-1 whitespace-nowrap">
-                <i data-lucide="check-circle" class="w-3 h-3"></i>
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-emerald-700 hover:bg-white/60 transition flex items-center gap-1 whitespace-nowrap cursor-pointer">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
                 <span>Full (<span id="pillCountFull">0</span>)</span>
               </button>
               <button type="button" id="filterPill-dues" onclick="setPaymentListPill('Dues')"
-                class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold text-amber-600 hover:text-amber-800 transition flex items-center gap-1 whitespace-nowrap"
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-amber-600 hover:text-amber-800 hover:bg-white/60 transition flex items-center gap-1 whitespace-nowrap cursor-pointer"
                 title="Students with unpaid balance dues">
-                <i data-lucide="alert-circle" class="w-3 h-3"></i>
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
                 <span>Dues (<span id="pillCountDues">0</span>)</span>
               </button>
               <button type="button" id="filterPill-rejected" onclick="setPaymentListPill('Rejected')"
-                class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold text-rose-600 hover:text-rose-800 transition flex items-center gap-1 whitespace-nowrap"
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-rose-600 hover:text-rose-800 hover:bg-white/60 transition flex items-center gap-1 whitespace-nowrap cursor-pointer"
                 title="Payments rejected by admin">
-                <i data-lucide="x-circle" class="w-3 h-3"></i>
+                <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
                 <span>Rejected (<span id="pillCountRejected">0</span>)</span>
               </button>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <!-- Bottom Row: Filters, Separation & Action Toolbars -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <!-- Left: Dropdown Filters & Separation Mode -->
             <div class="flex flex-wrap items-center gap-2">
               <select id="dashStatusFilter" onchange="renderDashboard()"
-                class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700">
+                class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer">
                 <option value="All">All Verification</option>
                 <option value="Verified">Verified Only</option>
                 <option value="Pending Verification">Pending Verification</option>
               </select>
 
               <select id="dashDeptFilter" onchange="renderDashboard()"
-                class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700">
+                class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer">
                 <option value="All">All Departments</option>
               </select>
-            </div>
 
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" onclick="openDeptCollectionReportModal()"
-                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition"
-                title="Department-wise Payment Collection Report (Feature 43)">
-                <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
-                <span>Dept Collection</span>
-              </button>
-              <button type="button" onclick="broadcastBalanceAlertsWhatsApp()"
-                class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition"
-                title="Broadcast WhatsApp reminder to all students with pending dues">
-                <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-                <span>Dues Reminder</span>
-              </button>
-              <button type="button" onclick="copyWhatsAppList()"
-                class="px-3 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>WhatsApp List</span>
-              </button>
-              <button type="button" onclick="exportPaymentsPDF()"
-                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition"
-                title="Convert & Export Payment Details to PDF Report">
-                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                <span>PDF Report</span>
-              </button>
-              <button type="button" onclick="exportStudentsCSV()"
-                class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span>CSV Export</span>
-              </button>
-              <button type="button" onclick="openManualAddModal()"
-                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>Add Student</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Row 3: Student Separation Mode & Payment Amounts Auditor -->
-          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-slate-100 mt-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] font-black uppercase tracking-wider text-slate-500 mr-1 flex items-center gap-1">
-                <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i>
-                <span>Separate:</span>
-              </span>
-              <div class="inline-flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200 text-xs font-bold gap-1">
+              <!-- Separation Mode Segmented Control -->
+              <div class="inline-flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 text-xs font-bold gap-0.5">
                 <button type="button" id="btnSep-none" onclick="setStudentSeparationMode('none')"
-                  class="px-2.5 py-1 rounded-lg transition bg-white text-indigo-900 shadow-xs font-extrabold border border-indigo-100 cursor-pointer">
-                  All (Flat List)
+                  class="px-2.5 py-1 rounded-lg transition bg-white text-indigo-900 shadow-xs font-extrabold border border-indigo-100 cursor-pointer" title="Flat List View">
+                  Flat List
                 </button>
                 <button type="button" id="btnSep-status" onclick="setStudentSeparationMode('status')"
-                  class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 font-bold cursor-pointer">
-                  By Payment Status
+                  class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 font-bold cursor-pointer" title="Group by Payment Status">
+                  Status
                 </button>
                 <button type="button" id="btnSep-dept" onclick="setStudentSeparationMode('dept')"
-                  class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 font-bold cursor-pointer">
-                  By Department
+                  class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 font-bold cursor-pointer" title="Group by Department">
+                  Dept
                 </button>
                 <button type="button" id="btnSep-boarding" onclick="setStudentSeparationMode('boarding')"
-                  class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 font-bold cursor-pointer">
-                  By Attendance
+                  class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 font-bold cursor-pointer" title="Group by Attendance / Boarding">
+                  Boarding
                 </button>
               </div>
             </div>
 
-            <!-- Amount Auditor & Verification Tool -->
-            <div class="flex items-center gap-2">
+            <!-- Right: Primary Actions & Utilities Grouped -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- Utility Tools -->
+              <button type="button" onclick="runAutomatedPaymentReconciliation()"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                title="Automated Payment Reconciliation against UTRs">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
+                <span class="hidden sm:inline">Auto-Reconcile</span>
+              </button>
+
               <button type="button" onclick="openPaymentAmountsAuditModal()"
-                class="px-3 py-1.5 rounded-xl bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 font-bold text-xs flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
-                title="Verify all student payment amounts, check balances and detect anomalies">
+                class="px-2.5 py-1.5 rounded-xl bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200/80 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                title="Verify student payment amounts & audit balances">
                 <i data-lucide="calculator" class="w-3.5 h-3.5 text-violet-600"></i>
-                <span>Check &amp; Audit Amounts</span>
+                <span class="hidden sm:inline">Audit Amounts</span>
+              </button>
+
+              <!-- WhatsApp Group -->
+              <div class="inline-flex items-center rounded-xl overflow-hidden border border-emerald-200 shadow-2xs">
+                <button type="button" onclick="broadcastBalanceAlertsWhatsApp()"
+                  class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  title="Broadcast WhatsApp reminder to all students with pending dues">
+                  <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                  <span>Dues Reminder</span>
+                </button>
+                <button type="button" onclick="copyWhatsAppList()"
+                  class="px-2.5 py-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  title="Copy formatted WhatsApp phone list">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span class="hidden md:inline">WA List</span>
+                </button>
+              </div>
+
+              <!-- Export Group -->
+              <div class="inline-flex items-center rounded-xl overflow-hidden border border-slate-200 shadow-2xs">
+                <button type="button" onclick="exportPaymentsPDF()"
+                  class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  title="Export Payment Details to PDF Report">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                  <span>PDF</span>
+                </button>
+                <button type="button" onclick="exportStudentsCSV()"
+                  class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  title="Export Roster to CSV">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>CSV</span>
+                </button>
+                <button type="button" onclick="openDeptCollectionReportModal()"
+                  class="px-2.5 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  title="Department-wise Payment Collection Report">
+                  <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
+                  <span class="hidden lg:inline">Dept Report</span>
+                </button>
+              </div>
+
+              <!-- Primary Action: Add Student -->
+              <button type="button" onclick="openManualAddModal()"
+                class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Student</span>
               </button>
             </div>
           </div>
@@ -3858,7 +3874,6 @@
         <!-- Students Container -->
         <div class="expressive-card border border-slate-200 rounded-3xl overflow-hidden p-3 sm:p-0">
           <div id="emptyStateBox" class="hidden p-12 text-center space-y-3">
-            <div
             <!-- Adaptive Student Search Illustration -->
             <div class="w-20 h-20 rounded-3xl overflow-hidden mx-auto mb-3 shadow-md border border-slate-200 bg-emerald-50/50 flex items-center justify-center relative">
               <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=300&q=80"
@@ -18812,7 +18827,7 @@
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
           }
         } else {
-          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-white border border-slate-200 text-slate-600 hover:text-slate-900';
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer';
         }
       });
 
@@ -18820,9 +18835,9 @@
       const cmdBtn = document.getElementById('subTabBtn-command-center');
       if (cmdBtn) {
         if (isNextGen) {
-          cmdBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-slate-950 border border-emerald-400 text-emerald-400 shadow-md ring-2 ring-emerald-500/20';
+          cmdBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-slate-950 border border-emerald-400 text-emerald-400 shadow-xs ring-2 ring-emerald-500/20 cursor-pointer';
         } else {
-          cmdBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-slate-900 border border-slate-700 text-emerald-400 hover:text-emerald-300 shadow-2xs';
+          cmdBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-slate-900/90 border border-slate-700/80 text-emerald-400 hover:text-emerald-300 shadow-2xs cursor-pointer';
         }
       }
 
