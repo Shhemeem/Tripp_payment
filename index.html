@@ -81,6 +81,20 @@
       position: relative;
     }
 
+    /* Fixed Atmospheric Travel Landscape Overlay Layer */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      opacity: 0.04;
+      pointer-events: none;
+      z-index: 0;
+    }
+
     @keyframes trippyMeshShift {
       0% { background-position: 0% 0%; }
       50% { background-position: 50% 25%; }
@@ -183,53 +197,55 @@
       100% { background-position: 250% 0%; }
     }
 
-    /* Interactive Fluid Micro-Interactions */
+    /* Interactive Fluid Micro-Interactions with Elastic Spring & Tactile Response */
     button, a.cursor-pointer, input[type="button"], input[type="submit"] {
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
 
     button:hover:not(:disabled), a.cursor-pointer:hover {
-      transform: translateY(-1.5px);
+      transform: translateY(-2px);
     }
 
     button:active:not(:disabled), a.cursor-pointer:active {
-      transform: translateY(0.5px) scale(0.985);
+      transform: translateY(0.5px) scale(0.965);
     }
 
-    /* Silky Tab & View Switching Animation */
+    /* Silky Tab & View Switching Animation with Ambient Soft Focus */
     .trippy-fade-in {
-      animation: trippyViewEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: trippyViewEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     @keyframes trippyViewEnter {
       0% {
         opacity: 0;
-        transform: translateY(10px) scale(0.995);
+        filter: blur(4px);
+        transform: translateY(12px) scale(0.99);
       }
       100% {
         opacity: 1;
+        filter: blur(0px);
         transform: translateY(0) scale(1);
       }
     }
 
-    /* Trippy Modal Pop & Backdrop Blur */
+    /* Trippy Modal Pop & Backdrop Blur with Spring Physics */
     div[id$="Modal"]:not(.hidden) {
-      animation: trippyModalOverlay 0.22s ease-out both;
+      animation: trippyModalOverlay 0.24s ease-out both;
     }
 
     div[id$="Modal"]:not(.hidden) > div {
-      animation: trippyModalDialog 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: trippyModalDialog 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
 
     @keyframes trippyModalOverlay {
       from { opacity: 0; backdrop-filter: blur(0px); }
-      to { opacity: 1; backdrop-filter: blur(10px); }
+      to { opacity: 1; backdrop-filter: blur(12px); }
     }
 
     @keyframes trippyModalDialog {
       0% {
         opacity: 0;
-        transform: scale(0.94) translateY(12px);
+        transform: scale(0.90) translateY(20px);
       }
       100% {
         opacity: 1;
@@ -261,21 +277,6 @@
 
     ::-webkit-scrollbar-thumb:hover {
       background: linear-gradient(180deg, rgba(168, 85, 247, 0.75), rgba(6, 182, 212, 0.75));
-    }
-
-    body {
-      background-color: #f8fafc;
-      background-image:
-        radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
-        radial-gradient(at 90% 15%, rgba(245, 158, 11, 0.08) 0px, transparent 50%),
-        radial-gradient(at 50% 90%, rgba(14, 165, 233, 0.07) 0px, transparent 50%);
-      background-attachment: fixed;
-    }
-
-    .expressive-card {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(16, 185, 129, 0.04);
     }
 
     .ticket-divider {
@@ -853,6 +854,9 @@
     <!-- Expressive Trip Header Card -->
     <section
       class="relative overflow-hidden rounded-3xl expressive-card border border-white/80 p-5 sm:p-7 mb-6 shadow-xl">
+      <!-- Atmospheric Scenic Panoramic Backdrop -->
+      <div class="absolute inset-0 bg-cover bg-center opacity-[0.06] pointer-events-none mix-blend-luminosity" style="background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80');"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-white/85 via-white/60 to-white/90 pointer-events-none"></div>
       <!-- Ambient Inner Trippy Glows -->
       <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gradient-to-br from-purple-400/20 via-pink-400/20 to-cyan-400/20 blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-gradient-to-tr from-emerald-400/20 via-teal-400/20 to-sky-400/20 blur-3xl pointer-events-none"></div>
@@ -1865,8 +1869,10 @@
     <section id="tabSection-manager" class="hidden space-y-6">
       <!-- Admin Mode Banner -->
       <div
-        class="bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-900 text-white rounded-3xl p-4 sm:p-6 shadow-md border border-emerald-800/40">
-        <div class="flex flex-wrap items-center justify-between gap-4">
+        class="relative overflow-hidden bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-900 text-white rounded-3xl p-4 sm:p-6 shadow-md border border-emerald-800/40">
+        <!-- Subtle Celestial Cosmic Map Texture -->
+        <div class="absolute inset-0 bg-cover bg-center opacity-[0.09] pointer-events-none mix-blend-overlay" style="background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="flex flex-wrap items-center justify-between gap-4 relative z-10">
           <div class="flex items-center gap-3 min-w-0">
             <div
               class="w-11 h-11 rounded-2xl bg-emerald-700/60 border border-emerald-500/40 flex items-center justify-center shrink-0">
@@ -14797,6 +14803,45 @@
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
+    // High-definition deterministic student portrait avatar generator with vivid gradients & ring
+    function getStudentAvatarHtml(name, dept, size = 36, photoUrl = '') {
+      if (photoUrl && String(photoUrl).trim().length > 10) {
+        return `
+          <div class="relative shrink-0 rounded-full overflow-hidden shadow-xs border-2 border-emerald-400 select-none group-hover:scale-105 transition-transform"
+               style="width:${size}px; height:${size}px;">
+            <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(name || '')}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden w-full h-full items-center justify-center font-extrabold text-white bg-gradient-to-tr from-indigo-500 to-purple-600 text-xs">
+              ${escapeHtml(getStudentInitials(name))}
+            </div>
+          </div>
+        `;
+      }
+      const initials = getStudentInitials(name);
+      const palettes = [
+        { from: '#6366f1', to: '#a855f7', text: '#ffffff', ring: '#818cf8', shadow: 'rgba(99, 102, 241, 0.25)' },
+        { from: '#06b6d4', to: '#3b82f6', text: '#ffffff', ring: '#38bdf8', shadow: 'rgba(6, 182, 212, 0.25)' },
+        { from: '#10b981', to: '#059669', text: '#ffffff', ring: '#34d399', shadow: 'rgba(16, 185, 129, 0.25)' },
+        { from: '#f59e0b', to: '#ea580c', text: '#ffffff', ring: '#fbbf24', shadow: 'rgba(245, 158, 11, 0.25)' },
+        { from: '#ec4899', to: '#e11d48', text: '#ffffff', ring: '#f472b6', shadow: 'rgba(236, 72, 153, 0.25)' },
+        { from: '#8b5cf6', to: '#d946ef', text: '#ffffff', ring: '#c084fc', shadow: 'rgba(139, 92, 246, 0.25)' },
+        { from: '#14b8a6', to: '#0284c7', text: '#ffffff', ring: '#2dd4bf', shadow: 'rgba(20, 184, 166, 0.25)' },
+        { from: '#f43f5e', to: '#be123c', text: '#ffffff', ring: '#fb7185', shadow: 'rgba(244, 63, 94, 0.25)' }
+      ];
+      let hash = 0;
+      const str = (name || 'Student') + (dept || '');
+      for (let i = 0; i < str.length; i++) hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      const pal = palettes[Math.abs(hash) % palettes.length];
+      const fontSize = Math.max(10, Math.round(size * 0.38));
+
+      return `
+        <div class="relative shrink-0 flex items-center justify-center rounded-full font-bold shadow-xs select-none transition-transform duration-200 group-hover:scale-105" 
+             style="width:${size}px; height:${size}px; background: linear-gradient(135deg, ${pal.from}, ${pal.to}); color: ${pal.text}; font-size: ${fontSize}px; border: 2px solid ${pal.ring}; box-shadow: 0 4px 10px -2px ${pal.shadow};">
+          <span>${escapeHtml(initials)}</span>
+        </div>
+      `;
+    }
+    window.getStudentAvatarHtml = getStudentAvatarHtml;
+
     // Feature 65: Unique Student Trip ID Generator
     function generateUniqueStudentTripId(tripId, dept, rollNumber, index) {
       const tripPfx = String(tripId || currentTripId || 'TRP')
@@ -19075,12 +19120,15 @@
         <tr class="hover:bg-slate-50/80 transition group ${isRej ? 'bg-rose-50/30' : ''}">
           <td class="py-3.5 px-4 font-mono text-xs text-slate-400 font-bold">${idx + 1}</td>
           <td class="py-3.5 px-4">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-bold text-slate-900 text-sm">${escapeHtml(s.studentName)}</span>
-              <span class="font-mono text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-50 border border-indigo-200 text-indigo-700" title="Unique Student Trip ID">${escapeHtml(getStudentTripId(s))}</span>
-              ${s.accessStatus === 'Deactivated' ? '<span class="bg-rose-100 text-rose-700 font-extrabold text-[9px] px-1.5 py-0.2 rounded">⛔ Suspended</span>' : ''}
-            </div>
-            <span class="font-mono text-[10px] text-slate-400">${escapeHtml(s.receiptCode || '')} • ${escapeHtml(s.createdDateStr || '')}</span>
+            <div class="flex items-center gap-3">
+              ${getStudentAvatarHtml(s.studentName, s.department, 38, s.photoUrl)}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-slate-900 text-sm">${escapeHtml(s.studentName)}</span>
+                  <span class="font-mono text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-50 border border-indigo-200 text-indigo-700" title="Unique Student Trip ID">${escapeHtml(getStudentTripId(s))}</span>
+                  ${s.accessStatus === 'Deactivated' ? '<span class="bg-rose-100 text-rose-700 font-extrabold text-[9px] px-1.5 py-0.2 rounded">⛔ Suspended</span>' : ''}
+                </div>
+                <span class="font-mono text-[10px] text-slate-400">${escapeHtml(s.receiptCode || '')} • ${escapeHtml(s.createdDateStr || '')}</span>
             ${s.utr ? `
               <div class="flex items-center gap-1 mt-1">
                 <span class="font-mono text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded font-bold">UTR: ${escapeHtml(s.utr)}</span>
@@ -19088,6 +19136,8 @@
                 ${utrDup ? `<span class="bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded text-[9px] font-extrabold flex items-center gap-0.5" title="Duplicate with ${escapeHtml(utrDup.studentName)} (${utrDup.phone})"><i data-lucide="alert-triangle" class="w-2.5 h-2.5"></i> Dup UTR!</span>` : ''}
               </div>
             ` : ''}
+              </div>
+            </div>
           </td>
           <td class="py-3.5 px-4">
             <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(s.department || 'General')}</span>
@@ -19188,18 +19238,20 @@
       return `
         <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden transition hover:shadow-md ${isRej ? 'border-rose-300 bg-rose-50/20' : ''}">
           <div class="flex items-start justify-between px-4 pt-4 pb-3">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap mb-1">
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${isVer ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (isRej ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200')}">
-                  ${isVer ? '✅ Verified' : (isRej ? '❌ Rejected' : '⏳ Pending')}
-                </span>
-                ${isBoarded ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">🚌 Boarded</span>` : ''}
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <h4 class="font-bold text-slate-900 text-base leading-tight truncate">${escapeHtml(s.studentName)}</h4>
-                <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-50 border border-indigo-200 text-indigo-700">${escapeHtml(getStudentTripId(s))}</span>
-                ${s.accessStatus === 'Deactivated' ? '<span class="bg-rose-100 text-rose-700 font-extrabold text-[9px] px-1.5 py-0.2 rounded">⛔ Pass Suspended</span>' : ''}
-              </div>
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              ${getStudentAvatarHtml(s.studentName, s.department, 42, s.photoUrl)}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${isVer ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (isRej ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200')}">
+                    ${isVer ? '✅ Verified' : (isRej ? '❌ Rejected' : '⏳ Pending')}
+                  </span>
+                  ${isBoarded ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">🚌 Boarded</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h4 class="font-bold text-slate-900 text-base leading-tight truncate">${escapeHtml(s.studentName)}</h4>
+                  <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-50 border border-indigo-200 text-indigo-700">${escapeHtml(getStudentTripId(s))}</span>
+                  ${s.accessStatus === 'Deactivated' ? '<span class="bg-rose-100 text-rose-700 font-extrabold text-[9px] px-1.5 py-0.2 rounded">⛔ Pass Suspended</span>' : ''}
+                </div>
               <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(s.department || 'General')} • <span class="font-mono">${escapeHtml(s.receiptCode || '')}</span></p>
               ${s.utr ? `
                 <div class="flex items-center gap-1 mt-1">
@@ -19208,6 +19260,8 @@
                   ${utrDup ? `<span class="bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded text-[9px] font-extrabold flex items-center gap-0.5" title="Duplicate with ${escapeHtml(utrDup.studentName)}"><i data-lucide="alert-triangle" class="w-2.5 h-2.5"></i> Dup!</span>` : ''}
                 </div>
               ` : ''}
+                </div>
+              </div>
             </div>
             <div class="text-right ml-3 shrink-0">
               <p class="font-display font-extrabold text-lg text-emerald-600 leading-tight">${formatINR(summary.netPaid)}</p>

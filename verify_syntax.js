@@ -1,43 +1,45 @@
 const fs = require('fs');
-const { execSync } = require('child_process');
+const vm = require('vm');
 
-const content = fs.readFileSync('index.html', 'utf8');
+const html = fs.readFileSync('index.html', 'utf8');
+const scriptRegex = /<script([\s\S]*?)>([\s\S]*?)<\/script>/gi;
 
-// Test ES module
-const tag = '<script type="module">';
-const start = content.indexOf(tag);
-const end = content.indexOf('</script>', start);
+let match;
+let count = 0;
+let errors = 0;
 
-if (start !== -1 && end !== -1) {
-  const code = content.substring(start + tag.length, end);
-  fs.writeFileSync('temp_check_module.mjs', code);
-  try {
-    execSync('node --check temp_check_module.mjs');
-    console.log('PASS: ES module syntax verified with 0 errors.');
-  } catch (err) {
-    console.error('FAIL: ES module syntax error:', err.message);
-    process.exit(1);
-  } finally {
-    if (fs.existsSync('temp_check_module.mjs')) fs.unlinkSync('temp_check_module.mjs');
+while ((match = scriptRegex.exec(html)) !== null) {
+  const attrs = match[1];
+  const code = match[2];
+  if (!code.trim()) continue;
+  count++;
+  const isModule = attrs.includes('type="module"');
+  
+  if (isModule) {
+    // For module scripts, test by wrapping or testing dynamic import
+    try {
+      // Basic syntax check: replace imports for node vm parse or test with Function
+      const checkCode = code.replace(/import\s+[\s\S]*?from\s+['"][^'"]+['"];?/g, '// import');
+      new vm.Script(checkCode);
+      console.log(`Script block #${count} (module): syntax OK (${code.length} chars)`);
+    } catch (err) {
+      errors++;
+      console.error(`Script block #${count} (module) syntax error:`, err.message);
+    }
+  } else {
+    try {
+      new vm.Script(code);
+      console.log(`Script block #${count} (standard): syntax OK (${code.length} chars)`);
+    } catch (err) {
+      errors++;
+      console.error(`Script block #${count} (standard) syntax error:`, err.message);
+    }
   }
 }
 
-// Test other inline scripts
-const scripts = content.match(/<script[\s\S]*?<\/script>/gi) || [];
-let errors = 0;
-scripts.forEach((s, idx) => {
-  if (!s.includes('type="module"') && !s.includes('src=')) {
-    const code = s.replace(/<script[^>]*>/i, '').replace(/<\/script>/i, '');
-    try {
-      new Function(code);
-      console.log('Script', idx, 'valid syntax.');
-    } catch (e) {
-      errors++;
-      console.error('Script', idx, 'Syntax Error:', e.message);
-    }
-  }
-});
-
 if (errors === 0) {
-  console.log('All inline scripts verified successfully!');
+  console.log(`\nALL ${count} script blocks passed syntax validation without errors!`);
+} else {
+  console.error(`\nFound ${errors} syntax errors!`);
+  process.exit(1);
 }
