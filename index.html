@@ -62,13 +62,6 @@
   </script>
   <style>
 
-    :root {
-      --tp-bg-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80');
-      --tp-bg-opacity: 0.04;
-      --tp-glass-blur: 20px;
-      --tp-accent-color: #059669;
-    }
-
     html {
       background-color: #f6f8fc;
       scroll-behavior: smooth;
@@ -93,59 +86,16 @@
       position: relative;
     }
 
-    /* Boss Admin Theme Presets */
-    body.theme-emerald {
-      background-color: #f0fdf9;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.22) 0px, transparent 50%),
-        radial-gradient(at 100% 10%, rgba(20, 184, 166, 0.22) 0px, transparent 50%),
-        radial-gradient(at 50% 60%, rgba(52, 211, 153, 0.14) 0px, transparent 55%),
-        radial-gradient(at 15% 90%, rgba(6, 182, 212, 0.16) 0px, transparent 50%);
-    }
-
-    body.theme-sunset {
-      background-color: #fffaf5;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.22) 0px, transparent 50%),
-        radial-gradient(at 100% 10%, rgba(244, 63, 94, 0.20) 0px, transparent 50%),
-        radial-gradient(at 50% 45%, rgba(236, 72, 153, 0.14) 0px, transparent 55%),
-        radial-gradient(at 15% 90%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
-    }
-
-    body.theme-cyber {
-      background-color: #0b1120;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.34) 0px, transparent 50%),
-        radial-gradient(at 100% 5%, rgba(6, 182, 212, 0.32) 0px, transparent 50%),
-        radial-gradient(at 10% 90%, rgba(16, 185, 129, 0.24) 0px, transparent 50%),
-        radial-gradient(at 90% 85%, rgba(236, 72, 153, 0.24) 0px, transparent 50%);
-    }
-
-    body.theme-minimal {
-      background-color: #f8fafc;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(148, 163, 184, 0.10) 0px, transparent 50%),
-        radial-gradient(at 100% 100%, rgba(100, 116, 139, 0.08) 0px, transparent 50%);
-      animation: none;
-    }
-
-    body.tp-no-animations,
-    body.tp-no-animations * {
-      animation-duration: 0.001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.05s !important;
-    }
-
     /* Fixed Atmospheric Travel Landscape Overlay Layer */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background-image: var(--tp-bg-image);
+      background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      opacity: var(--tp-bg-opacity);
+      opacity: 0.04;
       pointer-events: none;
       z-index: 0;
     }
@@ -241,8 +191,8 @@
     div.bg-white.rounded-3xl,
     div.bg-white.rounded-2xl {
       background: rgba(255, 255, 255, 0.92) !important;
-      backdrop-filter: blur(var(--tp-glass-blur)) saturate(175%) !important;
-      -webkit-backdrop-filter: blur(var(--tp-glass-blur)) saturate(175%) !important;
+      backdrop-filter: blur(20px) saturate(175%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
       border: 1px solid rgba(255, 255, 255, 0.85) !important;
       box-shadow: 
         0 14px 34px -8px rgba(15, 23, 42, 0.07), 
@@ -872,7 +822,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="font-display font-extrabold text-base sm:text-xl tracking-tight text-slate-900 truncate">
-              <span id="headerBrandPrimary">TripPay</span> <span id="headerBrandAccent" class="text-emerald-600">Manager</span>
+              TripPay <span class="text-emerald-600">Manager</span>
             </h1>
             <button type="button" id="cloudSyncBadge" onclick="syncCloudNow()"
               title="Click to synchronize all features with cloud"
@@ -966,17 +916,6 @@
   </header>
 
   <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 no-print">
-    <!-- BOSS ADMIN CUSTOMIZABLE SITE-WIDE NOTICE BANNER -->
-    <div id="bossGlobalNoticeBanner"
-      class="hidden mb-4 rounded-2xl p-3.5 border shadow-xs flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span id="bossGlobalNoticeIconWrap" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </span>
-        <p id="bossGlobalNoticeText" class="text-xs sm:text-sm font-bold truncate"></p>
-      </div>
-    </div>
-
     <!-- ACTIVE EMERGENCY ALERT BROADCAST BANNER (Feature 105) -->
     <div id="emergencyAlertBanner"
       class="hidden mb-4 rounded-3xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 text-white p-4 sm:p-5 shadow-lg border border-red-500/50 animate-pulse">
@@ -1050,7 +989,7 @@
           <div
             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100/90 border border-amber-300/60 text-amber-900 text-[11px] sm:text-xs font-bold">
             <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
-            <span id="heroPortalBadgeText">Official Trip Management Portal • PDF Boarding Pass Ready</span>
+            <span>Official Trip Management Portal • PDF Boarding Pass Ready</span>
           </div>
           <h2 id="heroTripTitle"
             class="font-display text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -6187,12 +6126,6 @@
 
             <!-- Header Quick Actions -->
             <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" onclick="switchBossDashboardTab('customizer')"
-                class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md shadow-purple-200 transition cursor-pointer"
-                title="Customize App Branding, Theme, Wallpapers, Public Features & Admin Permissions">
-                <i data-lucide="palette" class="w-4 h-4"></i>
-                <span>🎨 Customize App</span>
-              </button>
               <button type="button" onclick="openBossCredentialsModal()"
                 class="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/90 font-extrabold text-xs flex items-center gap-1.5 shadow-2xs transition"
                 title="Edit Boss Login Email, Password & Recovery PIN">
@@ -6314,14 +6247,6 @@
               <span>Security &amp; Backup</span>
               <span id="bossTabBadgeSecurity"
                 class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-purple-100 text-purple-800 font-extrabold">Active</span>
-            </button>
-
-            <!-- PILLAR 8: COMPLETE APP CUSTOMIZER STUDIO -->
-            <button type="button" onclick="switchBossDashboardTab('customizer')" id="bossSubTabBtn-customizer"
-              class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0 bg-transparent text-slate-600 hover:text-purple-800 hover:bg-purple-50/70 cursor-pointer">
-              <i data-lucide="palette" class="w-4 h-4 text-fuchsia-600"></i>
-              <span>App Studio</span>
-              <span class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-fuchsia-100 text-fuchsia-800 font-extrabold">Boss</span>
             </button>
           </div>
 
@@ -6718,318 +6643,6 @@
                     <!-- Injected dynamically -->
                   </tbody>
                 </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- ========================================== -->
-          <!-- PILLAR 8: COMPLETE APP CUSTOMIZER STUDIO   -->
-          <!-- ========================================== -->
-          <div id="bossPillar-customizer" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-purple-100 pb-3">
-              <div>
-                <h4 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                  <span>Boss App Studio &amp; Platform Customizer</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200">Full Control</span>
-                </h4>
-                <p class="text-xs text-slate-500">Customize platform branding, visual themes, wallpapers, glassmorphism, public student modules, and admin manager permissions globally.</p>
-              </div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" onclick="resetBossAppCustomization()"
-                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
-                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                  <span>Reset Default</span>
-                </button>
-                <button type="button" onclick="saveBossAppCustomization()"
-                  class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer">
-                  <i data-lucide="save" class="w-4 h-4"></i>
-                  <span>Save &amp; Publish App Settings</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Row 1: Branding & Visual Theme Studio -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <!-- Card A: App Brand, Logo, Currency & Global Notice -->
-              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-                <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                  </div>
-                  <div>
-                    <h5 class="font-extrabold text-sm text-slate-900">1. Platform Identity, Copy &amp; Notice</h5>
-                    <p class="text-[11px] text-slate-500">White-label app title, currency, logo &amp; pinned alert</p>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">App Brand Title</label>
-                    <input type="text" id="bcBrandPrimary" oninput="previewBossAppCustomization()" placeholder="TripPay"
-                      class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900 focus:outline-none focus:border-purple-500" />
-                  </div>
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">Brand Accent Suffix</label>
-                    <input type="text" id="bcBrandAccent" oninput="previewBossAppCustomization()" placeholder="Manager"
-                      class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-emerald-700 focus:outline-none focus:border-purple-500" />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div class="sm:col-span-2">
-                    <label class="block font-bold text-slate-700 mb-1">Hero Portal Tagline</label>
-                    <input type="text" id="bcHeroBadgeText" oninput="previewBossAppCustomization()" placeholder="Official Trip Management Portal..."
-                      class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-900 focus:outline-none focus:border-purple-500" />
-                  </div>
-                  <div>
-                    <label class="block font-bold text-slate-700 mb-1">Currency Display</label>
-                    <select id="bcCurrencyCode" onchange="previewBossAppCustomization()"
-                      class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900 focus:outline-none focus:border-purple-500">
-                      <option value="INR">₹ INR (Default)</option>
-                      <option value="USD">$ USD</option>
-                      <option value="EUR">€ EUR</option>
-                      <option value="GBP">£ GBP</option>
-                      <option value="AED">AED</option>
-                    </select>
-                  </div>
-                </div>
-
-                <!-- Default Global App Logo -->
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-                  <label class="block font-bold text-slate-700">Default Platform Logo (URL or Upload)</label>
-                  <div class="flex items-center gap-2.5">
-                    <img id="bcGlobalLogoPreview" src="" alt="Global Logo" class="w-10 h-10 rounded-xl object-cover bg-white border border-slate-300 shrink-0" />
-                    <input type="text" id="bcGlobalLogoUrl" oninput="previewBossAppCustomization()" placeholder="https://..."
-                      class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-medium text-slate-800" />
-                    <label class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer shrink-0 transition">
-                      Upload
-                      <input type="file" accept="image/*" onchange="handleBossGlobalLogoUpload(event)" class="hidden" />
-                    </label>
-                  </div>
-                </div>
-
-                <!-- Global Platform Notice Banner -->
-                <div class="p-3 rounded-xl bg-purple-50/70 border border-purple-200 space-y-2 text-xs">
-                  <label class="flex items-center justify-between cursor-pointer">
-                    <span class="font-extrabold text-purple-950">Show Site-Wide Custom Notice Banner</span>
-                    <input type="checkbox" id="bcShowGlobalNotice" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-purple-600 rounded" />
-                  </label>
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input type="text" id="bcNoticeText" oninput="previewBossAppCustomization()" placeholder="Notice message visible to everyone..."
-                      class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-white border border-purple-200 font-medium text-slate-900" />
-                    <select id="bcNoticeStyle" onchange="previewBossAppCustomization()"
-                      class="px-2.5 py-1.5 rounded-lg bg-white border border-purple-200 font-bold text-slate-800">
-                      <option value="indigo">Indigo Info</option>
-                      <option value="emerald">Emerald Success</option>
-                      <option value="amber">Amber Alert</option>
-                      <option value="rose">Rose Urgent</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Card B: Visual Theme, Background Wallpaper & Motion -->
-              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-                <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-fuchsia-100 text-fuchsia-700 flex items-center justify-center">
-                    <i data-lucide="palette" class="w-4 h-4"></i>
-                  </div>
-                  <div>
-                    <h5 class="font-extrabold text-sm text-slate-900">2. Theme Studio, Wallpaper &amp; Glass Effects</h5>
-                    <p class="text-[11px] text-slate-500">Select ambient aura palette, background backdrop &amp; blur</p>
-                  </div>
-                </div>
-
-                <!-- Theme Preset Buttons -->
-                <div class="space-y-1.5">
-                  <label class="block text-xs font-bold text-slate-700">Ambient Theme Preset</label>
-                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                    <button type="button" id="bcThemeBtn-trippy" onclick="setBossThemePreset('trippy')"
-                      class="px-3 py-2 rounded-xl border font-extrabold text-left flex items-center gap-2 transition cursor-pointer">
-                      <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-purple-500 via-cyan-400 to-emerald-400 shrink-0"></span>
-                      <span>Trippy Cosmic</span>
-                    </button>
-                    <button type="button" id="bcThemeBtn-emerald" onclick="setBossThemePreset('emerald')"
-                      class="px-3 py-2 rounded-xl border font-extrabold text-left flex items-center gap-2 transition cursor-pointer">
-                      <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 shrink-0"></span>
-                      <span>Emerald Mist</span>
-                    </button>
-                    <button type="button" id="bcThemeBtn-sunset" onclick="setBossThemePreset('sunset')"
-                      class="px-3 py-2 rounded-xl border font-extrabold text-left flex items-center gap-2 transition cursor-pointer">
-                      <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-amber-500 to-rose-500 shrink-0"></span>
-                      <span>Solaris Sunset</span>
-                    </button>
-                    <button type="button" id="bcThemeBtn-cyber" onclick="setBossThemePreset('cyber')"
-                      class="px-3 py-2 rounded-xl border font-extrabold text-left flex items-center gap-2 transition cursor-pointer">
-                      <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-slate-900 via-violet-600 to-cyan-400 shrink-0"></span>
-                      <span>Cyber Night</span>
-                    </button>
-                    <button type="button" id="bcThemeBtn-minimal" onclick="setBossThemePreset('minimal')"
-                      class="px-3 py-2 rounded-xl border font-extrabold text-left flex items-center gap-2 transition cursor-pointer">
-                      <span class="w-3.5 h-3.5 rounded-full bg-slate-300 border border-slate-400 shrink-0"></span>
-                      <span>Minimal Slate</span>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Brand Accent Color Swatches -->
-                <div class="flex items-center justify-between gap-3 flex-wrap pt-1 text-xs">
-                  <span class="font-bold text-slate-700">Brand Accent Tint:</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="setBossAccentColor('#059669')" class="w-6 h-6 rounded-full bg-emerald-600 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition cursor-pointer" title="Emerald"></button>
-                    <button type="button" onclick="setBossAccentColor('#7c3aed')" class="w-6 h-6 rounded-full bg-violet-600 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition cursor-pointer" title="Violet"></button>
-                    <button type="button" onclick="setBossAccentColor('#4f46e5')" class="w-6 h-6 rounded-full bg-indigo-600 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition cursor-pointer" title="Indigo"></button>
-                    <button type="button" onclick="setBossAccentColor('#0891b2')" class="w-6 h-6 rounded-full bg-cyan-600 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition cursor-pointer" title="Cyan"></button>
-                    <button type="button" onclick="setBossAccentColor('#e11d48')" class="w-6 h-6 rounded-full bg-rose-600 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition cursor-pointer" title="Rose"></button>
-                    <button type="button" onclick="setBossAccentColor('#d97706')" class="w-6 h-6 rounded-full bg-amber-600 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition cursor-pointer" title="Amber"></button>
-                    <input type="color" id="bcAccentColor" oninput="previewBossAppCustomization()" class="w-7 h-7 rounded-lg cursor-pointer border border-slate-200 p-0.5 bg-white" title="Custom Accent Color" />
-                  </div>
-                </div>
-
-                <!-- Background Overlay Wallpaper -->
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-                  <div class="flex items-center justify-between">
-                    <label class="font-bold text-slate-700">Ambient Background Wallpaper</label>
-                    <div class="flex items-center gap-1">
-                      <button type="button" onclick="setBossWallpaperPreset('mountains')" class="px-2 py-0.5 rounded bg-white border border-slate-200 font-bold hover:bg-slate-100 cursor-pointer">🏔️</button>
-                      <button type="button" onclick="setBossWallpaperPreset('ocean')" class="px-2 py-0.5 rounded bg-white border border-slate-200 font-bold hover:bg-slate-100 cursor-pointer">🌊</button>
-                      <button type="button" onclick="setBossWallpaperPreset('aurora')" class="px-2 py-0.5 rounded bg-white border border-slate-200 font-bold hover:bg-slate-100 cursor-pointer">🌌</button>
-                      <button type="button" onclick="setBossWallpaperPreset('none')" class="px-2 py-0.5 rounded bg-white border border-slate-200 font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">None</button>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <input type="text" id="bcWallpaperUrl" oninput="previewBossAppCustomization()" placeholder="Wallpaper URL or upload..."
-                      class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-medium text-slate-800" />
-                    <label class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold cursor-pointer shrink-0 transition">
-                      Upload
-                      <input type="file" accept="image/*" onchange="handleBossWallpaperUpload(event)" class="hidden" />
-                    </label>
-                  </div>
-                  <div class="grid grid-cols-2 gap-3 pt-1">
-                    <div>
-                      <div class="flex justify-between text-[11px] font-bold text-slate-600">
-                        <span>Wallpaper Opacity</span>
-                        <span id="bcWallpaperOpacityVal">4%</span>
-                      </div>
-                      <input type="range" id="bcWallpaperOpacity" min="0" max="35" value="4" oninput="previewBossAppCustomization()" class="w-full accent-purple-600 cursor-pointer" />
-                    </div>
-                    <div>
-                      <div class="flex justify-between text-[11px] font-bold text-slate-600">
-                        <span>Glass Blur Depth</span>
-                        <span id="bcGlassBlurVal">20px</span>
-                      </div>
-                      <input type="range" id="bcGlassBlur" min="0" max="28" value="20" oninput="previewBossAppCustomization()" class="w-full accent-purple-600 cursor-pointer" />
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Motion & Visual Chrome Toggles -->
-                <div class="grid grid-cols-3 gap-2 text-xs">
-                  <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <span class="font-bold text-slate-700">Aurora Orbs</span>
-                    <input type="checkbox" id="bcShowOrbs" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-purple-600 rounded" />
-                  </label>
-                  <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <span class="font-bold text-slate-700">Animations</span>
-                    <input type="checkbox" id="bcEnableAnimations" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-purple-600 rounded" />
-                  </label>
-                  <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <span class="font-bold text-slate-700">Holo Strip</span>
-                    <input type="checkbox" id="bcShowHoloStrip" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-purple-600 rounded" />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <!-- Row 2: Public Feature Switches & Normal Admin Permissions -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <!-- Card C: Public Portal & Student Feature Switches -->
-              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5">
-                <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                    <i data-lucide="toggle-right" class="w-4 h-4"></i>
-                  </div>
-                  <div>
-                    <h5 class="font-extrabold text-sm text-slate-900">3. Student Portal &amp; Public Feature Switches</h5>
-                    <p class="text-[11px] text-slate-500">Show/hide public tools or pause registrations globally</p>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                  <label class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer">
-                    <span class="font-extrabold text-emerald-950">Accept Registrations</span>
-                    <input type="checkbox" id="bcAllowRegistrations" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-emerald-600 rounded" />
-                  </label>
-                  <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <span class="font-bold text-slate-800">My Pass / Portal Tab</span>
-                    <input type="checkbox" id="bcShowParticipantPortal" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-indigo-600 rounded" />
-                  </label>
-                  <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <span class="font-bold text-slate-800">Balance / Ticket Mode</span>
-                    <input type="checkbox" id="bcShowBalanceMode" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-indigo-600 rounded" />
-                  </label>
-                  <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <span class="font-bold text-slate-800">Floating AI Assistant</span>
-                    <input type="checkbox" id="bcShowAiButton" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-purple-600 rounded" />
-                  </label>
-                  <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <span class="font-bold text-slate-800">Floating Emergency SOS</span>
-                    <input type="checkbox" id="bcShowSosButton" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-rose-600 rounded" />
-                  </label>
-                  <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <span class="font-bold text-slate-800">PWA Install Button</span>
-                    <input type="checkbox" id="bcShowInstallBtn" onchange="previewBossAppCustomization()" class="w-4 h-4 accent-emerald-600 rounded" />
-                  </label>
-                </div>
-
-                <div class="text-xs">
-                  <label class="block font-bold text-slate-700 mb-1">Registration Closed / Maintenance Notice (when paused)</label>
-                  <input type="text" id="bcClosedMessage" oninput="previewBossAppCustomization()" placeholder="Registrations are temporarily paused by Boss Admin..."
-                    class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-800 focus:outline-none focus:border-purple-500" />
-                </div>
-              </div>
-
-              <!-- Card D: Trip Manager Sub-Tab Permissions (Boss Role Governance) -->
-              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5">
-                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                  <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                      <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                      <h5 class="font-extrabold text-sm text-slate-900">4. Trip Manager Modules Visibility</h5>
-                      <p class="text-[11px] text-slate-500">Choose which admin tabs regular Trip Managers can access</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5 text-[11px]">
-                    <button type="button" onclick="toggleAllBossAdminModules(true)" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold hover:bg-emerald-100 cursor-pointer">Enable All</button>
-                    <button type="button" onclick="toggleAllBossAdminModules(false)" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 cursor-pointer">Minimal</button>
-                  </div>
-                </div>
-
-                <div id="bcAdminModulesChecklist" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                  <!-- Populated dynamically by renderBossCustomizerUI() -->
-                </div>
-              </div>
-            </div>
-
-            <!-- Row 3: Config JSON Backup & Portability -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div class="flex items-center gap-2.5">
-                <i data-lucide="file-json" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-                <span class="font-bold text-slate-700">Export or import your entire Boss App Studio theme &amp; permission preset JSON across deployments.</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="exportBossCustomizationJson()"
-                  class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold flex items-center gap-1 transition cursor-pointer">
-                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                  <span>Export Config JSON</span>
-                </button>
-                <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center gap-1 transition cursor-pointer">
-                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                  <span>Import JSON</span>
-                  <input type="file" accept=".json" onchange="importBossCustomizationJson(event)" class="hidden" />
-                </label>
               </div>
             </div>
           </div>
@@ -14223,79 +13836,14 @@
       return String(str || '').replace(/\D/g, '').slice(-10);
     }
 
-    const DEFAULT_GLOBAL_APP_CONFIG = {
-      brandPrimary: 'TripPay',
-      brandAccent: 'Manager',
-      heroBadgeText: 'Official Trip Management Portal • PDF Boarding Pass Ready',
-      currencyCode: 'INR',
-      globalLogoUrl: '',
-      showGlobalNotice: false,
-      noticeText: '',
-      noticeStyle: 'indigo',
-      themePreset: 'trippy',
-      accentColor: '#059669',
-      wallpaperUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80',
-      wallpaperOpacity: 4,
-      glassBlur: 20,
-      showOrbs: true,
-      enableAnimations: true,
-      showHoloStrip: true,
-      allowRegistrations: true,
-      closedMessage: 'Registrations are temporarily paused by Boss Admin for maintenance.',
-      showBalanceMode: true,
-      showParticipantPortal: true,
-      showAiButton: true,
-      showSosButton: true,
-      showInstallBtn: true,
-      enabledAdminModules: ['analytics', 'reports', 'vendors', 'lostfound', 'checkin', 'access-codes', 'gps', 'railway', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications', 'command-center']
-    };
-
-    const BOSS_ADMIN_MODULES_META = [
-      { key: 'analytics', label: 'Analytics' },
-      { key: 'reports', label: 'Reports' },
-      { key: 'vendors', label: 'Hotels & Vendors' },
-      { key: 'lostfound', label: 'Lost & Found' },
-      { key: 'checkin', label: 'QR Check-In' },
-      { key: 'access-codes', label: 'Access Codes' },
-      { key: 'gps', label: 'Vehicle GPS' },
-      { key: 'railway', label: 'Railway & Seats' },
-      { key: 'audit-logs', label: 'Audit Logs' },
-      { key: 'expenses', label: 'Expenses' },
-      { key: 'itinerary', label: 'Itinerary' },
-      { key: 'contacts', label: 'Crew Helpline' },
-      { key: 'notifications', label: 'Broadcasts' },
-      { key: 'command-center', label: 'AI Command Suite' }
-    ];
-
-    const BOSS_WALLPAPER_PRESETS = {
-      mountains: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80',
-      ocean: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80',
-      aurora: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1920&q=80',
-      none: ''
-    };
-
-    let globalAppConfig = (() => {
-      try {
-        const cached = localStorage.getItem('trippay_global_customization');
-        if (cached) return { ...DEFAULT_GLOBAL_APP_CONFIG, ...JSON.parse(cached) };
-      } catch (e) { }
-      return { ...DEFAULT_GLOBAL_APP_CONFIG };
-    })();
-
     function formatINR(val) {
       const num = Number(val);
       const safe = (!Number.isFinite(num)) ? 0 : num;
-      const cur = (globalAppConfig && globalAppConfig.currencyCode) || 'INR';
-      const locale = cur === 'INR' ? 'en-IN' : 'en-US';
-      try {
-        return new Intl.NumberFormat(locale, {
-          style: 'currency',
-          currency: cur,
-          maximumFractionDigits: 0
-        }).format(safe);
-      } catch (e) {
-        return '₹' + Math.round(safe).toLocaleString('en-IN');
-      }
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0
+      }).format(safe);
     }
 
     function escapeHtml(str) {
@@ -14803,22 +14351,6 @@
         }
       }, (err) => console.error('Boss security sync error:', err));
 
-      // 0b. Real-Time Global Boss App Customization Listener (Applies across all trips & users)
-      const globalCustRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', 'global_app_customization');
-      onSnapshot(globalCustRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          globalAppConfig = { ...DEFAULT_GLOBAL_APP_CONFIG, ...data };
-          try {
-            localStorage.setItem('trippay_global_customization', JSON.stringify(globalAppConfig));
-          } catch (e) { }
-          applyGlobalAppCustomization();
-          if (isBossRole() && activeBossDashboardTab === 'customizer') {
-            renderBossCustomizerUI();
-          }
-        }
-      }, (err) => console.warn('Global customization sync error:', err));
-
       // 1. Trips Master Listener
       const tripsCol = collection(db, 'artifacts', appId, 'public', 'data', 'trips_master');
       unsubTrips = onSnapshot(tripsCol, async (snap) => {
@@ -15055,13 +14587,9 @@
     // CUSTOM LOGO & UI APPLICATION
     // =========================================================================
     function getActiveLogoUrl() {
-      if (tripConfig.customLogoUrl && tripConfig.customLogoUrl.trim() && tripConfig.customLogoUrl.trim() !== DEFAULT_LOGO_URL) {
-        return tripConfig.customLogoUrl.trim();
-      }
-      if (globalAppConfig && globalAppConfig.globalLogoUrl && globalAppConfig.globalLogoUrl.trim()) {
-        return globalAppConfig.globalLogoUrl.trim();
-      }
-      return DEFAULT_LOGO_URL;
+      return (tripConfig.customLogoUrl && tripConfig.customLogoUrl.trim())
+        ? tripConfig.customLogoUrl.trim()
+        : DEFAULT_LOGO_URL;
     }
 
     function applyLogoAcrossApp() {
@@ -15382,18 +14910,16 @@
       }
 
       // Check if registration closed or seat capacity reached
-      const isBossPaused = globalAppConfig && globalAppConfig.allowRegistrations === false;
       const isClosedStatus = ['Completed', 'Cancelled', 'Archived'].includes(st);
       const isFull = maxLimit > 0 && currentCount >= maxLimit;
       const closedBanner = document.getElementById('tripRegistrationClosedBanner');
       const closedReason = document.getElementById('tripRegistrationClosedReason');
       const submitBtn = document.getElementById('btnSubmitNewPay');
 
-      if (isBossPaused || isClosedStatus || isDeadlinePassed || isFull) {
+      if (isClosedStatus || isDeadlinePassed || isFull) {
         if (closedBanner) closedBanner.classList.remove('hidden');
         let reason = 'Registrations are closed for this trip.';
-        if (isBossPaused) reason = globalAppConfig.closedMessage || 'Registrations are temporarily paused by Boss Admin.';
-        else if (isClosedStatus) reason = `Registrations are closed because this trip is marked as ${st}.`;
+        if (isClosedStatus) reason = `Registrations are closed because this trip is marked as ${st}.`;
         else if (isDeadlinePassed) reason = `Registrations are closed: The registration deadline has passed.`;
         else if (isFull) reason = `Registrations are closed: All ${maxLimit} seats are fully booked!`;
 
@@ -18009,10 +17535,6 @@
 
     async function handleStudentFormSubmit(e) {
       e.preventDefault();
-      if (globalAppConfig && globalAppConfig.allowRegistrations === false) {
-        showToast(globalAppConfig.closedMessage || 'Registrations are currently paused by Boss Admin.', 'error');
-        return;
-      }
       const studentName = document.getElementById('inpName').value.trim();
       const department = document.getElementById('inpDept').value.trim() || (tripConfig.departments[0] || 'General');
       const rawPhone = document.getElementById('inpPhone').value.trim();
@@ -19467,11 +18989,6 @@
             roleBadge.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/40';
           }
           if (suiteTitle) suiteTitle.textContent = 'Boss Admin Master Control';
-          // Ensure Boss always sees every manager module
-          BOSS_ADMIN_MODULES_META.forEach(m => {
-            const b = document.getElementById(`subTabBtn-${m.key}`);
-            if (b) b.classList.remove('hidden');
-          });
         } else {
           if (subTabAdmins) subTabAdmins.classList.add('hidden');
           const bannerBossCredBtn = document.getElementById('bannerBossCredBtn');
@@ -19483,17 +19000,6 @@
             roleBadge.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
           }
           if (suiteTitle) suiteTitle.textContent = 'Trip Manager Suite';
-          // Enforce Boss's enabledAdminModules permissions for regular Trip Managers
-          const allowedMods = Array.isArray(globalAppConfig.enabledAdminModules)
-            ? globalAppConfig.enabledAdminModules
-            : DEFAULT_GLOBAL_APP_CONFIG.enabledAdminModules;
-          BOSS_ADMIN_MODULES_META.forEach(m => {
-            const b = document.getElementById(`subTabBtn-${m.key}`);
-            if (b) {
-              if (allowedMods.includes(m.key)) b.classList.remove('hidden');
-              else b.classList.add('hidden');
-            }
-          });
         }
 
         if (emailEl) {
@@ -19602,17 +19108,6 @@
       if (sub === 'admins' && !isBossRole()) {
         showToast('Access Denied: Boss Master Command Center is restricted to Boss Admin only.', 'error');
         sub = 'students';
-      }
-
-      if (!isBossRole() && sub !== 'students') {
-        const allowedMods = Array.isArray(globalAppConfig.enabledAdminModules)
-          ? globalAppConfig.enabledAdminModules
-          : DEFAULT_GLOBAL_APP_CONFIG.enabledAdminModules;
-        const targetMod = NEXT_GEN_SUBTABS.includes(sub) ? 'command-center' : sub;
-        if (!allowedMods.includes(targetMod)) {
-          showToast('This module has been disabled by Boss Admin.', 'warning');
-          sub = 'students';
-        }
       }
 
       const allSubTabs = [...CLASSIC_SUBTABS, ...NEXT_GEN_SUBTABS];
@@ -26186,7 +25681,7 @@ Thank you!`;
         return;
       }
       activeBossDashboardTab = tab;
-      const tabs = ['admins', 'trips', 'payments', 'feedback', 'operations', 'finances', 'security', 'customizer'];
+      const tabs = ['admins', 'trips', 'payments', 'feedback', 'operations', 'finances', 'security'];
 
       tabs.forEach(t => {
         const btn = document.getElementById(`bossSubTabBtn-${t}`);
@@ -26218,8 +25713,12 @@ Thank you!`;
         renderBossFinancesHub();
       } else if (tab === 'security') {
         renderBossSecurityHub();
-      } else if (tab === 'customizer') {
-        renderBossCustomizerUI();
+      } else if (tab === 'operations') {
+        renderBossOperationsHub();
+      } else if (tab === 'finances') {
+        renderBossFinancesHub();
+      } else if (tab === 'security') {
+        renderBossSecurityHub();
       }
 
       if (window.lucide && typeof lucide.createIcons === 'function') {
@@ -40636,428 +40135,6 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
-    // =========================================================================
-    // BOSS PILLAR 8: COMPLETE APP CUSTOMIZER STUDIO ENGINE
-    // =========================================================================
-    function applyGlobalAppCustomization(cfgOverride = null) {
-      const cfg = cfgOverride || globalAppConfig || DEFAULT_GLOBAL_APP_CONFIG;
-      const root = document.documentElement;
-
-      // 1. Visual Theme Preset on Body
-      const validThemes = ['trippy', 'emerald', 'sunset', 'cyber', 'minimal'];
-      validThemes.forEach(t => document.body.classList.remove(`theme-${t}`));
-      const activeTheme = validThemes.includes(cfg.themePreset) ? cfg.themePreset : 'trippy';
-      if (activeTheme !== 'trippy') {
-        document.body.classList.add(`theme-${activeTheme}`);
-      }
-
-      // 2. Motion / Reduced Animations Toggle
-      if (cfg.enableAnimations === false) {
-        document.body.classList.add('tp-no-animations');
-      } else {
-        document.body.classList.remove('tp-no-animations');
-      }
-
-      // 3. CSS Custom Properties (Wallpaper, Opacity, Glass Blur, Accent)
-      const wp = (cfg.wallpaperUrl || '').trim();
-      root.style.setProperty('--tp-bg-image', wp ? `url('${wp.replace(/'/g, "\\'")}')` : 'none');
-      const opPct = Math.max(0, Math.min(35, Number(cfg.wallpaperOpacity ?? 4)));
-      root.style.setProperty('--tp-bg-opacity', String(opPct / 100));
-      const blurPx = Math.max(0, Math.min(28, Number(cfg.glassBlur ?? 20)));
-      root.style.setProperty('--tp-glass-blur', `${blurPx}px`);
-      const accent = (cfg.accentColor || '#059669').trim();
-      root.style.setProperty('--tp-accent-color', accent);
-
-      // 4. Floating Orbs & Top Holo Strip Visibility
-      const orbBox = document.querySelector('.trippy-orb-container');
-      if (orbBox) {
-        orbBox.style.display = cfg.showOrbs === false ? 'none' : '';
-      }
-      document.querySelectorAll('.holo-strip').forEach(el => {
-        el.style.display = cfg.showHoloStrip === false ? 'none' : '';
-      });
-
-      // 5. Brand Name, Accent, Tagline & Meta Theme Color
-      const primaryEl = document.getElementById('headerBrandPrimary');
-      const accentEl = document.getElementById('headerBrandAccent');
-      const bPrim = (cfg.brandPrimary || 'TripPay').trim();
-      const bAcc = (cfg.brandAccent || '').trim();
-      if (primaryEl) primaryEl.textContent = bPrim;
-      if (accentEl) {
-        accentEl.textContent = bAcc;
-        accentEl.style.color = accent;
-      }
-      document.title = `${bPrim}${bAcc ? ' ' + bAcc : ''} — Student Trip Payment & Access Manager`;
-
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', accent);
-
-      const heroBadgeEl = document.getElementById('heroPortalBadgeText');
-      if (heroBadgeEl && cfg.heroBadgeText) {
-        heroBadgeEl.textContent = cfg.heroBadgeText;
-      }
-
-      // 6. Global Custom Announcement / Notice Banner
-      const noticeBanner = document.getElementById('bossGlobalNoticeBanner');
-      const noticeTextEl = document.getElementById('bossGlobalNoticeText');
-      const noticeIconEl = document.getElementById('bossGlobalNoticeIconWrap');
-      if (noticeBanner && noticeTextEl) {
-        if (cfg.showGlobalNotice && (cfg.noticeText || '').trim()) {
-          const styleMap = {
-            indigo: { wrap: 'mb-4 rounded-2xl p-3.5 border shadow-xs flex items-center justify-between gap-3 bg-indigo-50/90 border-indigo-200 text-indigo-950', icon: 'w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-indigo-600 text-white' },
-            emerald: { wrap: 'mb-4 rounded-2xl p-3.5 border shadow-xs flex items-center justify-between gap-3 bg-emerald-50/90 border-emerald-200 text-emerald-950', icon: 'w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-emerald-600 text-white' },
-            amber: { wrap: 'mb-4 rounded-2xl p-3.5 border shadow-xs flex items-center justify-between gap-3 bg-amber-50/90 border-amber-300 text-amber-950', icon: 'w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-amber-500 text-white' },
-            rose: { wrap: 'mb-4 rounded-2xl p-3.5 border shadow-xs flex items-center justify-between gap-3 bg-rose-50/90 border-rose-300 text-rose-950', icon: 'w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-rose-600 text-white' }
-          };
-          const st = styleMap[cfg.noticeStyle] || styleMap.indigo;
-          noticeBanner.className = st.wrap;
-          if (noticeIconEl) noticeIconEl.className = st.icon;
-          noticeTextEl.textContent = cfg.noticeText.trim();
-        } else {
-          noticeBanner.classList.add('hidden');
-        }
-      }
-
-      // 7. Public Portal Feature Switches
-      const portalTab = document.getElementById('userTabBtn-portal');
-      if (portalTab) {
-        if (cfg.showParticipantPortal === false) portalTab.classList.add('hidden');
-        else portalTab.classList.remove('hidden');
-      }
-
-      const balBtn = document.getElementById('modeBtn-balance');
-      if (balBtn) {
-        if (cfg.showBalanceMode === false) {
-          balBtn.classList.add('hidden');
-          if (typeof currentPaymentMode !== 'undefined' && currentPaymentMode === 'balance') {
-            switchPaymentMode('new');
-          }
-        } else {
-          balBtn.classList.remove('hidden');
-        }
-      }
-
-      const aiBtn = document.getElementById('tripAiBotFloatingBtnContainer');
-      if (aiBtn) {
-        if (cfg.showAiButton === false) aiBtn.classList.add('hidden');
-        else aiBtn.classList.remove('hidden');
-      }
-
-      const sosBtn = document.getElementById('floatingSosBtn');
-      if (sosBtn) {
-        if (cfg.showSosButton === false) sosBtn.classList.add('hidden');
-        else sosBtn.classList.remove('hidden');
-      }
-
-      const installBtn = document.getElementById('pwaInstallHeaderBtn');
-      if (installBtn) {
-        if (cfg.showInstallBtn === false) installBtn.classList.add('hidden');
-        else installBtn.classList.remove('hidden');
-      }
-
-      // 8. Refresh Logo, Currency Amounts, Capacity Lock & Admin Module Access
-      if (typeof applyLogoAcrossApp === 'function') applyLogoAcrossApp();
-      if (typeof syncPaymentCapacityUI === 'function') syncPaymentCapacityUI();
-      if (typeof updateAdminUIState === 'function') updateAdminUIState();
-      if (isAdminLoggedIn && typeof renderDashboard === 'function') {
-        renderKPIs();
-        renderDashboard();
-      }
-      if (typeof updateBossGlobalKPIs === 'function' && isBossRole()) {
-        updateBossGlobalKPIs();
-      }
-    }
-
-    function renderBossCustomizerUI() {
-      if (!isBossRole()) return;
-      const cfg = globalAppConfig || DEFAULT_GLOBAL_APP_CONFIG;
-
-      const setVal = (id, v) => {
-        const el = document.getElementById(id);
-        if (el) el.value = v ?? '';
-      };
-      const setChk = (id, v) => {
-        const el = document.getElementById(id);
-        if (el) el.checked = Boolean(v);
-      };
-
-      setVal('bcBrandPrimary', cfg.brandPrimary || 'TripPay');
-      setVal('bcBrandAccent', cfg.brandAccent ?? 'Manager');
-      setVal('bcHeroBadgeText', cfg.heroBadgeText || '');
-      setVal('bcCurrencyCode', cfg.currencyCode || 'INR');
-      setVal('bcGlobalLogoUrl', cfg.globalLogoUrl || '');
-      const logoPrev = document.getElementById('bcGlobalLogoPreview');
-      if (logoPrev) logoPrev.src = (cfg.globalLogoUrl && cfg.globalLogoUrl.trim()) ? cfg.globalLogoUrl.trim() : DEFAULT_LOGO_URL;
-
-      setChk('bcShowGlobalNotice', cfg.showGlobalNotice);
-      setVal('bcNoticeText', cfg.noticeText || '');
-      setVal('bcNoticeStyle', cfg.noticeStyle || 'indigo');
-
-      setVal('bcAccentColor', cfg.accentColor || '#059669');
-      setVal('bcWallpaperUrl', cfg.wallpaperUrl || '');
-      setVal('bcWallpaperOpacity', cfg.wallpaperOpacity ?? 4);
-      const opLbl = document.getElementById('bcWallpaperOpacityVal');
-      if (opLbl) opLbl.textContent = `${cfg.wallpaperOpacity ?? 4}%`;
-
-      setVal('bcGlassBlur', cfg.glassBlur ?? 20);
-      const blurLbl = document.getElementById('bcGlassBlurVal');
-      if (blurLbl) blurLbl.textContent = `${cfg.glassBlur ?? 20}px`;
-
-      setChk('bcShowOrbs', cfg.showOrbs !== false);
-      setChk('bcEnableAnimations', cfg.enableAnimations !== false);
-      setChk('bcShowHoloStrip', cfg.showHoloStrip !== false);
-
-      setChk('bcAllowRegistrations', cfg.allowRegistrations !== false);
-      setVal('bcClosedMessage', cfg.closedMessage || '');
-      setChk('bcShowBalanceMode', cfg.showBalanceMode !== false);
-      setChk('bcShowParticipantPortal', cfg.showParticipantPortal !== false);
-      setChk('bcShowAiButton', cfg.showAiButton !== false);
-      setChk('bcShowSosButton', cfg.showSosButton !== false);
-      setChk('bcShowInstallBtn', cfg.showInstallBtn !== false);
-
-      // Highlight active theme button
-      ['trippy', 'emerald', 'sunset', 'cyber', 'minimal'].forEach(t => {
-        const btn = document.getElementById(`bcThemeBtn-${t}`);
-        if (!btn) return;
-        if ((cfg.themePreset || 'trippy') === t) {
-          btn.className = 'px-3 py-2 rounded-xl border-2 border-purple-600 bg-purple-50 text-purple-900 font-extrabold text-left flex items-center gap-2 shadow-2xs transition cursor-pointer';
-        } else {
-          btn.className = 'px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-slate-700 font-bold text-left flex items-center gap-2 transition cursor-pointer';
-        }
-      });
-
-      // Render Manager Modules Checklist
-      const modsContainer = document.getElementById('bcAdminModulesChecklist');
-      if (modsContainer) {
-        const enabled = Array.isArray(cfg.enabledAdminModules)
-          ? cfg.enabledAdminModules
-          : DEFAULT_GLOBAL_APP_CONFIG.enabledAdminModules;
-        modsContainer.innerHTML = BOSS_ADMIN_MODULES_META.map(m => `
-          <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 hover:bg-purple-50/50 border border-slate-200 cursor-pointer transition">
-            <span class="font-bold text-slate-700 truncate">${escapeHtml(m.label)}</span>
-            <input type="checkbox" class="bc-admin-mod-chk w-4 h-4 accent-purple-600 rounded shrink-0" value="${escapeHtml(m.key)}"
-              ${enabled.includes(m.key) ? 'checked' : ''} onchange="previewBossAppCustomization()" />
-          </label>
-        `).join('');
-      }
-
-      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
-    }
-
-    function readBossCustomizerFormState() {
-      const getVal = (id, fb = '') => {
-        const el = document.getElementById(id);
-        return el ? el.value : fb;
-      };
-      const getChk = (id, fb = true) => {
-        const el = document.getElementById(id);
-        return el ? el.checked : fb;
-      };
-      const modChks = Array.from(document.querySelectorAll('.bc-admin-mod-chk'));
-      const enabledMods = modChks.length > 0
-        ? modChks.filter(c => c.checked).map(c => c.value)
-        : (globalAppConfig.enabledAdminModules || DEFAULT_GLOBAL_APP_CONFIG.enabledAdminModules);
-
-      return {
-        ...globalAppConfig,
-        brandPrimary: getVal('bcBrandPrimary', 'TripPay').trim() || 'TripPay',
-        brandAccent: getVal('bcBrandAccent', 'Manager').trim(),
-        heroBadgeText: getVal('bcHeroBadgeText', DEFAULT_GLOBAL_APP_CONFIG.heroBadgeText).trim(),
-        currencyCode: getVal('bcCurrencyCode', 'INR'),
-        globalLogoUrl: getVal('bcGlobalLogoUrl', '').trim(),
-        showGlobalNotice: getChk('bcShowGlobalNotice', false),
-        noticeText: getVal('bcNoticeText', '').trim(),
-        noticeStyle: getVal('bcNoticeStyle', 'indigo'),
-        accentColor: getVal('bcAccentColor', '#059669'),
-        wallpaperUrl: getVal('bcWallpaperUrl', '').trim(),
-        wallpaperOpacity: Number(getVal('bcWallpaperOpacity', 4)),
-        glassBlur: Number(getVal('bcGlassBlur', 20)),
-        showOrbs: getChk('bcShowOrbs', true),
-        enableAnimations: getChk('bcEnableAnimations', true),
-        showHoloStrip: getChk('bcShowHoloStrip', true),
-        allowRegistrations: getChk('bcAllowRegistrations', true),
-        closedMessage: getVal('bcClosedMessage', DEFAULT_GLOBAL_APP_CONFIG.closedMessage).trim(),
-        showBalanceMode: getChk('bcShowBalanceMode', true),
-        showParticipantPortal: getChk('bcShowParticipantPortal', true),
-        showAiButton: getChk('bcShowAiButton', true),
-        showSosButton: getChk('bcShowSosButton', true),
-        showInstallBtn: getChk('bcShowInstallBtn', true),
-        enabledAdminModules: enabledMods
-      };
-    }
-
-    function previewBossAppCustomization() {
-      if (!isBossRole()) return;
-      globalAppConfig = readBossCustomizerFormState();
-      const opLbl = document.getElementById('bcWallpaperOpacityVal');
-      if (opLbl) opLbl.textContent = `${globalAppConfig.wallpaperOpacity}%`;
-      const blurLbl = document.getElementById('bcGlassBlurVal');
-      if (blurLbl) blurLbl.textContent = `${globalAppConfig.glassBlur}px`;
-      const logoPrev = document.getElementById('bcGlobalLogoPreview');
-      if (logoPrev) {
-        logoPrev.src = globalAppConfig.globalLogoUrl ? globalAppConfig.globalLogoUrl : DEFAULT_LOGO_URL;
-      }
-      applyGlobalAppCustomization(globalAppConfig);
-    }
-
-    function setBossThemePreset(preset) {
-      if (!isBossRole()) return;
-      globalAppConfig.themePreset = preset;
-      applyGlobalAppCustomization(globalAppConfig);
-      renderBossCustomizerUI();
-      showToast(`Previewing "${preset}" theme! Click Save & Publish to apply globally.`, 'info');
-    }
-
-    function setBossAccentColor(hex) {
-      if (!isBossRole()) return;
-      const inp = document.getElementById('bcAccentColor');
-      if (inp) inp.value = hex;
-      previewBossAppCustomization();
-    }
-
-    function setBossWallpaperPreset(key) {
-      if (!isBossRole()) return;
-      const url = BOSS_WALLPAPER_PRESETS[key] !== undefined ? BOSS_WALLPAPER_PRESETS[key] : BOSS_WALLPAPER_PRESETS.mountains;
-      const inp = document.getElementById('bcWallpaperUrl');
-      if (inp) inp.value = url;
-      previewBossAppCustomization();
-    }
-
-    function handleBossWallpaperUpload(event) {
-      if (!isBossRole()) return;
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement('canvas');
-          const maxDim = 1280;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim) {
-            h = Math.round((h * maxDim) / w);
-            w = maxDim;
-          }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const compressed = canvas.toDataURL('image/jpeg', 0.78);
-          const inp = document.getElementById('bcWallpaperUrl');
-          if (inp) inp.value = compressed;
-          previewBossAppCustomization();
-          showToast('Custom wallpaper uploaded! Click Save & Publish to apply.', 'success');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handleBossGlobalLogoUpload(event) {
-      if (!isBossRole()) return;
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement('canvas');
-          const maxDim = 160;
-          let w = img.width;
-          let h = img.height;
-          if (w > h) {
-            if (w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          } else {
-            if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
-          }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const compressed = canvas.toDataURL('image/png', 0.85);
-          const inp = document.getElementById('bcGlobalLogoUrl');
-          if (inp) inp.value = compressed;
-          previewBossAppCustomization();
-          showToast('Platform logo updated! Click Save & Publish.', 'success');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function toggleAllBossAdminModules(enableAll) {
-      if (!isBossRole()) return;
-      const minimalMods = ['checkin', 'expenses', 'itinerary', 'contacts'];
-      document.querySelectorAll('.bc-admin-mod-chk').forEach(chk => {
-        chk.checked = enableAll ? true : minimalMods.includes(chk.value);
-      });
-      previewBossAppCustomization();
-    }
-
-    async function saveBossAppCustomization() {
-      if (!isBossRole()) {
-        showToast('Access Denied: Only Boss Admin can publish global platform customizations.', 'error');
-        return;
-      }
-      globalAppConfig = {
-        ...readBossCustomizerFormState(),
-        updatedAt: Date.now(),
-        updatedBy: currentAdminUser?.email || 'boss'
-      };
-      try {
-        localStorage.setItem('trippay_global_customization', JSON.stringify(globalAppConfig));
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', 'global_app_customization'), globalAppConfig, { merge: true });
-        applyGlobalAppCustomization(globalAppConfig);
-        logSecurityEvent('BOSS_APP_CUSTOMIZATION', globalAppConfig.updatedBy, `Updated global theme (${globalAppConfig.themePreset}), brand (${globalAppConfig.brandPrimary}), and module rules.`);
-        showToast('Boss App Studio settings saved & published globally! 🎨✅', 'success');
-      } catch (e) {
-        console.error('Error saving Boss customization:', e);
-        showToast('Saved locally; cloud sync error occurred.', 'warning');
-      }
-    }
-
-    async function resetBossAppCustomization() {
-      if (!isBossRole()) return;
-      globalAppConfig = { ...DEFAULT_GLOBAL_APP_CONFIG, updatedAt: Date.now(), updatedBy: currentAdminUser?.email || 'boss' };
-      try {
-        localStorage.setItem('trippay_global_customization', JSON.stringify(globalAppConfig));
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', 'global_app_customization'), globalAppConfig);
-      } catch (e) { }
-      applyGlobalAppCustomization(globalAppConfig);
-      renderBossCustomizerUI();
-      showToast('App customization reset to factory defaults!', 'info');
-    }
-
-    function exportBossCustomizationJson() {
-      if (!isBossRole()) return;
-      const data = readBossCustomizerFormState();
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `TripPay_Boss_Customization_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      showToast('Customization preset exported to JSON!', 'success');
-    }
-
-    function importBossCustomizationJson(event) {
-      if (!isBossRole()) return;
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
-          globalAppConfig = { ...DEFAULT_GLOBAL_APP_CONFIG, ...parsed };
-          applyGlobalAppCustomization(globalAppConfig);
-          renderBossCustomizerUI();
-          showToast('Preset imported! Click Save & Publish to apply globally.', 'success');
-        } catch (err) {
-          showToast('Invalid customization JSON file.', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
-
     function renderBossLoginHistoryTable() {
       if (!isBossRole()) return;
       const tbody = document.getElementById('bossLoginHistoryTableBody');
@@ -45737,7 +44814,6 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
 
     function initApp() {
       handleInitialUrlRouting();
-      applyGlobalAppCustomization();
       applyTripConfigToUI();
       selectPaymentPreset('advance');
       updateDynamicUpiLinks();
@@ -46351,19 +45427,6 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       renderVisualCoachMapView,
       resendNotification,
       resetCustomLogoToDefault,
-      applyGlobalAppCustomization,
-      renderBossCustomizerUI,
-      previewBossAppCustomization,
-      saveBossAppCustomization,
-      resetBossAppCustomization,
-      setBossThemePreset,
-      setBossAccentColor,
-      setBossWallpaperPreset,
-      handleBossWallpaperUpload,
-      handleBossGlobalLogoUpload,
-      toggleAllBossAdminModules,
-      exportBossCustomizationJson,
-      importBossCustomizationJson,
       resetReceiptView,
       resetSimulationParameters,
       resetTimelineDateFilter,
