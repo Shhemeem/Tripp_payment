@@ -1943,144 +1943,159 @@
         </div>
       </div>
 
-      <!-- Manager Sub-Tabs Navigation (Swipeable on mobile, Wrapped Dock on Desktop) -->
-      <div id="adminSubTabs"
-        class="bg-white/95 backdrop-blur-md p-2 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-1.5 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar">
-        <button onclick="switchManagerSubTab('students')" id="subTabBtn-students"
-          class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-xs cursor-pointer">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          <span>Students</span>
-          <span id="subTabBadgeStudents"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-white text-emerald-800 font-extrabold">0</span>
-        </button>
+      <!-- Admin Application Menu Bar -->
+      <nav id="adminSubTabs" aria-label="Admin Menu Bar"
+        class="bg-white/95 backdrop-blur-md px-2.5 py-2 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-2 relative z-20">
+        <!-- Left: Menu Bar Items & Dropdown Menus -->
+        <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <!-- Direct Menu Item: Students -->
+          <button type="button" onclick="switchManagerSubTab('students'); closeAllAdminMenus();" id="subTabBtn-students"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm cursor-pointer">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Students</span>
+            <span id="subTabBadgeStudents"
+              class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-white text-emerald-800 font-extrabold">0</span>
+          </button>
 
-        <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS -->
-        <button onclick="switchManagerSubTab('analytics')" id="subTabBtn-analytics"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
-          <span>Analytics</span>
-          <span id="subTabBadgeAnalytics"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold">Live</span>
-        </button>
+          <!-- Menu 1: Finance & Docs -->
+          <div class="relative admin-menu-group" data-menu="finance">
+            <button type="button" onclick="toggleAdminMenu('finance', event)" id="adminMenuTrigger-finance"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-700 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
+              <span>Finance &amp; Docs</span>
+              <i data-lucide="chevron-down" id="adminMenuChevron-finance" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-150"></i>
+            </button>
+            <div id="adminMenuPanel-finance"
+              class="hidden absolute left-0 top-full mt-1.5 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 z-50 space-y-1">
+              <p class="px-3 pt-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Financials &amp; Analytics</p>
+              <button type="button" onclick="switchManagerSubTab('analytics')" id="subTabBtn-analytics"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i><span>Analytics Dashboard</span></span>
+                <span id="subTabBadgeAnalytics" class="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold">Live</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('reports')" id="subTabBtn-reports"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 text-sky-600"></i><span>Reports Hub</span></span>
+                <span id="subTabBadgeReports" class="px-1.5 py-0.2 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">14</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('expenses')" id="subTabBtn-expenses"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="receipt" class="w-4 h-4 text-emerald-600"></i><span>Trip Expenses</span></span>
+                <span id="subTabBadgeExpenses" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
+              </button>
+            </div>
+          </div>
 
-        <!-- SUB-TAB BUTTON: MASTER REPORTS & EXPORTS -->
-        <button onclick="switchManagerSubTab('reports')" id="subTabBtn-reports"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="file-text" class="w-4 h-4 text-sky-600"></i>
-          <span>Reports</span>
-          <span id="subTabBadgeReports"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">10</span>
-        </button>
+          <!-- Menu 2: Logistics & Field -->
+          <div class="relative admin-menu-group" data-menu="operations">
+            <button type="button" onclick="toggleAdminMenu('operations', event)" id="adminMenuTrigger-operations"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-700 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+              <i data-lucide="compass" class="w-4 h-4 text-teal-600"></i>
+              <span>Logistics &amp; Field</span>
+              <i data-lucide="chevron-down" id="adminMenuChevron-operations" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-150"></i>
+            </button>
+            <div id="adminMenuPanel-operations"
+              class="hidden absolute left-0 top-full mt-1.5 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 z-50 space-y-1">
+              <p class="px-3 pt-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Check-In, Stay &amp; Transit</p>
+              <button type="button" onclick="switchManagerSubTab('checkin')" id="subTabBtn-checkin"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i><span>QR Check-In</span></span>
+                <span id="subTabBadgeCheckin" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">0/0</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('access-codes')" id="subTabBtn-access-codes"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="key" class="w-4 h-4 text-indigo-600"></i><span>Access Codes</span></span>
+                <span id="subTabBadgeCodes" class="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold">0</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('railway')" id="subTabBtn-railway"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="train" class="w-4 h-4 text-amber-600"></i><span>Railway &amp; Seats</span></span>
+                <span id="subTabBadgeRailway" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold">0</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('vendors')" id="subTabBtn-vendors"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="building" class="w-4 h-4 text-teal-600"></i><span>Hotels &amp; Vendors</span></span>
+                <span id="subTabBadgeVendors" class="px-1.5 py-0.2 rounded-full text-[10px] bg-teal-100 text-teal-800 font-extrabold">0</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('gps')" id="subTabBtn-gps"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="navigation" class="w-4 h-4 text-emerald-600"></i><span>Vehicle GPS</span></span>
+                <span id="subTabBadgeGps" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-600 font-extrabold">Live</span>
+              </button>
+            </div>
+          </div>
 
-        <!-- SUB-TAB BUTTON: HOTELS & VENDORS -->
-        <button onclick="switchManagerSubTab('vendors')" id="subTabBtn-vendors"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="building" class="w-4 h-4 text-teal-600"></i>
-          <span>Hotels & Vendors</span>
-          <span id="subTabBadgeVendors"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-teal-100 text-teal-800 font-extrabold">0</span>
-        </button>
+          <!-- Menu 3: Trip Content -->
+          <div class="relative admin-menu-group" data-menu="content">
+            <button type="button" onclick="toggleAdminMenu('content', event)" id="adminMenuTrigger-content"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-700 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+              <i data-lucide="calendar" class="w-4 h-4 text-amber-600"></i>
+              <span>Trip Content</span>
+              <i data-lucide="chevron-down" id="adminMenuChevron-content" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-150"></i>
+            </button>
+            <div id="adminMenuPanel-content"
+              class="hidden absolute right-0 sm:left-0 top-full mt-1.5 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 z-50 space-y-1">
+              <p class="px-3 pt-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Schedule, Support &amp; Alerts</p>
+              <button type="button" onclick="switchManagerSubTab('itinerary')" id="subTabBtn-itinerary"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="map" class="w-4 h-4 text-emerald-600"></i><span>Itinerary &amp; Schedule</span></span>
+                <span id="subTabBadgeItinerary" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('contacts')" id="subTabBtn-contacts"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="phone-call" class="w-4 h-4 text-sky-600"></i><span>Crew Helpline</span></span>
+                <span id="subTabBadgeContacts" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('notifications')" id="subTabBtn-notifications"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i><span>Broadcasts</span></span>
+                <span id="subTabBadgeNotifications" class="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-extrabold">0</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('lostfound')" id="subTabBtn-lostfound"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="help-circle" class="w-4 h-4 text-amber-600"></i><span>Lost &amp; Found</span></span>
+                <span id="subTabBadgeLostFound" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold">0</span>
+              </button>
+            </div>
+          </div>
 
-        <!-- SUB-TAB BUTTON: LOST & FOUND -->
-        <button onclick="switchManagerSubTab('lostfound')" id="subTabBtn-lostfound"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="help-circle" class="w-4 h-4 text-amber-600"></i>
-          <span>Lost & Found</span>
-          <span id="subTabBadgeLostFound"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold">0</span>
-        </button>
+          <!-- Menu 4: System & AI -->
+          <div class="relative admin-menu-group" data-menu="system">
+            <button type="button" onclick="toggleAdminMenu('system', event)" id="adminMenuTrigger-system"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-700 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+              <i data-lucide="shield-check" class="w-4 h-4 text-purple-600"></i>
+              <span>System &amp; AI</span>
+              <i data-lucide="chevron-down" id="adminMenuChevron-system" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-150"></i>
+            </button>
+            <div id="adminMenuPanel-system"
+              class="hidden absolute right-0 sm:left-0 top-full mt-1.5 w-68 bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 z-50 space-y-1">
+              <p class="px-3 pt-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Security, Governance &amp; AI</p>
+              <button type="button" onclick="switchManagerSubTab('audit-logs')" id="subTabBtn-audit-logs"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4 text-slate-600"></i><span>Audit Logs</span></span>
+                <span id="subTabBadgeLogs" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('admins')" id="subTabBtn-admins"
+                class="hidden w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-purple-700 hover:bg-purple-50 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="crown" class="w-4 h-4 text-purple-600"></i><span>Boss Master Control</span></span>
+                <span id="subTabBadgePendingAdmins" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold hidden">0 pending</span>
+              </button>
+              <button type="button" onclick="switchManagerSubTab('command-center')" id="subTabBtn-command-center"
+                class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition bg-slate-900 text-emerald-400 hover:bg-slate-800 cursor-pointer">
+                <span class="flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i><span>AI Command Suite</span></span>
+                <span id="subTabBadgeCommandCenter" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold border border-emerald-500/30">Next-Gen</span>
+              </button>
+            </div>
+          </div>
+        </div>
 
-        <button onclick="switchManagerSubTab('checkin')" id="subTabBtn-checkin"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i>
-          <span>QR Check-In</span>
-          <span id="subTabBadgeCheckin"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">0/0</span>
-        </button>
-
-        <button onclick="switchManagerSubTab('access-codes')" id="subTabBtn-access-codes"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="key" class="w-4 h-4"></i>
-          <span>Access Codes</span>
-          <span id="subTabBadgeCodes"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold">0</span>
-        </button>
-
-        <!-- SUB-TAB BUTTON: LIVE GPS TRIP TRACKING -->
-        <button onclick="switchManagerSubTab('gps')" id="subTabBtn-gps"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="navigation" class="w-4 h-4 text-emerald-600"></i>
-          <span>Vehicle GPS</span>
-          <span id="subTabBadgeGps"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-600 font-extrabold">Live</span>
-        </button>
-
-        <button onclick="switchManagerSubTab('railway')" id="subTabBtn-railway"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="train" class="w-4 h-4 text-amber-600"></i>
-          <span>Railway & Seats</span>
-          <span id="subTabBadgeRailway"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold">0</span>
-        </button>
-
-        <!-- Boss Admin Only: Trip Managers & Approvals -->
-        <button onclick="switchManagerSubTab('admins')" id="subTabBtn-admins"
-          class="hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-purple-700 hover:bg-purple-50 shadow-2xs cursor-pointer">
-          <i data-lucide="crown" class="w-4 h-4 text-purple-600"></i>
-          <span>Boss Admins</span>
-          <span id="subTabBadgePendingAdmins"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold hidden">0 pending</span>
-        </button>
-
-        <button onclick="switchManagerSubTab('audit-logs')" id="subTabBtn-audit-logs"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="shield-alert" class="w-4 h-4"></i>
-          <span>Audit Logs</span>
-          <span id="subTabBadgeLogs"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
-        </button>
-
-        <button onclick="switchManagerSubTab('expenses')" id="subTabBtn-expenses"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="receipt" class="w-4 h-4"></i>
-          <span>Expenses</span>
-          <span id="subTabBadgeExpenses"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
-        </button>
-
-        <button onclick="switchManagerSubTab('itinerary')" id="subTabBtn-itinerary"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="map" class="w-4 h-4"></i>
-          <span>Itinerary</span>
-          <span id="subTabBadgeItinerary"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
-        </button>
-
-        <button onclick="switchManagerSubTab('contacts')" id="subTabBtn-contacts"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="phone-call" class="w-4 h-4"></i>
-          <span>Crew Helpline</span>
-          <span id="subTabBadgeContacts"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
-        </button>
-
-        <button onclick="switchManagerSubTab('notifications')" id="subTabBtn-notifications"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
-          <i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i>
-          <span>Broadcasts</span>
-          <span id="subTabBadgeNotifications"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-800 font-extrabold">0</span>
-        </button>
-
-        <!-- SUB-TAB BUTTON: AI COMMAND SUITE & FUTURISTIC HUB (Next-Gen) -->
-        <button onclick="switchManagerSubTab('command-center')" id="subTabBtn-command-center"
-          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-slate-900 border border-slate-700 text-emerald-400 hover:text-emerald-300 shadow-2xs cursor-pointer">
-          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
-          <span>AI Command</span>
-          <span id="subTabBadgeCommandCenter"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold border border-emerald-500/30">Next-Gen</span>
-        </button>
-      </div>
+        <!-- Right: Active View Indicator Pill -->
+        <div class="hidden md:flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active View:</span>
+          <span id="adminActiveSectionLabel" class="font-extrabold text-slate-800">Students</span>
+        </div>
+      </nav>
 
       <!-- Next-Gen AI Command Suite Module Bar (Only visible when AI Command Suite is active) -->
       <div id="nextGenSuiteNav" class="hidden my-4 p-2.5 rounded-2xl bg-slate-950 border border-slate-800 shadow-xl space-y-2">
@@ -19192,7 +19207,7 @@
         if (isBossRole()) {
           if (subTabAdmins) {
             subTabAdmins.classList.remove('hidden');
-            subTabAdmins.innerHTML = '<i data-lucide="crown" class="w-4 h-4 text-purple-200"></i><span>👑 Boss Master Command Center</span><span id="subTabBadgePendingAdmins" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold hidden">0 pending</span>';
+            subTabAdmins.innerHTML = '<span class="flex items-center gap-2"><i data-lucide="crown" class="w-4 h-4 text-purple-600"></i><span>Boss Master Control</span></span><span id="subTabBadgePendingAdmins" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-800 font-extrabold hidden">0 pending</span>';
           }
           if (bannerBossCredBtn) bannerBossCredBtn.classList.remove('hidden');
           if (roleBadge) {
@@ -19309,8 +19324,62 @@
 
     const NEXT_GEN_SUBTABS = ['command-center', 'risk-radar', 'simulator', 'safety', 'optimizer', 'workflows', 'digital-twin', 'performance'];
     const CLASSIC_SUBTABS = ['students', 'analytics', 'reports', 'vendors', 'lostfound', 'checkin', 'access-codes', 'gps', 'railway', 'admins', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications'];
+    const ADMIN_MENU_GROUPS = {
+      finance: ['analytics', 'reports', 'expenses'],
+      operations: ['checkin', 'access-codes', 'railway', 'vendors', 'gps'],
+      content: ['itinerary', 'contacts', 'notifications', 'lostfound'],
+      system: ['audit-logs', 'admins', ...NEXT_GEN_SUBTABS]
+    };
+    const ADMIN_SUBTAB_LABELS = {
+      students: 'Students & Payments',
+      analytics: 'Analytics Dashboard',
+      reports: 'Reports Hub',
+      expenses: 'Trip Expenses',
+      checkin: 'QR Check-In',
+      'access-codes': 'Access Codes',
+      railway: 'Railway & Seats',
+      vendors: 'Hotels & Vendors',
+      gps: 'Vehicle GPS',
+      itinerary: 'Itinerary & Schedule',
+      contacts: 'Crew Helpline',
+      notifications: 'Broadcasts',
+      lostfound: 'Lost & Found',
+      'audit-logs': 'Audit Logs',
+      admins: 'Boss Master Control',
+      'command-center': 'AI Command Suite',
+      'risk-radar': 'AI Risk Radar',
+      simulator: 'Trip Simulator',
+      safety: 'Safety Hub',
+      optimizer: 'Resource Optimizer',
+      workflows: 'Workflows Engine',
+      'digital-twin': 'Digital Twin',
+      performance: 'Performance Score'
+    };
+
+    function closeAllAdminMenus() {
+      Object.keys(ADMIN_MENU_GROUPS).forEach(key => {
+        const panel = document.getElementById(`adminMenuPanel-${key}`);
+        const chev = document.getElementById(`adminMenuChevron-${key}`);
+        if (panel) panel.classList.add('hidden');
+        if (chev) chev.classList.remove('rotate-180');
+      });
+    }
+
+    function toggleAdminMenu(menuKey, evt) {
+      if (evt) evt.stopPropagation();
+      const targetPanel = document.getElementById(`adminMenuPanel-${menuKey}`);
+      const targetChev = document.getElementById(`adminMenuChevron-${menuKey}`);
+      const wasHidden = !targetPanel || targetPanel.classList.contains('hidden');
+      closeAllAdminMenus();
+      if (targetPanel && wasHidden) {
+        targetPanel.classList.remove('hidden');
+        if (targetChev) targetChev.classList.add('rotate-180');
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      }
+    }
 
     function switchManagerSubTab(sub) {
+      closeAllAdminMenus();
       if (sub === 'admins' && !isBossRole()) {
         showToast('Access Denied: Boss Master Command Center is restricted to Boss Admin only.', 'error');
         sub = 'students';
@@ -19337,7 +19406,7 @@
         else sec.classList.add('hidden');
       });
 
-      // 2. Update classic subtab button styles
+      // 2. Update Menu Bar top-level & dropdown menu item styles
       CLASSIC_SUBTABS.forEach(s => {
         const btn = document.getElementById(`subTabBtn-${s}`);
         if (!btn) return;
@@ -19345,36 +19414,51 @@
           btn.classList.add('hidden');
           return;
         }
+        if (s === 'students') {
+          btn.className = s === sub
+            ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm cursor-pointer'
+            : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-700 hover:text-slate-900 hover:bg-slate-100 cursor-pointer';
+          return;
+        }
         if (s === sub) {
-          if (s === 'admins') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-purple-600 text-white shadow-sm';
-          } else if (s === 'railway') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-amber-600 text-white shadow-sm';
-          } else if (s === 'notifications') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-rose-600 text-white shadow-sm';
-          } else if (s === 'analytics') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-indigo-600 text-white shadow-sm';
-          } else if (s === 'reports') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-sky-600 text-white shadow-sm';
-          } else if (s === 'vendors') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-teal-600 text-white shadow-sm';
-          } else if (s === 'lostfound') {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-amber-600 text-white shadow-sm';
-          } else {
-            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-sm';
-          }
+          const activeColorMap = {
+            admins: 'bg-purple-600 text-white shadow-xs',
+            railway: 'bg-amber-600 text-white shadow-xs',
+            notifications: 'bg-rose-600 text-white shadow-xs',
+            analytics: 'bg-indigo-600 text-white shadow-xs',
+            reports: 'bg-sky-600 text-white shadow-xs',
+            vendors: 'bg-teal-600 text-white shadow-xs',
+            lostfound: 'bg-amber-600 text-white shadow-xs'
+          };
+          const colorCls = activeColorMap[s] || 'bg-emerald-600 text-white shadow-xs';
+          btn.className = `w-full px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2 transition ${colorCls} cursor-pointer`;
         } else {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer';
+          btn.className = s === 'admins'
+            ? 'w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-purple-700 hover:bg-purple-50 cursor-pointer'
+            : 'w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition text-slate-700 hover:bg-slate-100 cursor-pointer';
         }
       });
 
-      // 3. Update Next-Gen AI Command Suite button on main bar
+      // 3. Highlight parent menu trigger button & update Active Section breadcrumb
+      Object.entries(ADMIN_MENU_GROUPS).forEach(([groupKey, items]) => {
+        const trigger = document.getElementById(`adminMenuTrigger-${groupKey}`);
+        if (!trigger) return;
+        const isGroupActive = items.includes(sub);
+        trigger.className = isGroupActive
+          ? 'px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-pointer'
+          : 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-700 hover:text-slate-900 hover:bg-slate-100 cursor-pointer';
+      });
+
+      const activeLabelEl = document.getElementById('adminActiveSectionLabel');
+      if (activeLabelEl) activeLabelEl.textContent = ADMIN_SUBTAB_LABELS[sub] || sub;
+
+      // 4. Update Next-Gen AI Command Suite item inside System & AI dropdown
       const cmdBtn = document.getElementById('subTabBtn-command-center');
       if (cmdBtn) {
         if (isNextGen) {
-          cmdBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-slate-950 border border-emerald-400 text-emerald-400 shadow-xs ring-2 ring-emerald-500/20 cursor-pointer';
+          cmdBtn.className = 'w-full px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2 transition bg-slate-950 border border-emerald-400 text-emerald-400 shadow-xs cursor-pointer';
         } else {
-          cmdBtn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-slate-900/90 border border-slate-700/80 text-emerald-400 hover:text-emerald-300 shadow-2xs cursor-pointer';
+          cmdBtn.className = 'w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition bg-slate-900 text-emerald-400 hover:bg-slate-800 cursor-pointer';
         }
       }
 
@@ -46613,6 +46697,8 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       setActivityStreamFilter,
       setAnalyticsDeptFilter,
       setAnalyticsScope,
+      toggleAdminMenu,
+      closeAllAdminMenus,
       setBossAdminStatusFilter,
       setBossFeedbackFilter,
       setBossTripStatusFilter,
@@ -46753,8 +46839,13 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       else btn.classList.add('hidden');
     }, { passive: true });
 
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.admin-menu-group')) closeAllAdminMenus();
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
+      closeAllAdminMenus();
       const openModals = Array.from(document.querySelectorAll('div[id$="Modal"]:not(.hidden)'));
       if (openModals.length === 0) return;
       const topModal = openModals[openModals.length - 1];
