@@ -3458,10 +3458,10 @@
 
             <select id="reportsCategoryFilter" onchange="filterReportsByCategory(this.value)"
               class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none">
-              <option value="all">All Categories (13)</option>
+              <option value="all">All Categories (14)</option>
               <option value="financial">Financial &amp; Payments (4)</option>
               <option value="logistics">Railway &amp; Logistics (3)</option>
-              <option value="attendance">Attendance &amp; Demographics (5)</option>
+              <option value="attendance">Attendance &amp; Demographics (6)</option>
               <option value="executive">Executive Dossier (1)</option>
             </select>
           </div>
@@ -37722,6 +37722,22 @@ Guidelines:
         }
       },
       {
+        id: 'personal_profiles',
+        feature: 138,
+        title: 'Personal & Guardian Profile Directory (No Cash/Amount)',
+        category: 'attendance',
+        icon: 'contact',
+        color: 'teal',
+        hasDeptSelector: true,
+        hasGenderSelector: true,
+        desc: 'Pure personal safety directory: Name, Age, Class, Gender, Contact & Alt Phone, Blood Group, and Guardian details with zero fee or cash columns.',
+        getStatsText: (students) => {
+          const withBlood = students.filter(p => (p.bloodGroup || '').trim()).length;
+          const withGuard = students.filter(p => (p.guardianName || p.guardianPhone || '').trim()).length;
+          return `${students.length} Profiles • ${withBlood} Blood Grp • ${withGuard} Guardian Info`;
+        }
+      },
+      {
         id: 'trip_summary',
         feature: 134,
         title: 'Complete Comprehensive Trip Dossier',
@@ -39013,6 +39029,80 @@ Guidelines:
         };
       }
 
+      // 14. Feature 138: Personal & Guardian Profile Directory (Strict Zero-Financials Report)
+      if (reportType === 'personal_profiles') {
+        const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_personal_profiles')?.value || 'all';
+        const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_personal_profiles')?.value || 'both';
+
+        let filtered = studentList;
+        if (deptChoice !== 'all') {
+          filtered = filtered.filter(p => (p.department || 'General').trim() === deptChoice);
+        }
+        if (genderChoice !== 'both') {
+          filtered = filtered.filter(p => {
+            const g = normalizeStudentGender(p.gender);
+            return genderChoice === 'Other' ? (g !== 'Male' && g !== 'Female') : g === genderChoice;
+          });
+        }
+
+        const totalBoys = filtered.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
+        const totalGirls = filtered.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
+        const bloodCount = filtered.filter(p => (p.bloodGroup || '').trim()).length;
+        const headers = [
+          'Sl No',
+          'Trip ID',
+          'Full Name',
+          'Age',
+          'Gender',
+          'Class / Year',
+          'Department',
+          'Blood Group',
+          'Contact Phone',
+          'Alternative Phone',
+          'Guardian Name',
+          'Guardian Phone'
+        ];
+        const rows = filtered.map((p, idx) => {
+          const gLabel = normalizeStudentGender(p.gender);
+          const displayGender = gLabel === 'Male' ? 'BOY (MALE)' : (gLabel === 'Female' ? 'GIRL (FEMALE)' : gLabel.toUpperCase());
+          return [
+            idx + 1,
+            getStudentTripId(p),
+            formatUpperName(p.studentName, 'N/A'),
+            p.age ? `${p.age}` : '-',
+            displayGender,
+            p.studentClass || '-',
+            p.department || 'General',
+            p.bloodGroup || '-',
+            p.phone || 'N/A',
+            p.altPhone || '-',
+            formatUpperName(p.guardianName, '-'),
+            p.guardianPhone || '-'
+          ];
+        });
+
+        const subtitleParts = [];
+        if (deptChoice !== 'all') subtitleParts.push(`Department: ${deptChoice}`);
+        if (genderChoice !== 'both') subtitleParts.push(`Gender: ${genderChoice}`);
+        const filterSubtitle = subtitleParts.length > 0 ? subtitleParts.join(' • ') : 'All Registered Participants';
+
+        return {
+          id: 'personal_profiles',
+          landscape: true,
+          title: 'STUDENT PERSONAL & GUARDIAN PROFILE DIRECTORY',
+          subtitle: `${filterSubtitle} • Personal & Emergency Details Only (No Cash / Amount Data)`,
+          meta: baseMeta,
+          kpis: [
+            { label: 'Total Profiles', value: filtered.length },
+            { label: 'Total Boys', value: totalBoys },
+            { label: 'Total Girls', value: totalGirls },
+            { label: 'Blood Groups Recorded', value: bloodCount }
+          ],
+          headers,
+          rows
+        };
+      }
+
       return null;
     }
 
@@ -39289,7 +39379,7 @@ Guidelines:
       showToast(`Generating PDF for ${reportData.title}...`, 'info');
 
       const container = document.createElement('div');
-      container.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;background:#ffffff;padding:24px;color:#0f172a;font-family:Inter,sans-serif;';
+      container.style.cssText = `position:fixed;left:-9999px;top:0;width:${reportData.landscape ? '1100px' : '800px'};background:#ffffff;padding:24px;color:#0f172a;font-family:Inter,sans-serif;`;
       container.innerHTML = renderReportDocumentHtml(reportData);
       document.body.appendChild(container);
 
@@ -39298,7 +39388,7 @@ Guidelines:
         filename: `${reportData.id}_${currentTripId}_${Date.now()}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        jsPDF: { unit: 'mm', format: 'a4', orientation: reportData.landscape ? 'landscape' : 'portrait' }
       };
 
       html2pdf().set(opt).from(container).save().then(() => {
