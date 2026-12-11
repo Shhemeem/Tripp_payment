@@ -23891,27 +23891,33 @@ Thank you!`;
         </tr>`;
       }).join('');
 
-      const htmlWorkbook = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="utf-8" /><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Complete Students Roster</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head>
-<body>
-  <h2 style="font-family:Arial,sans-serif;color:#065f46;margin:0 0 6px 0;">${escapeHtml(tripConfig.tripTitle || 'TripPay')} — Complete Student Roster</h2>
-  <p style="font-family:Arial,sans-serif;font-size:12px;color:#475569;margin:0 0 12px 0;">Generated on ${escapeHtml(new Date().toLocaleString('en-IN'))} • Total Students: ${list.length}</p>
-  <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;">
-    <thead>
-      <tr style="background:#0f172a;color:#ffffff;font-weight:bold;">
-        ${headers.map(h => `<th style="border:1px solid #334155;padding:8px 10px;text-align:left;white-space:nowrap;">${escapeHtml(h)}</th>`).join('')}
-      </tr>
-    </thead>
-    <tbody>${bodyRows}</tbody>
-  </table>
-</body>
-</html>`;
+      const htmlWorkbook = '<' + 'html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">\n' +
+        '<' + 'head><meta charset="utf-8" />' +
+        '<' + '!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Complete Students Roster</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--' + '>' +
+        '<' + '/head>\n' +
+        '<' + 'body>\n' +
+        `  <h2 style="font-family:Arial,sans-serif;color:#065f46;margin:0 0 6px 0;">${escapeHtml(tripConfig.tripTitle || 'TripPay')} — Complete Student Roster</h2>\n` +
+        `  <p style="font-family:Arial,sans-serif;font-size:12px;color:#475569;margin:0 0 12px 0;">Generated on ${escapeHtml(new Date().toLocaleString('en-IN'))} • Total Students: ${list.length}</p>\n` +
+        '  <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;">\n' +
+        '    <thead>\n' +
+        '      <tr style="background:#0f172a;color:#ffffff;font-weight:bold;">\n' +
+        `        ${headers.map(h => `<th style="border:1px solid #334155;padding:8px 10px;text-align:left;white-space:nowrap;">${escapeHtml(h)}</th>`).join('')}\n` +
+        '      </tr>\n' +
+        '    </thead>\n' +
+        `    <tbody>${bodyRows}</tbody>\n` +
+        '  </table>\n' +
+        '<' + '/body>\n' +
+        '<' + '/html>';
 
       const blob = new Blob(['\uFEFF' + htmlWorkbook], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `Complete_Student_Details_${new Date().toISOString().slice(0, 10)}.xls`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast(`Complete Student Details Excel downloaded (${list.length} records)! ✅`);
     }
 
