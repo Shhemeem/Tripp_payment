@@ -61,346 +61,19 @@
     };
   </script>
   <style>
-
-    html {
-      background-color: #f6f8fc;
-      scroll-behavior: smooth;
-    }
-
-    /* =========================================================================
-       TRIPPY VIBE THEME: DYNAMIC COSMIC AURORA, GLASSMORPHISM & SILKY ANIMATIONS
-       ========================================================================= */
-
     body {
-      background-color: #f6f8fc;
+      background-color: #f8fafc;
       background-image:
-        radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.16) 0px, transparent 48%),
-        radial-gradient(at 100% 5%, rgba(6, 182, 212, 0.16) 0px, transparent 48%),
-        radial-gradient(at 50% 35%, rgba(236, 72, 153, 0.10) 0px, transparent 55%),
-        radial-gradient(at 8% 85%, rgba(16, 185, 129, 0.14) 0px, transparent 50%),
-        radial-gradient(at 92% 90%, rgba(245, 158, 11, 0.12) 0px, transparent 52%),
-        radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.14) 0px, transparent 58%);
+        radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(at 90% 15%, rgba(245, 158, 11, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 90%, rgba(14, 165, 233, 0.07) 0px, transparent 50%);
       background-attachment: fixed;
-      background-size: 135% 135%;
-      animation: trippyMeshShift 24s ease-in-out infinite alternate;
-      position: relative;
     }
 
-    /* Fixed Atmospheric Travel Landscape Overlay Layer */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      opacity: 0.04;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    @keyframes trippyMeshShift {
-      0% { background-position: 0% 0%; }
-      50% { background-position: 50% 25%; }
-      100% { background-position: 100% 50%; }
-    }
-
-    /* Ambient Trippy Floating Background Orbs */
-    .trippy-orb-container {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    .trippy-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(75px);
-      opacity: 0.40;
-      pointer-events: none;
-      mix-blend-mode: multiply;
-      will-change: transform;
-    }
-
-    .trippy-orb-1 {
-      width: 460px;
-      height: 460px;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.5) 0%, rgba(99, 102, 241, 0.25) 70%, transparent 100%);
-      top: -80px;
-      left: -60px;
-      animation: trippyOrbDrift1 26s ease-in-out infinite alternate;
-    }
-
-    .trippy-orb-2 {
-      width: 500px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(6, 182, 212, 0.45) 0%, rgba(16, 185, 129, 0.25) 70%, transparent 100%);
-      top: 28%;
-      right: -100px;
-      animation: trippyOrbDrift2 30s ease-in-out infinite alternate;
-    }
-
-    .trippy-orb-3 {
-      width: 440px;
-      height: 440px;
-      background: radial-gradient(circle, rgba(236, 72, 153, 0.38) 0%, rgba(245, 158, 11, 0.22) 70%, transparent 100%);
-      bottom: -60px;
-      left: 28%;
-      animation: trippyOrbDrift3 22s ease-in-out infinite alternate;
-    }
-
-    @keyframes trippyOrbDrift1 {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(100px, 70px) scale(1.12); }
-      100% { transform: translate(50px, 140px) scale(0.96); }
-    }
-
-    @keyframes trippyOrbDrift2 {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(-90px, 80px) scale(0.92); }
-      100% { transform: translate(-50px, -50px) scale(1.08); }
-    }
-
-    @keyframes trippyOrbDrift3 {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(70px, -70px) scale(1.1); }
-      100% { transform: translate(-60px, -30px) scale(0.94); }
-    }
-
-    /* Universal Trippy Cosmic Aura on Left & Right Sides of Screen */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: 
-        radial-gradient(ellipse 55% 65% at 0% 25%, rgba(168, 85, 247, 0.24), transparent 75%),
-        radial-gradient(ellipse 55% 65% at 100% 65%, rgba(6, 182, 212, 0.24), transparent 75%),
-        radial-gradient(ellipse 45% 55% at 0% 85%, rgba(16, 185, 129, 0.20), transparent 75%),
-        radial-gradient(ellipse 45% 55% at 100% 15%, rgba(245, 158, 11, 0.18), transparent 75%),
-        radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.08), transparent 60%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Universal Frosted Glassmorphism for All Light Cards, Panels & Sections */
-    .expressive-card:not([class*="from-slate-"]):not([class*="from-indigo-950"]):not([class*="from-sky-950"]):not([class*="from-emerald-950"]):not([class*="bg-slate-9"]):not([class*="bg-slate-95"]):not([class*="text-white"]),
-    .trippy-card:not([class*="bg-slate-9"]),
-    div.bg-white.rounded-3xl,
-    div.bg-white.rounded-2xl {
-      background: rgba(255, 255, 255, 0.92) !important;
-      backdrop-filter: blur(20px) saturate(175%) !important;
-      -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.85) !important;
-      box-shadow: 
-        0 14px 34px -8px rgba(15, 23, 42, 0.07), 
-        0 4px 18px -2px rgba(139, 92, 246, 0.06),
-        0 0 0 1px rgba(255, 255, 255, 0.80) inset !important;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
-    }
-
-    .expressive-card:hover, .trippy-card:hover {
-      box-shadow: 
-        0 18px 44px -10px rgba(15, 23, 42, 0.09), 
-        0 8px 26px -4px rgba(139, 92, 246, 0.12),
-        0 0 0 1px rgba(192, 132, 252, 0.40) inset !important;
-    }
-
-    /* Universal Cosmic Glassmorphism for Dark Cards (Next-Gen AI, Digital Twin, Simulator) */
-    .expressive-card[class*="from-slate-"],
-    .expressive-card[class*="from-indigo-950"],
-    .expressive-card[class*="from-sky-950"],
-    .expressive-card[class*="from-emerald-950"],
-    .expressive-card[class*="bg-slate-9"],
-    .expressive-card[class*="bg-slate-95"],
-    .expressive-card[class*="text-white"],
-    div.bg-slate-900.rounded-3xl,
-    div.bg-slate-950.rounded-3xl,
-    div.bg-slate-900.rounded-2xl,
-    div.bg-slate-950.rounded-2xl {
-      background: rgba(15, 23, 42, 0.88) !important;
-      backdrop-filter: blur(24px) saturate(180%) !important;
-      -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
-      box-shadow: 
-        0 20px 50px -12px rgba(0, 0, 0, 0.5), 
-        0 8px 32px -4px rgba(139, 92, 246, 0.20),
-        0 0 0 1px rgba(255, 255, 255, 0.10) inset !important;
-      color: #ffffff !important;
-    }
-
-    /* Universal Frosted Inner Tiles, Metrics & Containers */
-    div.bg-white.rounded-xl,
-    div.bg-white.rounded-lg {
-      background: rgba(255, 255, 255, 0.90) !important;
-      backdrop-filter: blur(12px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-      border: 1px solid rgba(226, 232, 240, 0.85) !important;
-    }
-
-    div.bg-slate-50.rounded-2xl,
-    div.bg-slate-50.rounded-xl,
-    div.bg-slate-50\/70.rounded-3xl {
-      background: rgba(255, 255, 255, 0.85) !important;
-      backdrop-filter: blur(14px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
-      border: 1px solid rgba(226, 232, 240, 0.85) !important;
-    }
-
-    /* Universal Frosted Modal Backdrops & Overlays */
-    div[id$="Modal"],
-    div[id*="Modal"] {
-      backdrop-filter: blur(12px) saturate(150%);
-      -webkit-backdrop-filter: blur(12px) saturate(150%);
-    }
-
-    /* Centered Modal Dialog Cards (White) */
-    div[id*="Modal"]:not(#masterReportPreviewModal):not(#boardingPassModal):not(#paymentReceiptModal):not(#digitalTripWalletModal) > div.bg-white,
-    div[id*="Modal"]:not(#masterReportPreviewModal):not(#boardingPassModal):not(#paymentReceiptModal):not(#digitalTripWalletModal) > div.expressive-card {
-      background: rgba(255, 255, 255, 0.96) !important;
-      backdrop-filter: blur(28px) saturate(180%) !important;
-      -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.90) !important;
-      box-shadow: 
-        0 25px 60px -15px rgba(15, 23, 42, 0.22), 
-        0 8px 32px -4px rgba(139, 92, 246, 0.16),
-        0 0 0 1px rgba(255, 255, 255, 0.85) inset !important;
-    }
-
-    /* Centered Modal Dialog Cards (Dark) */
-    div[id*="Modal"]:not(#masterReportPreviewModal):not(#boardingPassModal):not(#paymentReceiptModal):not(#digitalTripWalletModal) > div.bg-slate-900,
-    div[id*="Modal"]:not(#masterReportPreviewModal):not(#boardingPassModal):not(#paymentReceiptModal):not(#digitalTripWalletModal) > div.bg-slate-950 {
-      background: rgba(15, 23, 42, 0.94) !important;
-      backdrop-filter: blur(28px) saturate(180%) !important;
-      -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
-      box-shadow: 
-        0 25px 60px -15px rgba(0, 0, 0, 0.6), 
-        0 8px 32px -4px rgba(139, 92, 246, 0.22),
-        0 0 0 1px rgba(255, 255, 255, 0.10) inset !important;
-    }
-
-    /* Universal Sleek Trippy Tables Across All Views */
-    table thead tr {
-      background: linear-gradient(90deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.95)) !important;
-      backdrop-filter: blur(8px) !important;
-    }
-
-    table tbody tr {
-      transition: background-color 0.18s ease, transform 0.18s ease;
-    }
-
-    table tbody tr:hover {
-      background-color: rgba(241, 245, 249, 0.75) !important;
-    }
-
-    /* Universal Selection Accent */
-    ::selection {
-      background: rgba(139, 92, 246, 0.25);
-      color: #0f172a;
-    }
-
-    /* Holographic Shimmer Accent Line */
-    .holo-strip {
-      background: linear-gradient(90deg, #10b981, #06b6d4, #6366f1, #a855f7, #ec4899, #f59e0b, #10b981);
-      background-size: 250% 100%;
-      animation: holoRainbow 7s linear infinite;
-    }
-
-    @keyframes holoRainbow {
-      0% { background-position: 0% 0%; }
-      100% { background-position: 250% 0%; }
-    }
-
-    /* Interactive Fluid Micro-Interactions with Elastic Spring & Tactile Response */
-    button, a.cursor-pointer, input[type="button"], input[type="submit"] {
-      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-    }
-
-    button:hover:not(:disabled), a.cursor-pointer:hover {
-      transform: translateY(-2px);
-    }
-
-    button:active:not(:disabled), a.cursor-pointer:active {
-      transform: translateY(0.5px) scale(0.965);
-    }
-
-    /* Silky Tab & View Switching Animation with Ambient Soft Focus */
-    .trippy-fade-in {
-      animation: trippyViewEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    @keyframes trippyViewEnter {
-      0% {
-        opacity: 0;
-        filter: blur(4px);
-        transform: translateY(12px) scale(0.99);
-      }
-      100% {
-        opacity: 1;
-        filter: blur(0px);
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    /* Trippy Modal Pop & Backdrop Blur with Spring Physics */
-    div[id$="Modal"]:not(.hidden) {
-      animation: trippyModalOverlay 0.24s ease-out both;
-      background-color: rgba(15, 23, 42, 0.58) !important;
-      backdrop-filter: blur(10px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
-    }
-
-    div[id$="Modal"]:not(.hidden) > div {
-      animation: trippyModalDialog 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    }
-
-    @keyframes trippyModalOverlay {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes trippyModalDialog {
-      0% {
-        opacity: 0;
-        transform: scale(0.90) translateY(20px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
-    }
-
-    /* Glowing Form Focus & Input Transitions */
-    input, select, textarea {
-      transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none !important;
-      border-color: #8b5cf6 !important;
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18), 0 0 18px rgba(6, 182, 212, 0.14) !important;
-    }
-
-    /* Smooth Trippy Custom Scrollbars */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, rgba(168, 85, 247, 0.45), rgba(6, 182, 212, 0.45));
-      border-radius: 9999px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(180deg, rgba(168, 85, 247, 0.75), rgba(6, 182, 212, 0.75));
+    .expressive-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(16, 185, 129, 0.04);
     }
 
     .ticket-divider {
@@ -767,13 +440,6 @@
 </head>
 
 <body class="text-slate-800 antialiased selection:bg-emerald-500 selection:text-white min-h-screen pb-20">
-  <!-- Trippy Ambient Background Orbs (Pure CSS, non-blocking) -->
-  <div class="trippy-orb-container no-print" aria-hidden="true">
-    <div class="trippy-orb trippy-orb-1"></div>
-    <div class="trippy-orb trippy-orb-2"></div>
-    <div class="trippy-orb trippy-orb-3"></div>
-  </div>
-
   <!-- Toast Notification Container -->
   <div id="toastContainer"
     class="fixed bottom-5 right-4 left-4 sm:left-auto z-50 hidden transition-all duration-300 no-print">
@@ -796,9 +462,7 @@
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-2xl border-b border-white/60 shadow-[0_4px_25px_-5px_rgba(139,92,246,0.07)] no-print">
-    <!-- Holographic Top Shimmer Accent -->
-    <div class="h-1 w-full holo-strip no-print"></div>
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-sm no-print">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand Logo with Added Official Image -->
       <div class="flex items-center gap-2.5 min-w-0">
@@ -843,7 +507,7 @@
       <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
         <!-- Public Student Tabs -->
         <nav id="userNavTabs"
-          class="flex items-center bg-white/70 backdrop-blur-md p-1 rounded-2xl border border-slate-200/80 shadow-xs overflow-x-auto max-w-full flex-nowrap scrollbar-none gap-1">
+          class="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 overflow-x-auto max-w-full flex-nowrap scrollbar-none">
           <button onclick="switchTab('pay')" id="userTabBtn-pay"
             class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-sm">
             <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
@@ -868,7 +532,7 @@
 
         <!-- Admin Main Tabs -->
         <nav id="adminNavTabs"
-          class="hidden flex items-center bg-white/70 backdrop-blur-md p-1 rounded-2xl border border-slate-200/80 shadow-xs flex-1 sm:flex-initial justify-between sm:justify-start gap-1">
+          class="hidden flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 flex-1 sm:flex-initial justify-between sm:justify-start">
           <button onclick="switchTab('pay')" id="tabBtn-pay"
             class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-sm">
             <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
@@ -977,13 +641,9 @@
 
     <!-- Expressive Trip Header Card -->
     <section
-      class="relative overflow-hidden rounded-3xl expressive-card border border-white/80 p-5 sm:p-7 mb-6 shadow-xl">
-      <!-- Atmospheric Scenic Panoramic Backdrop -->
-      <div id="heroScenicBackdrop" class="absolute inset-0 bg-cover bg-center opacity-[0.14] pointer-events-none mix-blend-luminosity transition-all duration-500" style="background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80');"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-white/85 via-white/60 to-white/90 pointer-events-none"></div>
-      <!-- Ambient Inner Trippy Glows -->
-      <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gradient-to-br from-purple-400/20 via-pink-400/20 to-cyan-400/20 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-gradient-to-tr from-emerald-400/20 via-teal-400/20 to-sky-400/20 blur-3xl pointer-events-none"></div>
+      class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-amber-50 border border-emerald-200/80 p-5 sm:p-7 mb-6 shadow-sm">
+      <!-- Optional Admin Custom Cover Backdrop (Hidden unless customized) -->
+      <div id="heroScenicBackdrop" class="hidden absolute inset-0 bg-cover bg-center opacity-15 pointer-events-none"></div>
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
         <div class="space-y-2">
           <div
@@ -1027,7 +687,7 @@
             <i data-lucide="settings" class="w-4 h-4"></i>
           </button>
           <button id="heroAdminCoverBtn" onclick="openSettingsModal()" title="Admin: Change Trip Images, Cover Banner & In-Charge"
-            class="hidden px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs shadow-md shadow-purple-200 flex items-center gap-1.5 transition cursor-pointer shrink-0">
+            class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-sm flex items-center gap-1.5 transition cursor-pointer shrink-0">
             <i data-lucide="image" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Change Cover &amp; In-Charge</span>
             <span class="sm:hidden">Cover</span>
@@ -1046,17 +706,6 @@
       <!-- PUBLIC USER NOTICE: Trip Link Required when no ?trip= parameter is in URL -->
       <div id="publicNoTripNotice"
         class="hidden expressive-card border border-slate-200/90 rounded-3xl p-6 sm:p-10 text-center max-w-xl mx-auto shadow-sm my-6 bg-gradient-to-b from-white to-slate-50">
-        <!-- Adaptive Exploration Banner -->
-        <div class="w-full h-36 rounded-2xl overflow-hidden mb-5 relative shadow-sm border border-slate-200/80">
-          <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80"
-            alt="Travel Adventure" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent flex items-end p-3.5">
-            <span class="text-xs font-bold text-white flex items-center gap-1.5 drop-shadow">
-              <i data-lucide="compass" class="w-4 h-4 text-emerald-400"></i>
-              College Excursions & Industrial Tours
-            </span>
-          </div>
-        </div>
         <div class="w-16 h-16 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 font-bold shadow-sm border border-emerald-100">
           <i data-lucide="compass" class="w-8 h-8 text-emerald-600"></i>
         </div>
@@ -1095,14 +744,6 @@
       <div id="userTripOverviewCard"
         class="expressive-card border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm mb-6 bg-gradient-to-r from-emerald-50/50 via-teal-50/30 to-white">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <!-- Adaptive Destination Thumbnail -->
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 shadow-md border-2 border-white relative group">
-            <img id="userTripDestImage"
-              src="https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=300&q=80"
-              alt="Destination" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-              onerror="this.parentElement.style.display='none';" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
-          </div>
           <div class="space-y-1.5 flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span id="userTripStatusBadge"
@@ -1605,19 +1246,6 @@
     <section id="tabSection-participant" class="hidden space-y-6">
       <div id="participantAuthPrompt"
         class="max-w-md mx-auto expressive-card border border-indigo-200 rounded-3xl p-6 sm:p-7 space-y-4">
-        <!-- Adaptive Pass Portal Banner -->
-        <div class="w-full h-32 rounded-2xl overflow-hidden mb-3 relative shadow-md border border-indigo-200">
-          <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80"
-            alt="Boarding Pass" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
-          <div class="absolute inset-0 bg-gradient-to-t from-indigo-950/85 via-indigo-900/30 to-transparent flex items-end p-3">
-            <div class="flex items-center gap-2">
-              <span class="w-7 h-7 rounded-xl bg-indigo-500/80 text-white flex items-center justify-center backdrop-blur-md shadow-xs">
-                <i data-lucide="ticket" class="w-4 h-4"></i>
-              </span>
-              <span class="text-xs font-black text-white tracking-wide uppercase">Official Boarding Pass Terminal</span>
-            </div>
-          </div>
-        </div>
         <div class="text-center space-y-2">
           <div
             class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto shadow-sm">
@@ -2090,18 +1718,6 @@
     <!-- TAB 1.6: PUBLIC STUDENT HELPLINE VIEW -->
     <section id="tabSection-user-contacts" class="hidden space-y-4">
       <div class="expressive-card border border-slate-200/90 rounded-3xl p-5 sm:p-7">
-        <!-- Adaptive Crew & Support Space Banner -->
-        <div class="w-full h-32 rounded-2xl overflow-hidden mb-4 relative shadow-sm border border-sky-100">
-          <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80"
-            alt="Support Crew" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
-          <div class="absolute inset-0 bg-gradient-to-r from-sky-950/85 via-slate-900/60 to-transparent flex items-center p-4 sm:p-5">
-            <div class="max-w-md">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-500 text-white shadow-xs">24/7 Crew Support</span>
-              <h4 class="font-display font-extrabold text-white text-base sm:text-lg mt-1">Tour Crew & Faculty Coordinators</h4>
-              <p class="text-xs text-sky-100/90 mt-0.5">Always available for assistance during transit, accommodations, and emergencies.</p>
-            </div>
-          </div>
-        </div>
         <div class="border-b border-slate-100 pb-4 mb-4">
           <div
             class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 mb-1">
@@ -2120,10 +1736,8 @@
     <section id="tabSection-manager" class="hidden space-y-6">
       <!-- Admin Mode Banner -->
       <div
-        class="relative overflow-hidden bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-900 text-white rounded-3xl p-4 sm:p-6 shadow-md border border-emerald-800/40">
-        <!-- Subtle Celestial Cosmic Map Texture -->
-        <div class="absolute inset-0 bg-cover bg-center opacity-[0.09] pointer-events-none mix-blend-overlay" style="background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80');"></div>
-        <div class="flex flex-wrap items-center justify-between gap-4 relative z-10">
+        class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white rounded-3xl p-4 sm:p-6 shadow-md border border-emerald-800/40">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3 min-w-0">
             <div
               class="w-11 h-11 rounded-2xl bg-emerald-700/60 border border-emerald-500/40 flex items-center justify-center shrink-0">
@@ -4142,13 +3756,8 @@
         <!-- Students Container -->
         <div class="expressive-card border border-slate-200 rounded-3xl overflow-hidden p-3 sm:p-0">
           <div id="emptyStateBox" class="hidden p-12 text-center space-y-3">
-            <!-- Adaptive Student Search Illustration -->
-            <div class="w-20 h-20 rounded-3xl overflow-hidden mx-auto mb-3 shadow-md border border-slate-200 bg-emerald-50/50 flex items-center justify-center relative">
-              <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=300&q=80"
-                alt="Students" class="w-full h-full object-cover opacity-85" onerror="this.style.display='none';" />
-              <div class="absolute inset-0 bg-emerald-950/30 backdrop-blur-[0.5px] flex items-center justify-center">
-                <i data-lucide="search" class="w-7 h-7 text-white drop-shadow"></i>
-              </div>
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="search" class="w-7 h-7"></i>
             </div>
             <h4 class="font-display text-base font-extrabold text-slate-900">No student records match this filter</h4>
             <p class="text-xs text-slate-500 max-w-sm mx-auto">
@@ -4595,10 +4204,8 @@
           </div>
 
           <div id="expensesEmptyBox" class="hidden p-8 text-center space-y-2">
-            <!-- Adaptive Expenses Space Illustration -->
-            <div class="w-16 h-16 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200 mb-2">
-              <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=300&q=80"
-                alt="Trip Expenses Ledger" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-1">
+              <i data-lucide="receipt" class="w-6 h-6"></i>
             </div>
             <h5 class="text-sm font-bold text-slate-800">No expenses recorded yet</h5>
             <p class="text-xs text-slate-400">Click "Log Expense" to keep track of every trip spend.</p>
@@ -5388,19 +4995,7 @@
       <div id="managerSection-itinerary" class="hidden space-y-5">
         <div class="expressive-card border border-slate-200 rounded-3xl p-5 sm:p-6">
           <!-- Adaptive Itinerary Engine Banner (Feature 5) -->
-          <div id="adaptiveItinDrawer" class="hidden bg-gradient-to-r from-indigo-900 via-slate-900 to-purple-950 p-4 sm:p-5 rounded-2xl text-white shadow-md mb-5 space-y-3">
-            <!-- Adaptive Transit Landscape Banner -->
-            <div class="w-full h-28 rounded-xl overflow-hidden mb-3 relative border border-white/10 shadow-inner">
-              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80"
-                alt="Scenic Transit Route" class="w-full h-full object-cover opacity-60" onerror="this.parentElement.style.display='none';" />
-              <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/90 via-slate-950/70 to-purple-950/80 p-4 flex flex-col justify-center">
-                <div class="flex items-center gap-2 text-emerald-400 text-xs font-black">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span>Live Adaptive Transit & Schedule ETA Synchronizer</span>
-                </div>
-                <p class="text-[11px] text-slate-300 mt-1">Autonomous itinerary adjustment accounting for road ghats, train station buffers, and roll call checkpoints.</p>
-              </div>
-            </div>
+          <div id="adaptiveItinDrawer" class="hidden bg-gradient-to-r from-slate-900 to-indigo-950 p-4 sm:p-5 rounded-2xl text-white shadow-md mb-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Next-Gen Phase 5 • Adaptive Engine</span>
@@ -5462,10 +5057,8 @@
           </div>
 
           <div id="itineraryEmptyBox" class="hidden p-8 text-center space-y-2">
-            <!-- Adaptive Itinerary Space Illustration -->
-            <div class="w-16 h-16 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200 mb-2">
-              <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80"
-                alt="Travel Itinerary" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-1">
+              <i data-lucide="map" class="w-6 h-6"></i>
             </div>
             <h5 class="text-sm font-bold text-slate-800">No itinerary entries yet</h5>
             <p class="text-xs text-slate-400">Add day-by-day schedules to share with students.</p>
@@ -14985,11 +14578,17 @@
     }
 
     function applyTripConfigToUI() {
-      // Update Scenic Panoramic Cover Banner
+      // Update Optional Custom Cover Banner (only shown if admin set one)
       const backdrop = document.getElementById('heroScenicBackdrop');
       if (backdrop) {
-        const coverUrl = tripConfig.heroBannerUrl || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80';
-        backdrop.style.backgroundImage = `url('${coverUrl}')`;
+        const customCover = tripConfig.heroBannerUrl && String(tripConfig.heroBannerUrl).trim();
+        if (customCover) {
+          backdrop.style.backgroundImage = `url('${customCover}')`;
+          backdrop.classList.remove('hidden');
+        } else {
+          backdrop.style.backgroundImage = '';
+          backdrop.classList.add('hidden');
+        }
       }
 
       const activeInCharge = tripConfig.inChargeName || tripConfig.receiverName || 'Trip Coordinator';
@@ -15418,14 +15017,14 @@
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
-    // High-definition deterministic student portrait avatar generator with vivid gradients & ring
+    // Classic deterministic student avatar initials badge (with optional photo support)
     function getStudentAvatarHtml(name, dept, size = 36, photoUrl = '') {
       if (photoUrl && String(photoUrl).trim().length > 10) {
         return `
-          <div class="relative shrink-0 rounded-full overflow-hidden shadow-xs border-2 border-emerald-400 select-none group-hover:scale-105 transition-transform"
+          <div class="relative shrink-0 rounded-full overflow-hidden border border-emerald-300 select-none"
                style="width:${size}px; height:${size}px;">
             <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(name || '')}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="hidden w-full h-full items-center justify-center font-extrabold text-white bg-gradient-to-tr from-indigo-500 to-purple-600 text-xs">
+            <div class="hidden w-full h-full items-center justify-center font-bold text-emerald-700 bg-emerald-100 text-xs">
               ${escapeHtml(getStudentInitials(name))}
             </div>
           </div>
@@ -15433,14 +15032,12 @@
       }
       const initials = getStudentInitials(name);
       const palettes = [
-        { from: '#6366f1', to: '#a855f7', text: '#ffffff', ring: '#818cf8', shadow: 'rgba(99, 102, 241, 0.25)' },
-        { from: '#06b6d4', to: '#3b82f6', text: '#ffffff', ring: '#38bdf8', shadow: 'rgba(6, 182, 212, 0.25)' },
-        { from: '#10b981', to: '#059669', text: '#ffffff', ring: '#34d399', shadow: 'rgba(16, 185, 129, 0.25)' },
-        { from: '#f59e0b', to: '#ea580c', text: '#ffffff', ring: '#fbbf24', shadow: 'rgba(245, 158, 11, 0.25)' },
-        { from: '#ec4899', to: '#e11d48', text: '#ffffff', ring: '#f472b6', shadow: 'rgba(236, 72, 153, 0.25)' },
-        { from: '#8b5cf6', to: '#d946ef', text: '#ffffff', ring: '#c084fc', shadow: 'rgba(139, 92, 246, 0.25)' },
-        { from: '#14b8a6', to: '#0284c7', text: '#ffffff', ring: '#2dd4bf', shadow: 'rgba(20, 184, 166, 0.25)' },
-        { from: '#f43f5e', to: '#be123c', text: '#ffffff', ring: '#fb7185', shadow: 'rgba(244, 63, 94, 0.25)' }
+        { bg: '#ecfdf5', text: '#047857', border: '#a7f3d0' },
+        { bg: '#eff6ff', text: '#1d4ed8', border: '#bfdbfe' },
+        { bg: '#eef2ff', text: '#4338ca', border: '#c7d2fe' },
+        { bg: '#fffbeb', text: '#b45309', border: '#fde68a' },
+        { bg: '#f0fdfa', text: '#0f766e', border: '#99f6e4' },
+        { bg: '#f1f5f9', text: '#334155', border: '#cbd5e1' }
       ];
       let hash = 0;
       const str = (name || 'Student') + (dept || '');
@@ -15449,8 +15046,8 @@
       const fontSize = Math.max(10, Math.round(size * 0.38));
 
       return `
-        <div class="relative shrink-0 flex items-center justify-center rounded-full font-bold shadow-xs select-none transition-transform duration-200 group-hover:scale-105" 
-             style="width:${size}px; height:${size}px; background: linear-gradient(135deg, ${pal.from}, ${pal.to}); color: ${pal.text}; font-size: ${fontSize}px; border: 2px solid ${pal.ring}; box-shadow: 0 4px 10px -2px ${pal.shadow};">
+        <div class="relative shrink-0 flex items-center justify-center rounded-full font-bold select-none"
+             style="width:${size}px; height:${size}px; background: ${pal.bg}; color: ${pal.text}; font-size: ${fontSize}px; border: 1px solid ${pal.border};">
           <span>${escapeHtml(initials)}</span>
         </div>
       `;
@@ -19460,12 +19057,7 @@
       allTabs.forEach(tab => {
         const sec = document.getElementById(`tabSection-${tab}`);
         if (!sec) return;
-        if (tab === t) {
-          sec.classList.remove('hidden');
-          sec.classList.remove('trippy-fade-in');
-          void sec.offsetWidth;
-          sec.classList.add('trippy-fade-in');
-        }
+        if (tab === t) sec.classList.remove('hidden');
         else sec.classList.add('hidden');
       });
 
@@ -19475,15 +19067,15 @@
         const targetName = sub === 'pay' ? 'pay' : (sub === 'portal' ? 'participant' : `user-${sub}`);
         if (t === targetName) {
           if (sub === 'portal') {
-            btn.className = 'flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-xs border border-indigo-500/30 cursor-pointer';
+            btn.className = 'flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm';
           } else {
-            btn.className = 'flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all bg-white text-emerald-800 shadow-xs border border-emerald-100/60 cursor-pointer';
+            btn.className = 'flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-sm';
           }
         } else {
           if (sub === 'portal') {
-            btn.className = 'flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all text-indigo-700 hover:text-indigo-900 bg-indigo-50/70 border border-indigo-200/60 cursor-pointer';
+            btn.className = 'flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-indigo-700 hover:text-indigo-900 bg-indigo-50/70 border border-indigo-200/60 ml-0.5';
           } else {
-            btn.className = 'flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer';
+            btn.className = 'flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
           }
         }
       });
@@ -19492,9 +19084,9 @@
         const btn = document.getElementById(`tabBtn-${tab}`);
         if (!btn) return;
         if (tab === t) {
-          btn.className = 'flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all bg-white text-emerald-800 shadow-xs border border-emerald-100/60 cursor-pointer';
+          btn.className = 'flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-sm';
         } else {
-          btn.className = 'flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer';
+          btn.className = 'flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
         }
       });
 
@@ -19538,12 +19130,7 @@
           sec.classList.add('hidden');
           return;
         }
-        if (s === sub) {
-          sec.classList.remove('hidden');
-          sec.classList.remove('trippy-fade-in');
-          void sec.offsetWidth;
-          sec.classList.add('trippy-fade-in');
-        }
+        if (s === sub) sec.classList.remove('hidden');
         else sec.classList.add('hidden');
       });
 
@@ -24599,7 +24186,7 @@ Thank you!`;
       const effectiveReceiver = activeTrip.receiverName || tripConfig.receiverName || '';
       const effectiveEmail = tripConfig.adminEmail || 'admin@trippay.com';
 
-      const effectiveBanner = activeTrip.heroBannerUrl || tripConfig.heroBannerUrl || BANNER_PRESETS.mountains;
+      const effectiveBanner = activeTrip.heroBannerUrl || tripConfig.heroBannerUrl || '';
       const bannerInp = document.getElementById('setHeroBannerUrl');
       if (bannerInp) bannerInp.value = effectiveBanner;
       previewHeroBannerUrl(effectiveBanner);
@@ -24787,7 +24374,7 @@ Thank you!`;
       const registrationDeadline = (document.getElementById('setRegistrationDeadline')?.value || '').trim();
       const updated = {
         customLogoUrl: customLogoInput || DEFAULT_LOGO_URL,
-        heroBannerUrl: heroBannerInput || tripConfig.heroBannerUrl || BANNER_PRESETS.mountains,
+        heroBannerUrl: heroBannerInput,
         inChargeName: inChargeNameInput || receiverNameInput,
         inChargePhone: inChargePhoneInput,
         coordinatorPhone: inChargePhoneInput,
@@ -31244,12 +30831,9 @@ Thank you!`;
       if (pnrRecords.length === 0) {
         container.innerHTML = `
           <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-            <div class="w-20 h-20 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200 mb-3">
-              <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=300&q=80"
-                alt="Indian Railways Journey" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="train" class="w-6 h-6"></i>
             </div>
-
-
             <h5 class="text-sm font-bold text-slate-800">No Railway PNRs Assigned Yet</h5>
             <p class="text-xs text-slate-400 max-w-sm mx-auto mt-1">
               Enter a 10-digit Indian Railways PNR in the search bar above to fetch train seats and map them to students.
@@ -40328,9 +39912,8 @@ Guidelines:
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="col-span-full p-8 text-center text-slate-400 bg-slate-50 border border-slate-200 rounded-3xl space-y-2">
-            <div class="w-20 h-20 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200">
-              <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=300&q=80"
-                alt="Luggage and Belongings" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="package" class="w-6 h-6"></i>
             </div>
             <h4 class="font-bold text-slate-700 text-sm">No items found</h4>
             <p class="text-xs text-slate-500">
@@ -41602,9 +41185,8 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="py-10 col-span-full text-center space-y-3">
-            <div class="w-20 h-20 rounded-2xl overflow-hidden mx-auto shadow-md border border-slate-200">
-              <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=300&q=80"
-                alt="Resort Stay" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none';" />
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="bed-double" class="w-6 h-6"></i>
             </div>
             <h4 class="font-bold text-slate-800 text-sm">No Hotel Rooms Found</h4>
             <p class="text-xs text-slate-500 max-w-xs mx-auto">Click "Add Room" to create rooms, assign beds, or adjust search filters.</p>
