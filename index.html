@@ -1894,7 +1894,7 @@
           <i data-lucide="file-text" class="w-4 h-4 text-sky-600"></i>
           <span>Reports</span>
           <span id="subTabBadgeReports"
-            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">14</span>
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">10</span>
         </button>
 
         <!-- SUB-TAB BUTTON: HOTELS & VENDORS -->
@@ -3409,10 +3409,6 @@
                   class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white/10 text-slate-200 border border-white/15">
                   Active Trip
                 </span>
-                <span id="reportsTotalCountBadge"
-                  class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-500/30 text-indigo-100 border border-indigo-400/30">
-                  14 Reports Available
-                </span>
                 <span
                   class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                   PDF • Excel • CSV • Print
@@ -3440,14 +3436,8 @@
                 </button>
               </div>
 
-              <button type="button" onclick="openCustomReportBuilderModal()"
-                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                <span>Create Custom Report</span>
-              </button>
-
               <button type="button" onclick="exportBulkSummaryZip()"
-                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                 <i data-lucide="archive" class="w-4 h-4"></i>
                 <span>Download All (CSV)</span>
               </button>
@@ -3473,7 +3463,6 @@
               <option value="logistics">Railway &amp; Logistics (3)</option>
               <option value="attendance">Attendance &amp; Demographics (6)</option>
               <option value="executive">Executive Dossier (1)</option>
-              <option value="custom">Custom Reports (0)</option>
             </select>
           </div>
 
@@ -3489,7 +3478,7 @@
           </div>
         </div>
 
-        <!-- REPORT CATALOG GRID (Official + Custom Reports) -->
+        <!-- 10-REPORT CATALOG GRID (Features 125-134) -->
         <div id="reportsCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Injected dynamically via renderReportsHub() -->
         </div>
@@ -7043,138 +7032,6 @@
     <i data-lucide="alert-octagon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
     <span class="tracking-wide uppercase font-black">Emergency SOS</span>
   </button>
-  <!-- CUSTOM REPORT BUILDER MODAL -->
-  <div id="customReportBuilderModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-6 max-h-[92vh] overflow-y-auto border border-slate-200">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 shrink-0">
-            <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 id="customReportModalHeading" class="font-display font-extrabold text-lg text-slate-900">Create Custom Report</h3>
-            <p class="text-xs text-slate-500">Choose filters, columns, and sorting to build &amp; save your own Print/PDF/Excel/CSV report</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeCustomReportBuilderModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form onsubmit="saveAndPreviewCustomReport(event)" class="space-y-4 text-xs">
-        <input type="hidden" id="customReportEditId" value="" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Report Title *</label>
-            <input type="text" id="customReportTitleInput" required placeholder="e.g., GIRLS SAFETY &amp; BLOOD GROUP DIRECTORY"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Subtitle / Description</label>
-            <input type="text" id="customReportSubtitleInput" placeholder="e.g., Personal, guardian &amp; medical contacts without amounts"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-
-        <!-- Filters & Options -->
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-            <i data-lucide="filter" class="w-3.5 h-3.5 text-indigo-600"></i>
-            <span>Data Filters &amp; Output Layout</span>
-          </p>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Department</label>
-              <select id="customReportDeptSelect" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-800">
-                <option value="all">All Departments</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Gender</label>
-              <select id="customReportGenderSelect" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-800">
-                <option value="both">All Genders (Boys &amp; Girls)</option>
-                <option value="Male">Boys (Male) Only</option>
-                <option value="Female">Girls (Female) Only</option>
-                <option value="Other">Other / Unspecified Only</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Payment Status</label>
-              <select id="customReportPayStatusSelect" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-800">
-                <option value="all">All Students</option>
-                <option value="paid">Fully Paid Only</option>
-                <option value="partial">Partially Paid (Has Dues)</option>
-                <option value="unpaid">Unpaid Only</option>
-                <option value="verified">Verified Only</option>
-                <option value="pending">Pending Verification</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Boarding Status</label>
-              <select id="customReportBoardedSelect" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-800">
-                <option value="all">All</option>
-                <option value="boarded">Boarded Only</option>
-                <option value="not_boarded">Not Boarded Only</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Sort Rows By</label>
-              <select id="customReportSortSelect" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-800">
-                <option value="name">Student Name (A-Z)</option>
-                <option value="department">Department (A-Z)</option>
-                <option value="newest">Newest Registered First</option>
-                <option value="paid_desc">Net Paid (High-Low)</option>
-                <option value="due_desc">Balance Due (High-Low)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">PDF Orientation</label>
-              <select id="customReportOrientationSelect" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-800">
-                <option value="auto">Auto (Landscape if &gt;7 cols)</option>
-                <option value="portrait">Portrait (A4 Vertical)</option>
-                <option value="landscape">Landscape (A4 Wide)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Column Picker -->
-        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Select Columns to Include</span>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="applyCustomReportPreset('personal')"
-                class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold text-[11px] cursor-pointer">Personal Only (No Cash)</button>
-              <button type="button" onclick="applyCustomReportPreset('financial')"
-                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] cursor-pointer">Payment Audit</button>
-              <button type="button" onclick="applyCustomReportPreset('logistics')"
-                class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-[11px] cursor-pointer">Logistics &amp; Travel</button>
-              <button type="button" onclick="applyCustomReportPreset('all')"
-                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold text-[11px] cursor-pointer">Select All</button>
-            </div>
-          </div>
-          <div id="customReportColumnsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeCustomReportBuilderModal()"
-            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">Cancel</button>
-          <button type="button" onclick="previewUnsavedCustomReport()"
-            class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-extrabold cursor-pointer flex items-center gap-1.5">
-            <i data-lucide="eye" class="w-4 h-4"></i>
-            <span>Preview Once</span>
-          </button>
-          <button type="submit"
-            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold shadow-sm cursor-pointer flex items-center gap-1.5">
-            <i data-lucide="save" class="w-4 h-4"></i>
-            <span>Save Custom Report &amp; Open</span>
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div id="masterReportPreviewModal" class="fixed inset-0 z-50 hidden flex flex-col"
     style="background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);">
 
@@ -14304,7 +14161,6 @@
           if (globalBossSecurity.bossPassword) tripConfig.bossPassword = globalBossSecurity.bossPassword;
           if (globalBossSecurity.bossMasterPin) tripConfig.bossMasterPin = globalBossSecurity.bossMasterPin;
           applyTripConfigToUI();
-          if (typeof syncReportsCountBadges === 'function') syncReportsCountBadges();
           renderItinerary();
           renderContacts();
           if (isAdminLoggedIn) {
@@ -37893,290 +37749,8 @@ Guidelines:
       }
     ];
 
-    const CUSTOM_REPORT_STORAGE_KEY = 'trippay_custom_reports_v1';
-    const CUSTOM_REPORT_COLUMNS = [
-      { key: 'slno', label: 'Sl No', defaultChecked: true },
-      { key: 'tripId', label: 'Trip ID', defaultChecked: true },
-      { key: 'studentName', label: 'Full Name (CAPS)', defaultChecked: true },
-      { key: 'age', label: 'Age', defaultChecked: true },
-      { key: 'gender', label: 'Gender', defaultChecked: true },
-      { key: 'studentClass', label: 'Class / Year', defaultChecked: true },
-      { key: 'department', label: 'Department', defaultChecked: true },
-      { key: 'bloodGroup', label: 'Blood Group', defaultChecked: true },
-      { key: 'phone', label: 'Contact Phone', defaultChecked: true },
-      { key: 'altPhone', label: 'Alternative Phone', defaultChecked: false },
-      { key: 'guardianName', label: 'Guardian Name (CAPS)', defaultChecked: true },
-      { key: 'guardianPhone', label: 'Guardian Phone', defaultChecked: true },
-      { key: 'receiptCode', label: 'Receipt Code', defaultChecked: false },
-      { key: 'totalFee', label: 'Total Fee (₹)', defaultChecked: false, isFinancial: true },
-      { key: 'netPaid', label: 'Net Paid (₹)', defaultChecked: false, isFinancial: true },
-      { key: 'balanceDue', label: 'Balance Due (₹)', defaultChecked: false, isFinancial: true },
-      { key: 'status', label: 'Verification Status', defaultChecked: false },
-      { key: 'utr', label: 'Payment App & UTR', defaultChecked: false, isFinancial: true },
-      { key: 'boarded', label: 'Boarding Status', defaultChecked: false },
-      { key: 'trainOnward', label: 'Train Onward Seat', defaultChecked: false },
-      { key: 'trainReturn', label: 'Train Return Seat', defaultChecked: false },
-      { key: 'room', label: 'Hotel Room', defaultChecked: false }
-    ];
-
-    function getSavedCustomReportTemplates() {
-      if (Array.isArray(tripConfig.customReports) && tripConfig.customReports.length > 0) {
-        return tripConfig.customReports;
-      }
-      try {
-        const raw = localStorage.getItem(CUSTOM_REPORT_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    async function persistCustomReportTemplates(list) {
-      const cleanList = Array.isArray(list) ? list : [];
-      tripConfig.customReports = cleanList;
-      try {
-        localStorage.setItem(CUSTOM_REPORT_STORAGE_KEY, JSON.stringify(cleanList));
-      } catch (e) { }
-      if (isAdminLoggedIn && typeof db !== 'undefined') {
-        try {
-          const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
-          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId), {
-            customReports: cleanList
-          });
-        } catch (err) {
-          console.warn('Could not sync custom reports to cloud (saved locally):', err);
-        }
-      }
-    }
-
-    function filterStudentsForCustomTemplate(studentList, tpl) {
-      let list = [...(studentList || [])];
-      if (tpl.dept && tpl.dept !== 'all') {
-        list = list.filter(p => (p.department || 'General').trim() === tpl.dept);
-      }
-      if (tpl.gender && tpl.gender !== 'both') {
-        list = list.filter(p => {
-          const g = normalizeStudentGender(p.gender);
-          return tpl.gender === 'Other' ? (g !== 'Male' && g !== 'Female') : g === tpl.gender;
-        });
-      }
-      if (tpl.payStatus && tpl.payStatus !== 'all') {
-        list = list.filter(p => {
-          const sum = getStudentPaymentSummary(p);
-          if (tpl.payStatus === 'paid') return sum.isFullyPaid && sum.netPaid > 0;
-          if (tpl.payStatus === 'partial') return sum.netPaid > 0 && sum.balanceDue > 0;
-          if (tpl.payStatus === 'unpaid') return sum.netPaid === 0;
-          if (tpl.payStatus === 'verified') return p.status === 'Verified' || p.status === 'Approved';
-          if (tpl.payStatus === 'pending') return !p.status || p.status === 'Pending Verification';
-          return true;
-        });
-      }
-      if (tpl.boardedStatus && tpl.boardedStatus !== 'all') {
-        list = list.filter(p => tpl.boardedStatus === 'boarded' ? Boolean(p.boarded) : !p.boarded);
-      }
-      const sortBy = tpl.sortBy || 'name';
-      list.sort((a, b) => {
-        if (sortBy === 'department') {
-          const dCmp = (a.department || 'General').localeCompare(b.department || 'General');
-          if (dCmp !== 0) return dCmp;
-          return formatUpperName(a.studentName).localeCompare(formatUpperName(b.studentName));
-        }
-        if (sortBy === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
-        if (sortBy === 'paid_desc') return (getStudentPaymentSummary(b).netPaid || 0) - (getStudentPaymentSummary(a).netPaid || 0);
-        if (sortBy === 'due_desc') return (getStudentPaymentSummary(b).balanceDue || 0) - (getStudentPaymentSummary(a).balanceDue || 0);
-        return formatUpperName(a.studentName).localeCompare(formatUpperName(b.studentName));
-      });
-      return list;
-    }
-
-    function getAllCombinedReportsRegistry() {
-      const customTemplates = getSavedCustomReportTemplates();
-      const customDescriptors = customTemplates.map((tpl, idx) => ({
-        id: 'custom_' + tpl.id,
-        customId: tpl.id,
-        isCustom: true,
-        customTemplate: tpl,
-        feature: `Custom ${idx + 1}`,
-        title: tpl.title || 'Custom Report',
-        category: 'custom',
-        icon: 'sliders-horizontal',
-        color: 'indigo',
-        desc: tpl.subtitle || `Custom report (${(tpl.columns || []).length} columns • Dept: ${tpl.dept || 'All'} • Gender: ${tpl.gender || 'All'})`,
-        getStatsText: (students) => {
-          const matched = filterStudentsForCustomTemplate(students, tpl);
-          return `${matched.length} Matching Students • ${(tpl.columns || []).length} Columns`;
-        }
-      }));
-      return [...MASTER_REPORTS_REGISTRY, ...customDescriptors];
-    }
-
-    function syncReportsCountBadges() {
-      const allReports = getAllCombinedReportsRegistry();
-      const total = allReports.length;
-
-      const subBadge = document.getElementById('subTabBadgeReports');
-      if (subBadge) subBadge.textContent = String(total);
-
-      const headerBadge = document.getElementById('reportsTotalCountBadge');
-      if (headerBadge) headerBadge.textContent = `${total} Reports Available`;
-
-      const catSelect = document.getElementById('reportsCategoryFilter');
-      if (catSelect) {
-        const counts = {
-          all: total,
-          financial: allReports.filter(r => r.category === 'financial').length,
-          logistics: allReports.filter(r => r.category === 'logistics').length,
-          attendance: allReports.filter(r => r.category === 'attendance').length,
-          executive: allReports.filter(r => r.category === 'executive').length,
-          custom: allReports.filter(r => r.category === 'custom').length
-        };
-        const labels = {
-          all: `All Categories (${counts.all})`,
-          financial: `Financial & Payments (${counts.financial})`,
-          logistics: `Railway & Logistics (${counts.logistics})`,
-          attendance: `Attendance & Demographics (${counts.attendance})`,
-          executive: `Executive Dossier (${counts.executive})`,
-          custom: `Custom Reports (${counts.custom})`
-        };
-        Array.from(catSelect.options).forEach(opt => {
-          if (labels[opt.value]) opt.textContent = labels[opt.value];
-        });
-      }
-    }
-
-    function openCustomReportBuilderModal(editCustomId = '') {
-      const modal = document.getElementById('customReportBuilderModal');
-      if (!modal) return;
-
-      const templates = getSavedCustomReportTemplates();
-      const existing = editCustomId ? templates.find(t => t.id === editCustomId) : null;
-
-      document.getElementById('customReportModalHeading').textContent = existing ? 'Edit Custom Report' : 'Create Custom Report';
-      document.getElementById('customReportEditId').value = existing ? existing.id : '';
-      document.getElementById('customReportTitleInput').value = existing ? (existing.title || '') : '';
-      document.getElementById('customReportSubtitleInput').value = existing ? (existing.subtitle || '') : '';
-
-      const deptSelect = document.getElementById('customReportDeptSelect');
-      if (deptSelect) {
-        const isGlobal = (currentReportsScope === 'global');
-        const list = isGlobal ? rawPaymentsList : payments;
-        const depts = new Set(Array.isArray(tripConfig.departments) ? tripConfig.departments : []);
-        list.forEach(s => { const d = (s.department || 'General').trim(); if (d) depts.add(d); });
-        deptSelect.innerHTML = `<option value="all">All Departments</option>` +
-          Array.from(depts).sort().map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-        deptSelect.value = existing?.dept || 'all';
-      }
-
-      document.getElementById('customReportGenderSelect').value = existing?.gender || 'both';
-      document.getElementById('customReportPayStatusSelect').value = existing?.payStatus || 'all';
-      document.getElementById('customReportBoardedSelect').value = existing?.boardedStatus || 'all';
-      document.getElementById('customReportSortSelect').value = existing?.sortBy || 'name';
-      document.getElementById('customReportOrientationSelect').value = existing?.orientation || 'auto';
-
-      const selectedKeys = new Set(existing?.columns || CUSTOM_REPORT_COLUMNS.filter(c => c.defaultChecked).map(c => c.key));
-      const grid = document.getElementById('customReportColumnsGrid');
-      if (grid) {
-        grid.innerHTML = CUSTOM_REPORT_COLUMNS.map(col => `
-          <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50/50 cursor-pointer select-none">
-            <input type="checkbox" name="customReportCol" value="${col.key}" ${selectedKeys.has(col.key) ? 'checked' : ''}
-              class="w-3.5 h-3.5 rounded text-indigo-600 focus:ring-indigo-500" />
-            <span class="text-[11px] font-bold text-slate-800 truncate">${escapeHtml(col.label)}</span>
-          </label>
-        `).join('');
-      }
-
-      modal.classList.remove('hidden');
-      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
-    }
-
-    function closeCustomReportBuilderModal() {
-      const modal = document.getElementById('customReportBuilderModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function applyCustomReportPreset(presetName) {
-      const presets = {
-        personal: ['slno', 'tripId', 'studentName', 'age', 'gender', 'studentClass', 'department', 'bloodGroup', 'phone', 'altPhone', 'guardianName', 'guardianPhone'],
-        financial: ['slno', 'tripId', 'receiptCode', 'studentName', 'department', 'phone', 'totalFee', 'netPaid', 'balanceDue', 'status', 'utr'],
-        logistics: ['slno', 'tripId', 'studentName', 'gender', 'department', 'phone', 'boarded', 'trainOnward', 'trainReturn', 'room'],
-        all: CUSTOM_REPORT_COLUMNS.map(c => c.key)
-      };
-      const picked = new Set(presets[presetName] || presets.personal);
-      document.querySelectorAll('input[name="customReportCol"]').forEach(cb => {
-        cb.checked = picked.has(cb.value);
-      });
-    }
-
-    function collectCustomReportFormValues(requireTitle = true) {
-      const titleRaw = (document.getElementById('customReportTitleInput')?.value || '').trim();
-      if (requireTitle && !titleRaw) {
-        showToast('Please enter a Report Title.', 'error');
-        return null;
-      }
-      const columns = [];
-      document.querySelectorAll('input[name="customReportCol"]:checked').forEach(cb => columns.push(cb.value));
-      if (columns.length === 0) {
-        showToast('Please select at least one column for the report.', 'error');
-        return null;
-      }
-      return {
-        id: (document.getElementById('customReportEditId')?.value || '').trim() || ('cr_' + Date.now()),
-        title: titleRaw ? titleRaw.toUpperCase() : 'CUSTOM STUDENT REPORT',
-        subtitle: (document.getElementById('customReportSubtitleInput')?.value || '').trim(),
-        dept: document.getElementById('customReportDeptSelect')?.value || 'all',
-        gender: document.getElementById('customReportGenderSelect')?.value || 'both',
-        payStatus: document.getElementById('customReportPayStatusSelect')?.value || 'all',
-        boardedStatus: document.getElementById('customReportBoardedSelect')?.value || 'all',
-        sortBy: document.getElementById('customReportSortSelect')?.value || 'name',
-        orientation: document.getElementById('customReportOrientationSelect')?.value || 'auto',
-        columns,
-        updatedAt: Date.now()
-      };
-    }
-
-    async function saveAndPreviewCustomReport(e) {
-      e.preventDefault();
-      const tpl = collectCustomReportFormValues(true);
-      if (!tpl) return;
-
-      const list = [...getSavedCustomReportTemplates()];
-      const idx = list.findIndex(x => x.id === tpl.id);
-      if (idx >= 0) list[idx] = tpl;
-      else list.push(tpl);
-
-      await persistCustomReportTemplates(list);
-      closeCustomReportBuilderModal();
-      renderReportsHub();
-      showToast(`Custom report "${tpl.title}" saved!`, 'success');
-      generateAndPreviewReport('custom_' + tpl.id);
-    }
-
-    function previewUnsavedCustomReport() {
-      const tpl = collectCustomReportFormValues(false);
-      if (!tpl) return;
-      closeCustomReportBuilderModal();
-      generateAndPreviewReport('custom_preview', { customTemplate: tpl });
-    }
-
-    function editCustomReportTemplate(customId) {
-      openCustomReportBuilderModal(customId);
-    }
-
-    async function deleteCustomReportTemplate(customId) {
-      const list = getSavedCustomReportTemplates();
-      const target = list.find(x => x.id === customId);
-      if (!target) return;
-      if (!confirm(`Delete custom report "${target.title}"?`)) return;
-      const updated = list.filter(x => x.id !== customId);
-      await persistCustomReportTemplates(updated);
-      renderReportsHub();
-      showToast('Custom report deleted.', 'info');
-    }
-
-    // Render Master Reports Hub Cards (Official + Custom)
+    // Render Master Reports Hub Cards (Feature 125-134)
     function renderReportsHub() {
-      syncReportsCountBadges();
       const container = document.getElementById('reportsCatalogGrid');
       if (!container) return;
 
@@ -38184,7 +37758,7 @@ Guidelines:
       const studentList = isGlobal ? rawPaymentsList : payments;
       const pnrList = isGlobal ? rawPnrList : pnrRecords;
 
-      let reports = getAllCombinedReportsRegistry();
+      let reports = [...MASTER_REPORTS_REGISTRY];
 
       if (reportsActiveCategoryFilter !== 'all') {
         reports = reports.filter(r => r.category === reportsActiveCategoryFilter);
@@ -38290,29 +37864,17 @@ Guidelines:
                   <div>
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="px-2 py-0.2 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-700">
-                        ${escapeHtml(String(r.feature).startsWith('Custom') ? r.feature : `Feature ${r.feature}`)}
+                        Feature ${r.feature}
                       </span>
                       <span class="px-2 py-0.2 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-${r.color}-50 text-${r.color}-700">
-                        ${escapeHtml(r.category)}
+                        ${r.category}
                       </span>
                     </div>
                     <h3 class="font-display font-extrabold text-sm sm:text-base text-slate-900 mt-1">
-                      ${escapeHtml(r.title)}
+                      ${r.title}
                     </h3>
                   </div>
                 </div>
-                ${r.isCustom ? `
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="editCustomReportTemplate('${escapeHtml(r.customId)}')" title="Edit Custom Report"
-                      class="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 transition cursor-pointer">
-                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                    </button>
-                    <button type="button" onclick="deleteCustomReportTemplate('${escapeHtml(r.customId)}')" title="Delete Custom Report"
-                      class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 transition cursor-pointer">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                ` : ''}
               </div>
 
               <p class="text-xs text-slate-500 mt-2 font-medium leading-relaxed">
@@ -38713,7 +38275,6 @@ Guidelines:
             if (a[1] !== b[1]) return a[1].localeCompare(b[1]);
             return (parseInt(a[2]) || 0) - (parseInt(b[2]) || 0);
           });
-          rows.forEach((row, idx) => { row[0] = idx + 1; });
           return rows;
         };
 
@@ -39542,94 +39103,6 @@ Guidelines:
         };
       }
 
-      // 15. Custom User-Defined Reports
-      if (customOpts.customTemplate || (typeof reportType === 'string' && reportType.startsWith('custom_'))) {
-        const tpl = customOpts.customTemplate || getSavedCustomReportTemplates().find(t => ('custom_' + t.id) === reportType);
-        if (!tpl) return null;
-
-        const filtered = filterStudentsForCustomTemplate(studentList, tpl);
-        const colDefs = (tpl.columns || [])
-          .map(k => CUSTOM_REPORT_COLUMNS.find(c => c.key === k))
-          .filter(Boolean);
-        const hasFinancialCols = colDefs.some(c => c.isFinancial);
-        const roomsArr = Array.isArray(rawRoomsList) ? rawRoomsList : [];
-
-        const headers = colDefs.map(c => c.label.replace(' (CAPS)', ''));
-        const rows = filtered.map((p, idx) => {
-          const sum = getStudentPaymentSummary(p);
-          const gLabel = normalizeStudentGender(p.gender);
-          const displayGender = gLabel === 'Male' ? 'BOY (MALE)' : (gLabel === 'Female' ? 'GIRL (FEMALE)' : gLabel.toUpperCase());
-          const rm = roomsArr.find(r => (r.assignedStudents || []).some(st => (st.id || st) === p.id));
-          const ta = p.trainAllocation;
-          const rta = p.returnTrainAllocation;
-          const onwardStr = ta && ta.pnrNumber ? `${ta.trainNumber || ''} ${ta.coach || ''}/${ta.seatNumber || ta.seat || ''}`.trim() : '-';
-          const returnStr = rta && rta.pnrNumber ? `${rta.trainNumber || ''} ${rta.coach || ''}/${rta.seatNumber || rta.seat || ''}`.trim() : '-';
-
-          return colDefs.map(col => {
-            switch (col.key) {
-              case 'slno': return idx + 1;
-              case 'tripId': return getStudentTripId(p);
-              case 'studentName': return formatUpperName(p.studentName, 'N/A');
-              case 'age': return p.age ? `${p.age}` : '-';
-              case 'gender': return displayGender;
-              case 'studentClass': return p.studentClass || '-';
-              case 'department': return p.department || 'General';
-              case 'bloodGroup': return p.bloodGroup || '-';
-              case 'phone': return p.phone || 'N/A';
-              case 'altPhone': return p.altPhone || '-';
-              case 'guardianName': return formatUpperName(p.guardianName, '-');
-              case 'guardianPhone': return p.guardianPhone || '-';
-              case 'receiptCode': return p.receiptCode || '-';
-              case 'totalFee': return formatINR(sum.totalFee);
-              case 'netPaid': return formatINR(sum.netPaid);
-              case 'balanceDue': return formatINR(sum.balanceDue);
-              case 'status': return p.status || 'Pending Verification';
-              case 'utr': return [p.paymentApp || '', p.utr || ''].filter(Boolean).join(' • ') || '-';
-              case 'boarded': return p.boarded ? 'BOARDED' : 'PENDING';
-              case 'trainOnward': return onwardStr;
-              case 'trainReturn': return returnStr;
-              case 'room': return rm ? `${rm.hotelName || 'Hotel'} - Rm ${rm.roomNumber || ''}` : '-';
-              default: return '-';
-            }
-          });
-        });
-
-        const totalBoys = filtered.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
-        const totalGirls = filtered.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
-        const deptsCount = new Set(filtered.map(p => (p.department || 'General').trim())).size;
-        const totalColl = filtered.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
-        const totalDues = filtered.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
-
-        const kpis = hasFinancialCols
-          ? [
-              { label: 'Matching Students', value: filtered.length },
-              { label: 'Boys / Girls', value: `${totalBoys} / ${totalGirls}` },
-              { label: 'Net Collected', value: formatINR(totalColl) },
-              { label: 'Pending Dues', value: formatINR(totalDues) }
-            ]
-          : [
-              { label: 'Matching Students', value: filtered.length },
-              { label: 'Total Boys', value: totalBoys },
-              { label: 'Total Girls', value: totalGirls },
-              { label: 'Departments', value: deptsCount }
-            ];
-
-        const landscape = tpl.orientation === 'landscape'
-          ? true
-          : (tpl.orientation === 'portrait' ? false : headers.length > 7);
-
-        return {
-          id: 'custom_' + tpl.id,
-          landscape,
-          title: tpl.title || 'CUSTOM REPORT',
-          subtitle: tpl.subtitle || `Custom Report (${headers.length} Columns • ${filtered.length} Students)`,
-          meta: baseMeta,
-          kpis,
-          headers,
-          rows
-        };
-      }
-
       return null;
     }
 
@@ -40051,7 +39524,7 @@ Guidelines:
     function exportBulkSummaryZip() {
       showToast('Exporting all reports to CSV format...', 'info');
       let delay = 0;
-      getAllCombinedReportsRegistry().forEach(r => {
+      MASTER_REPORTS_REGISTRY.forEach(r => {
         setTimeout(() => {
           generateAndDownloadReportCSV(r.id);
         }, delay);
@@ -46985,15 +46458,6 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       renderRailwayViews,
       renderReportDocumentHtml,
       renderReportsHub,
-      openCustomReportBuilderModal,
-      closeCustomReportBuilderModal,
-      applyCustomReportPreset,
-      saveAndPreviewCustomReport,
-      previewUnsavedCustomReport,
-      editCustomReportTemplate,
-      deleteCustomReportTemplate,
-      syncReportsCountBadges,
-      getAllCombinedReportsRegistry,
       renderRoomsMatrix,
       renderSavedPNRRecords,
       renderSavedSimulationScenarios,
@@ -47200,7 +46664,6 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
     });
 
     // Final Application Bootstrap
-    syncReportsCountBadges();
     if (document.readyState === 'loading') {
       window.addEventListener('DOMContentLoaded', initApp);
     } else {
