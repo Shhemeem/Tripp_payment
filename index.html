@@ -1386,6 +1386,73 @@
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-medium text-slate-900" />
               </div>
 
+              <!-- Personal, Medical & Guardian Details -->
+              <div class="sm:col-span-2 p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-3">
+                <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    <span>Personal &amp; Guardian Details</span>
+                  </span>
+                  <span class="text-[10px] font-bold text-indigo-700">Shown in Profile &amp; Safety Manifest</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Age *</label>
+                    <input type="number" id="inpAge" required min="10" max="99" inputmode="numeric" placeholder="e.g. 20"
+                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Gender *</label>
+                    <select id="inpGender" required
+                      class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900">
+                      <option value="">Select</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Class / Year *</label>
+                    <input type="text" id="inpClass" required placeholder="e.g. III BCA A"
+                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Blood Group *</label>
+                    <select id="inpBloodGroup" required
+                      class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-rose-500 focus:outline-none text-xs font-extrabold text-rose-700">
+                      <option value="">Select</option>
+                      <option value="A+">A+</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B-">B-</option>
+                      <option value="O+">O+</option>
+                      <option value="O-">O-</option>
+                      <option value="AB+">AB+</option>
+                      <option value="AB-">AB-</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Guardian Name *</label>
+                    <input type="text" id="inpGuardianName" required placeholder="Parent / Guardian Name"
+                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Guardian Phone Number *</label>
+                    <input type="tel" id="inpGuardianPhone" required inputmode="numeric" placeholder="10-digit Guardian No"
+                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-mono font-bold text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Alternative Phone</label>
+                    <input type="tel" id="inpAltPhone" inputmode="numeric" placeholder="Optional backup mobile"
+                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-mono font-semibold text-slate-900" />
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Amount Paying Now (₹) *</label>
                 <input type="number" id="inpAmount" min="0" required inputmode="numeric" value="500"
@@ -1899,6 +1966,61 @@
                 <span>View Form</span>
                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
               </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal, Medical & Guardian Profile Card -->
+        <div id="pDashPersonalProfileCard" class="expressive-card border border-purple-200/90 rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                <i data-lucide="id-card" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-display font-extrabold text-base text-slate-900">My Personal &amp; Emergency Profile</h4>
+                <p class="text-[11px] text-slate-500">Medical blood group, class &amp; guardian contact information</p>
+              </div>
+            </div>
+            <button type="button" onclick="openParticipantProfileModal()"
+              class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              <span>Edit My Details</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Full Name</span>
+              <span id="pDashProfName" class="font-extrabold text-slate-900 mt-0.5 block truncate">-</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Age &amp; Gender</span>
+              <span id="pDashProfAgeGender" class="font-bold text-slate-800 mt-0.5 block truncate">-</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Class &amp; Dept</span>
+              <span id="pDashProfClassDept" class="font-bold text-indigo-800 mt-0.5 block truncate">-</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-rose-50/70 border border-rose-200/80">
+              <span class="text-[10px] font-bold uppercase text-rose-600 block">Blood Group</span>
+              <span id="pDashProfBloodGroup" class="font-display font-extrabold text-sm text-rose-700 mt-0.5 block">-</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Student Mobile</span>
+              <span id="pDashProfPhone" class="font-mono font-bold text-slate-900 mt-0.5 block truncate">-</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 sm:col-span-2">
+              <span class="text-[10px] font-bold uppercase text-emerald-700 block">Guardian Name</span>
+              <span id="pDashProfGuardianName" class="font-bold text-slate-900 mt-0.5 block truncate">-</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 sm:col-span-2">
+              <span class="text-[10px] font-bold uppercase text-emerald-700 block">Guardian Phone Number</span>
+              <span id="pDashProfGuardianPhone" class="font-mono font-bold text-emerald-900 mt-0.5 block truncate">-</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 col-span-2 sm:col-span-1">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Alternative Phone</span>
+              <span id="pDashProfAltPhone" class="font-mono font-bold text-slate-700 mt-0.5 block truncate">-</span>
             </div>
           </div>
         </div>
@@ -3983,13 +4105,19 @@
               <div class="inline-flex items-center rounded-xl overflow-hidden border border-slate-200 shadow-2xs">
                 <button type="button" onclick="exportPaymentsPDF()"
                   class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
-                  title="Export Payment Details to PDF Report">
+                  title="Download Complete Details of All Students as PDF">
                   <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                  <span>PDF</span>
+                  <span>Full PDF</span>
+                </button>
+                <button type="button" onclick="exportStudentsExcel()"
+                  class="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  title="Download Complete Details of All Students as Excel (.xls)">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                  <span>Excel</span>
                 </button>
                 <button type="button" onclick="exportStudentsCSV()"
                   class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
-                  title="Export Roster to CSV">
+                  title="Export Complete Roster to CSV">
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
                   <span>CSV</span>
                 </button>
@@ -10748,17 +10876,17 @@
     </div>
   </div>
 
-  <!-- MODAL: ADMIN ADD / EDIT STUDENT PAYMENT -->
+  <!-- MODAL: ADMIN ADD / EDIT STUDENT PAYMENT & PERSONAL DETAILS -->
   <div id="adminEditPaymentModal"
-    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl my-8">
+    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
         <div>
           <h3 id="adminEditModalTitle" class="font-display text-base sm:text-lg font-extrabold text-slate-900">Edit
-            Student Payment</h3>
-          <p class="text-xs text-slate-500">Admin payment & boarding control</p>
+            Student Record</h3>
+          <p class="text-xs text-slate-500">Personal details, guardian contacts, payment &amp; boarding control</p>
         </div>
-        <button onclick="closeAdminEditModal()" class="p-1 text-slate-400 hover:text-slate-700">
+        <button onclick="closeAdminEditModal()" class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -10772,16 +10900,72 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 font-medium" />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Department *</label>
             <select id="editDept" required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900"></select>
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900"></select>
           </div>
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Class / Year</label>
+            <input type="text" id="editClass" placeholder="e.g. III BCA A"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
             <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
             <input type="tel" id="editPhone" required inputmode="numeric" placeholder="10-digit Mobile"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900" />
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono font-bold text-slate-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Age</label>
+            <input type="number" id="editAge" min="10" max="99" placeholder="Age"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Gender</label>
+            <select id="editGender"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900">
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Blood Group</label>
+            <select id="editBloodGroup"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-rose-700">
+              <option value="">Select</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Guardian Name</label>
+            <input type="text" id="editGuardianName" placeholder="Guardian Name"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Guardian Phone</label>
+            <input type="tel" id="editGuardianPhone" inputmode="numeric" placeholder="Guardian No"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono font-bold text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alternative Phone</label>
+            <input type="tel" id="editAltPhone" inputmode="numeric" placeholder="Alt Phone"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono font-semibold text-slate-900" />
           </div>
         </div>
 
@@ -10876,6 +11060,103 @@
       <div id="asdFooterActions" class="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between gap-2 flex-wrap shrink-0">
         <!-- Populated dynamically by openAdminStudentDetailsModal(id) -->
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PARTICIPANT EDIT PERSONAL & GUARDIAN PROFILE -->
+  <div id="participantProfileModal" onclick="if(event.target===this) closeParticipantProfileModal()"
+    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-base font-extrabold text-slate-900">Edit My Personal Details</h3>
+            <p class="text-[11px] text-slate-500">Keep your medical, class &amp; guardian info up to date</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeParticipantProfileModal()" class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleParticipantProfileSave(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Full Name *</label>
+          <input type="text" id="profEditName" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900" />
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Age *</label>
+            <input type="number" id="profEditAge" required min="10" max="99"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Gender *</label>
+            <select id="profEditGender" required
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900">
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Class / Year *</label>
+            <input type="text" id="profEditClass" required placeholder="e.g. III BCA A"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Blood Group *</label>
+            <select id="profEditBloodGroup" required
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-rose-700">
+              <option value="">Select</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Guardian Name *</label>
+            <input type="text" id="profEditGuardianName" required placeholder="Parent / Guardian Name"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Guardian Phone Number *</label>
+            <input type="tel" id="profEditGuardianPhone" required inputmode="numeric" placeholder="10-digit Guardian No"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono font-bold text-slate-900" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Alternative Phone Number</label>
+          <input type="tel" id="profEditAltPhone" inputmode="numeric" placeholder="Optional backup mobile"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono font-semibold text-slate-900" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeParticipantProfileModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold shadow-sm cursor-pointer">
+            Save My Profile
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -17539,6 +17820,15 @@
       const department = document.getElementById('inpDept').value.trim() || (tripConfig.departments[0] || 'General');
       const rawPhone = document.getElementById('inpPhone').value.trim();
       const cleanPhone = normalizePhone(rawPhone);
+      const age = (document.getElementById('inpAge')?.value || '').trim();
+      const gender = (document.getElementById('inpGender')?.value || '').trim();
+      const studentClass = (document.getElementById('inpClass')?.value || '').trim();
+      const bloodGroup = (document.getElementById('inpBloodGroup')?.value || '').trim();
+      const guardianName = (document.getElementById('inpGuardianName')?.value || '').trim();
+      const rawGuardianPhone = (document.getElementById('inpGuardianPhone')?.value || '').trim();
+      const guardianPhone = rawGuardianPhone ? normalizePhone(rawGuardianPhone) : '';
+      const rawAltPhone = (document.getElementById('inpAltPhone')?.value || '').trim();
+      const altPhone = rawAltPhone ? normalizePhone(rawAltPhone) : '';
       const rawAmtVal = document.getElementById('inpAmount')?.value;
       const amountPaid = (rawAmtVal !== '' && rawAmtVal !== null && !isNaN(Number(rawAmtVal))) ? Math.max(0, Number(rawAmtVal)) : (Number(tripConfig.advanceAmount) || 500);
       const targetTripFee = Number(tripConfig.tripAmount) || 1500;
@@ -17662,6 +17952,13 @@
             studentName,
             department,
             phone: cleanPhone,
+            ...(age ? { age } : {}),
+            ...(gender ? { gender } : {}),
+            ...(studentClass ? { studentClass } : {}),
+            ...(bloodGroup ? { bloodGroup } : {}),
+            ...(guardianName ? { guardianName } : {}),
+            ...(guardianPhone ? { guardianPhone } : {}),
+            ...(altPhone ? { altPhone } : {}),
             amountPaid: updatedTotalPaid,
             paymentApp: `${existingRecord.paymentApp || ''} & ${paymentApp}`,
             utr: utr || existingRecord.utr || '',
@@ -17712,6 +18009,13 @@
             studentName,
             department,
             phone: cleanPhone,
+            age,
+            gender,
+            studentClass,
+            bloodGroup,
+            guardianName,
+            guardianPhone,
+            altPhone,
             amountPaid,
             paymentApp,
             utr: utr || '',
@@ -18529,7 +18833,114 @@
 
       renderUserTrainTicketCard(loggedInParticipant);
       if (typeof updateStudentRoomAllocationView === 'function') updateStudentRoomAllocationView();
+
+      const setProf = (id, val, fallback = 'Not set') => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val || fallback;
+      };
+      setProf('pDashProfName', loggedInParticipant.studentName, '-');
+      const ageGenderStr = [
+        loggedInParticipant.age ? `${loggedInParticipant.age} yrs` : '',
+        loggedInParticipant.gender || ''
+      ].filter(Boolean).join(' • ');
+      setProf('pDashProfAgeGender', ageGenderStr, 'Not specified');
+      const classDeptStr = [
+        loggedInParticipant.studentClass ? `Class ${loggedInParticipant.studentClass}` : '',
+        loggedInParticipant.department || ''
+      ].filter(Boolean).join(' • ');
+      setProf('pDashProfClassDept', classDeptStr, 'Not specified');
+      setProf('pDashProfBloodGroup', loggedInParticipant.bloodGroup, 'Not set');
+      setProf('pDashProfPhone', loggedInParticipant.phone, '-');
+      setProf('pDashProfGuardianName', loggedInParticipant.guardianName, 'Not set');
+      setProf('pDashProfGuardianPhone', loggedInParticipant.guardianPhone, 'Not set');
+      setProf('pDashProfAltPhone', loggedInParticipant.altPhone, 'Not set');
+
       lucide.createIcons();
+    }
+
+    function openParticipantProfileModal() {
+      if (!loggedInParticipant) {
+        showToast('Please log in to edit your profile.', 'warning');
+        return;
+      }
+      const st = payments.find(p => p.id === loggedInParticipant.id) || loggedInParticipant;
+      document.getElementById('profEditName').value = st.studentName || '';
+      document.getElementById('profEditAge').value = st.age || '';
+      document.getElementById('profEditGender').value = st.gender || '';
+      document.getElementById('profEditClass').value = st.studentClass || '';
+      document.getElementById('profEditBloodGroup').value = st.bloodGroup || '';
+      document.getElementById('profEditGuardianName').value = st.guardianName || '';
+      document.getElementById('profEditGuardianPhone').value = st.guardianPhone || '';
+      document.getElementById('profEditAltPhone').value = st.altPhone || '';
+
+      const modal = document.getElementById('participantProfileModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function closeParticipantProfileModal() {
+      const modal = document.getElementById('participantProfileModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function handleParticipantProfileSave(e) {
+      e.preventDefault();
+      if (!loggedInParticipant || !loggedInParticipant.id) return;
+
+      const btn = document.getElementById('btnSaveParticipantProfile');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Saving...`;
+      }
+
+      try {
+        const studentName = (document.getElementById('profEditName').value || '').trim();
+        const age = (document.getElementById('profEditAge').value || '').trim();
+        const gender = (document.getElementById('profEditGender').value || '').trim();
+        const studentClass = (document.getElementById('profEditClass').value || '').trim();
+        const bloodGroup = (document.getElementById('profEditBloodGroup').value || '').trim();
+        const guardianName = (document.getElementById('profEditGuardianName').value || '').trim();
+        const rawGPhone = (document.getElementById('profEditGuardianPhone').value || '').trim();
+        const guardianPhone = rawGPhone ? normalizePhone(rawGPhone) : '';
+        const rawAlt = (document.getElementById('profEditAltPhone').value || '').trim();
+        const altPhone = rawAlt ? normalizePhone(rawAlt) : '';
+
+        if (!studentName) {
+          showToast('Full name is required.', 'error');
+          return;
+        }
+
+        const updatedFields = {
+          studentName,
+          age,
+          gender,
+          studentClass,
+          bloodGroup,
+          guardianName,
+          guardianPhone,
+          altPhone,
+          updatedAt: Date.now()
+        };
+
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', loggedInParticipant.id), updatedFields);
+        loggedInParticipant = { ...loggedInParticipant, ...updatedFields };
+        refreshAllApplicationViewsAfterPaymentChange(loggedInParticipant.id, updatedFields);
+        updateParticipantDashboardUI();
+        closeParticipantProfileModal();
+        showToast('Your personal & guardian details were updated!');
+      } catch (err) {
+        console.error('Participant profile update error:', err);
+        showToast('Failed to update profile: ' + err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          lucide.createIcons();
+        }
+      }
     }
 
     function logoutParticipant() {
@@ -19420,7 +19831,13 @@
           (p.accessCode || '').toLowerCase().includes(query) ||
           (p.paymentApp || '').toLowerCase().includes(query) ||
           (p.remarks || '').toLowerCase().includes(query) ||
-          (p.status || '').toLowerCase().includes(query);
+          (p.status || '').toLowerCase().includes(query) ||
+          (p.studentClass || '').toLowerCase().includes(query) ||
+          (p.bloodGroup || '').toLowerCase().includes(query) ||
+          (p.gender || '').toLowerCase().includes(query) ||
+          (p.guardianName || '').toLowerCase().includes(query) ||
+          (p.guardianPhone || '').includes(query) ||
+          (p.altPhone || '').includes(query);
 
         return matchPill && matchStatus && matchDept && matchSearch;
       });
@@ -19520,6 +19937,9 @@
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap text-[10px] text-slate-500">
                   <span class="font-mono font-semibold text-slate-600">${escapeHtml(s.receiptCode || 'No Receipt')}</span>
+                  ${s.studentClass ? `<span class="text-slate-300">•</span><span class="font-bold text-slate-700">${escapeHtml(s.studentClass)}</span>` : ''}
+                  ${(s.age || s.gender) ? `<span class="text-slate-300">•</span><span>${[s.age ? s.age + 'y' : '', s.gender || ''].filter(Boolean).map(escapeHtml).join('/')}</span>` : ''}
+                  ${s.bloodGroup ? `<span class="px-1.5 py-0.2 rounded bg-rose-50 text-rose-700 border border-rose-200 font-extrabold">${escapeHtml(s.bloodGroup)}</span>` : ''}
                   ${s.createdDateStr ? `<span class="text-slate-300">•</span><span>${escapeHtml(s.createdDateStr)}</span>` : ''}
                 </div>
               </div>
@@ -19529,13 +19949,23 @@
           <!-- Col 3: Dept & Contact cleanly arranged -->
           <td class="py-3.5 px-4">
             <div class="space-y-1.5">
-              <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(s.department || 'General')}</span>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(s.department || 'General')}</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <a href="https://wa.me/91${normalizePhone(s.phone)}" target="_blank" class="text-xs font-mono font-bold text-emerald-700 hover:underline flex items-center gap-1" title="Message on WhatsApp">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5 text-[#25D366] shrink-0"></i>
                   <span>${escapeHtml(s.phone)}</span>
                 </a>
+                ${s.altPhone ? `<span class="text-[10px] font-mono text-slate-500" title="Alternative Phone">Alt: ${escapeHtml(s.altPhone)}</span>` : ''}
               </div>
+              ${(s.guardianName || s.guardianPhone) ? `
+                <div class="text-[10px] text-slate-600 flex items-center gap-1 flex-wrap" title="Guardian Details">
+                  <i data-lucide="shield-check" class="w-3 h-3 text-indigo-500 shrink-0"></i>
+                  <span class="font-semibold">${escapeHtml(s.guardianName || 'Guardian')}</span>
+                  ${s.guardianPhone ? `<span class="font-mono text-slate-500">(${escapeHtml(s.guardianPhone)})</span>` : ''}
+                </div>
+              ` : ''}
             </div>
           </td>
 
@@ -19691,8 +20121,15 @@
           <!-- Arranged 2-Column Student Details Grid -->
           <div class="p-3.5 grid grid-cols-2 gap-2 text-xs bg-slate-50/60 border-b border-slate-100">
             <div class="bg-white rounded-xl p-2 border border-slate-200/70">
-              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block">Department</span>
-              <span class="font-bold text-slate-800 truncate block">${escapeHtml(s.department || 'General')}</span>
+              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block">Class &amp; Dept</span>
+              <span class="font-bold text-slate-800 truncate block">${s.studentClass ? escapeHtml(s.studentClass) + ' • ' : ''}${escapeHtml(s.department || 'General')}</span>
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200/70">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block">Age / Gender / Blood</span>
+              <span class="font-bold text-slate-800 truncate block">
+                ${[s.age ? s.age + ' yrs' : '', s.gender || ''].filter(Boolean).map(escapeHtml).join(' • ') || 'Not set'}
+                ${s.bloodGroup ? ` <span class="text-rose-600 font-extrabold">(${escapeHtml(s.bloodGroup)})</span>` : ''}
+              </span>
             </div>
             <div class="bg-white rounded-xl p-2 border border-slate-200/70">
               <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block">WhatsApp / Phone</span>
@@ -19700,6 +20137,12 @@
                 <i data-lucide="message-circle" class="w-3 h-3 text-[#25D366] shrink-0"></i>
                 <span>${escapeHtml(s.phone)}</span>
               </a>
+              ${s.altPhone ? `<span class="text-[10px] font-mono text-slate-500 block mt-0.5">Alt: ${escapeHtml(s.altPhone)}</span>` : ''}
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200/70">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block">Guardian Details</span>
+              <span class="font-bold text-slate-800 truncate block">${escapeHtml(s.guardianName || 'Not set')}</span>
+              ${s.guardianPhone ? `<span class="text-[10px] font-mono text-indigo-700 font-bold block">${escapeHtml(s.guardianPhone)}</span>` : ''}
             </div>
             <div class="bg-white rounded-xl p-2 border border-slate-200/70">
               <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block">Pass &amp; Method</span>
@@ -23121,18 +23564,23 @@ Thank you!`;
       await downloadReceiptPDF();
     }
 
-    // Master payment details export to PDF report
+    // Master payment & complete student details export to PDF report
     async function exportPaymentsPDF() {
       const query = (window.activeDashSearch || '').toLowerCase().trim();
       const statusF = window.activeStatusFilter || 'All';
       const deptF = window.activeDeptFilter || 'All';
+      const sortF = window.activeSortFilter || 'newest';
 
       const list = payments.filter(p => {
         const bal = getBalanceDue(p);
+        const isPendingVer = p.status === 'Pending Verification';
+        const isRejected = p.status === 'Rejected';
         const matchPill =
           activePillFilter === 'All' ||
-          (activePillFilter === 'Pending' && bal > 0) ||
-          (activePillFilter === 'Full' && bal === 0);
+          (activePillFilter === 'Pending' && isPendingVer) ||
+          (activePillFilter === 'Full' && bal === 0) ||
+          (activePillFilter === 'Dues' && bal > 0) ||
+          (activePillFilter === 'Rejected' && isRejected);
 
         const matchStatus = statusF === 'All' || p.status === statusF;
         const matchDept = deptF === 'All' || p.department === deptF;
@@ -23145,13 +23593,19 @@ Thank you!`;
           (p.accessCode || '').toLowerCase().includes(query) ||
           (p.paymentApp || '').toLowerCase().includes(query) ||
           (p.remarks || '').toLowerCase().includes(query) ||
-          (p.status || '').toLowerCase().includes(query);
+          (p.status || '').toLowerCase().includes(query) ||
+          (p.studentClass || '').toLowerCase().includes(query) ||
+          (p.bloodGroup || '').toLowerCase().includes(query) ||
+          (p.gender || '').toLowerCase().includes(query) ||
+          (p.guardianName || '').toLowerCase().includes(query) ||
+          (p.guardianPhone || '').includes(query) ||
+          (p.altPhone || '').includes(query);
 
         return matchPill && matchStatus && matchDept && matchSearch;
       });
 
       // Arrange / Sort filtered students according to selected arrangement mode
-      filtered.sort((a, b) => {
+      list.sort((a, b) => {
         if (sortF === 'name_asc') {
           return (a.studentName || '').localeCompare(b.studentName || '', undefined, { sensitivity: 'base' });
         }
@@ -23177,15 +23631,16 @@ Thank you!`;
       });
 
       if (list.length === 0) {
-        showToast('No payment records to export.', 'error');
+        showToast('No student records to export.', 'error');
         return;
       }
 
-      showToast('Generating Payment Details PDF report...', 'info');
+      showToast('Generating Complete Student Details PDF report...', 'info');
 
-      const totalCollected = list.reduce((a, b) => a + (Number(b.amountPaid) || 0), 0);
+      const totalCollected = list.reduce((a, b) => a + (getStudentPaymentSummary(b).netPaid || 0), 0);
       const totalDues = list.reduce((a, b) => a + getBalanceDue(b), 0);
-      const verifiedCount = list.filter(p => p.status === 'Verified').length;
+      const verifiedCount = list.filter(p => p.status === 'Verified' || p.status === 'Approved').length;
+      const roomsArr = Array.isArray(rawRoomsList) ? rawRoomsList : [];
 
       const container = document.createElement('div');
       container.style.cssText = [
@@ -23193,11 +23648,11 @@ Thank you!`;
         'left:0',
         'top:0',
         'z-index:-9999',
-        'width:1050px',
+        'width:1320px',
         'background:#ffffff',
         'color:#0f172a',
         'font-family:Inter,system-ui,sans-serif',
-        'padding:32px',
+        'padding:28px',
         'box-sizing:border-box',
         'pointer-events:none',
         'visibility:visible',
@@ -23205,10 +23660,10 @@ Thank you!`;
       ].join(';');
 
       container.innerHTML = `
-        <div style="border-bottom: 2px solid #059669; padding-bottom: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start;">
+        <div style="border-bottom: 2px solid #059669; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start;">
           <div>
-            <h1 style="font-size: 24px; font-weight: 800; color: #065f46; margin: 0 0 4px 0;">${escapeHtml(tripConfig.tripTitle || 'TripPay Portal')}</h1>
-            <p style="font-size: 13px; font-weight: 600; color: #475569; margin: 0;">Official Student Payment Details &amp; Dues Report</p>
+            <h1 style="font-size: 22px; font-weight: 800; color: #065f46; margin: 0 0 4px 0;">${escapeHtml(tripConfig.tripTitle || 'TripPay Portal')}</h1>
+            <p style="font-size: 13px; font-weight: 600; color: #475569; margin: 0;">Complete Student Personal, Guardian, Payment &amp; Logistics Report</p>
           </div>
           <div style="text-align: right; font-size: 11px; color: #64748b; font-family: monospace;">
             <p style="margin: 0;">Generated: ${new Date().toLocaleString('en-IN')}</p>
@@ -23216,66 +23671,93 @@ Thank you!`;
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
-          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; text-align: center;">
-            <span style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase;">Students</span>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; text-align: center;">
+            <span style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase;">Total Students</span>
             <strong style="display: block; font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 2px;">${list.length}</strong>
           </div>
-          <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px; text-align: center;">
-            <span style="font-size: 10px; font-weight: 700; color: #047857; text-transform: uppercase;">Total Collected</span>
+          <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 10px; text-align: center;">
+            <span style="font-size: 10px; font-weight: 700; color: #047857; text-transform: uppercase;">Net Collected</span>
             <strong style="display: block; font-size: 18px; font-weight: 800; color: #065f46; margin-top: 2px;">${formatINR(totalCollected)}</strong>
           </div>
-          <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 12px; text-align: center;">
+          <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 10px; text-align: center;">
             <span style="font-size: 10px; font-weight: 700; color: #b45309; text-transform: uppercase;">Balance Due</span>
             <strong style="display: block; font-size: 18px; font-weight: 800; color: #92400e; margin-top: 2px;">${formatINR(totalDues)}</strong>
           </div>
-          <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px; text-align: center;">
+          <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 10px; text-align: center;">
             <span style="font-size: 10px; font-weight: 700; color: #1d4ed8; text-transform: uppercase;">Verified</span>
             <strong style="display: block; font-size: 18px; font-weight: 800; color: #1e40af; margin-top: 2px;">${verifiedCount} / ${list.length}</strong>
           </div>
         </div>
 
-        <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 10.5px;">
           <thead>
             <tr style="background: #0f172a; color: #ffffff; text-align: left;">
-              <th style="padding: 8px 10px; border: 1px solid #1e293b;">#</th>
-              <th style="padding: 8px 10px; border: 1px solid #1e293b;">Student Name</th>
-              <th style="padding: 8px 10px; border: 1px solid #1e293b;">Department</th>
-              <th style="padding: 8px 10px; border: 1px solid #1e293b;">Phone</th>
-              <th style="padding: 8px 10px; border: 1px solid #1e293b; text-align: right;">Paid (₹)</th>
-              <th style="padding: 8px 10px; border: 1px solid #1e293b; text-align: right;">Due (₹)</th>
-              <th style="padding: 8px 10px; border: 1px solid #1e293b; text-align: center;">Status</th>
-              <th style="padding: 8px 10px; border: 1px solid #1e293b;">Receipt Code</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b;">#</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b;">Full Name &amp; ID</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b;">Age / Gender</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b;">Class &amp; Dept</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b; text-align: center;">Blood</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b;">Phone &amp; Alt Phone</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b;">Guardian Name &amp; Phone</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b; text-align: right;">Paid / Due</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b; text-align: center;">Status</th>
+              <th style="padding: 7px 8px; border: 1px solid #1e293b;">Receipt &amp; Logistics</th>
             </tr>
           </thead>
           <tbody>
             ${list.map((p, idx) => {
-        const bal = getBalanceDue(p);
-        const isVer = p.status === 'Verified';
-        const bg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
-        return `
+              const summary = getStudentPaymentSummary(p);
+              const bal = summary.balanceDue;
+              const isVer = p.status === 'Verified' || p.status === 'Approved';
+              const isRej = p.status === 'Rejected';
+              const bg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+              const rm = roomsArr.find(r => (r.assignedStudents || []).some(st => (st.id || st) === p.id));
+              const ta = p.trainAllocation;
+              const ageGender = [p.age ? `${p.age}y` : '', p.gender || ''].filter(Boolean).join(' / ') || '-';
+              const classDept = [p.studentClass || '', p.department || 'General'].filter(Boolean).join(' • ');
+              const logistics = [
+                p.receiptCode || '',
+                rm ? `Rm ${rm.roomNumber || '-'}` : '',
+                ta && ta.pnrNumber ? `${ta.coach || ''}-${ta.seatNumber || ta.seat || ''}` : ''
+              ].filter(Boolean).join(' | ');
+              return `
                 <tr style="background: ${bg}; border-bottom: 1px solid #e2e8f0;">
-                  <td style="padding: 7px 10px; border: 1px solid #e2e8f0; font-family: monospace; color: #64748b;">${idx + 1}</td>
-                  <td style="padding: 7px 10px; border: 1px solid #e2e8f0; font-weight: 700; color: #0f172a;">${escapeHtml(p.studentName)}</td>
-                  <td style="padding: 7px 10px; border: 1px solid #e2e8f0; color: #334155;">${escapeHtml(p.department)}</td>
-                  <td style="padding: 7px 10px; border: 1px solid #e2e8f0; font-family: monospace; color: #334155;">${escapeHtml(p.phone)}</td>
-                  <td style="padding: 7px 10px; border: 1px solid #e2e8f0; text-align: right; font-weight: 700; color: #047857;">${formatINR(p.amountPaid)}</td>
-                  <td style="padding: 7px 10px; border: 1px solid #e2e8f0; text-align: right; font-weight: 700; color: ${bal > 0 ? '#b45309' : '#047857'};">${bal > 0 ? formatINR(bal) : '₹0'}</td>
-                  <td style="padding: 7px 10px; border: 1px solid #e2e8f0; text-align: center;">
-                    <span style="display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; background: ${isVer ? '#d1fae5' : '#fef3c7'}; color: ${isVer ? '#065f46' : '#92400e'};">
-                      ${escapeHtml(p.status)}
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0; font-family: monospace; color: #64748b;">${idx + 1}</td>
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">
+                    <div style="font-weight: 700; color: #0f172a;">${escapeHtml(p.studentName || '')}</div>
+                    <div style="font-family: monospace; font-size: 9px; color: #4f46e5;">${escapeHtml(getStudentTripId(p))}</div>
+                  </td>
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0; color: #334155;">${escapeHtml(ageGender)}</td>
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0; color: #334155;">${escapeHtml(classDept)}</td>
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0; text-align: center; font-weight: 800; color: #be123c;">${escapeHtml(p.bloodGroup || '-')}</td>
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0; font-family: monospace; color: #334155;">
+                    <div>${escapeHtml(p.phone || '-')}</div>
+                    ${p.altPhone ? `<div style="font-size: 9px; color: #64748b;">Alt: ${escapeHtml(p.altPhone)}</div>` : ''}
+                  </td>
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0; color: #334155;">
+                    <div style="font-weight: 600;">${escapeHtml(p.guardianName || '-')}</div>
+                    ${p.guardianPhone ? `<div style="font-family: monospace; font-size: 9.5px; color: #4338ca;">${escapeHtml(p.guardianPhone)}</div>` : ''}
+                  </td>
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0; text-align: right;">
+                    <div style="font-weight: 700; color: #047857;">${formatINR(summary.netPaid)}</div>
+                    <div style="font-size: 9px; font-weight: 700; color: ${bal > 0 ? '#b45309' : '#047857'};">${bal > 0 ? 'Due ' + formatINR(bal) : 'Full'}</div>
+                  </td>
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0; text-align: center;">
+                    <span style="display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; background: ${isVer ? '#d1fae5' : (isRej ? '#ffe4e6' : '#fef3c7')}; color: ${isVer ? '#065f46' : (isRej ? '#be123c' : '#92400e')};">
+                      ${escapeHtml(p.status || 'Pending')}
                     </span>
                   </td>
-                  <td style="padding: 7px 10px; border: 1px solid #e2e8f0; font-family: monospace; font-size: 10px; color: #475569;">${escapeHtml(p.receiptCode)}</td>
+                  <td style="padding: 6px 8px; border: 1px solid #e2e8f0; font-family: monospace; font-size: 9.5px; color: #475569;">${escapeHtml(logistics || '-')}</td>
                 </tr>
               `;
-      }).join('')}
+            }).join('')}
           </tbody>
         </table>
 
-        <div style="margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #64748b;">
+        <div style="margin-top: 20px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #64748b;">
           <p style="margin: 0;">Verified by Trip Management Committee • Coordinator: ${escapeHtml(tripConfig.receiverName || 'Trip Coordinator')}</p>
-          <p style="margin: 0; font-family: monospace;">Page 1 of 1 • Total Records: ${list.length}</p>
+          <p style="margin: 0; font-family: monospace;">Total Complete Student Records: ${list.length}</p>
         </div>
       `;
 
@@ -23289,13 +23771,12 @@ Thank you!`;
           allowTaint: true,
           logging: false,
           backgroundColor: '#ffffff',
-          width: 1050,
-          windowWidth: 1050,
+          width: 1320,
+          windowWidth: 1320,
           scrollX: 0,
           scrollY: 0
         });
 
-        const imgData = canvas.toDataURL('image/jpeg', 0.98);
         const jsPDFClass =
           (window.jspdf && window.jspdf.jsPDF) ||
           (window.jsPDF) ||
@@ -23306,21 +23787,41 @@ Thank you!`;
         const pdf = new jsPDFClass({ unit: 'mm', format: 'a4', orientation: 'landscape' });
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
-        const pxToMm = 0.2646;
-        const wMm = (canvas.width / 2) * pxToMm;
-        const hMm = (canvas.height / 2) * pxToMm;
-        const margin = 10;
+        const margin = 8;
         const usableW = pageWidth - margin * 2;
         const usableH = pageHeight - margin * 2;
-        const sf = Math.min(usableW / wMm, usableH / hMm, 1);
-        const finalW = wMm * sf;
-        const finalH = hMm * sf;
-        const x = (pageWidth - finalW) / 2;
-        const y = Math.max(8, (pageHeight - finalH) / 2);
 
-        pdf.addImage(imgData, 'JPEG', x, y, finalW, finalH);
-        pdf.save(`Trip_Payments_Details_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
-        showToast('Payment Details PDF report downloaded! ✅');
+        const imgW = usableW;
+        const imgTotalH = (canvas.height * imgW) / canvas.width;
+
+        if (imgTotalH <= usableH) {
+          const imgData = canvas.toDataURL('image/jpeg', 0.97);
+          pdf.addImage(imgData, 'JPEG', margin, margin, imgW, imgTotalH);
+        } else {
+          // Paginate vertically across A4 Landscape pages without shrinking text
+          const sliceHeightPx = Math.max(1, Math.floor(canvas.width * (usableH / usableW)));
+          let offsetY = 0;
+          let pageIdx = 0;
+          while (offsetY < canvas.height) {
+            const currentSlicePx = Math.min(sliceHeightPx, canvas.height - offsetY);
+            const pageCanvas = document.createElement('canvas');
+            pageCanvas.width = canvas.width;
+            pageCanvas.height = currentSlicePx;
+            const ctx = pageCanvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+            ctx.drawImage(canvas, 0, offsetY, canvas.width, currentSlicePx, 0, 0, canvas.width, currentSlicePx);
+
+            if (pageIdx > 0) pdf.addPage();
+            const sliceMmH = (currentSlicePx * imgW) / canvas.width;
+            pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.97), 'JPEG', margin, margin, imgW, sliceMmH);
+            offsetY += currentSlicePx;
+            pageIdx++;
+          }
+        }
+
+        pdf.save(`Complete_Student_Details_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
+        showToast(`Complete Student Details PDF downloaded (${list.length} records)! ✅`);
       } catch (err) {
         console.error('exportPaymentsPDF error:', err);
         showToast('Failed to generate PDF. Trying print view...', 'error');
@@ -23330,28 +23831,146 @@ Thank you!`;
       }
     }
 
-    function exportStudentsCSV() {
-      const list = payments;
-      const headers = ['Receipt Code', 'Student Name', 'Department', 'Phone', 'Paid', 'Due', 'Status', 'Access Code', 'Boarded', 'Boarded Time'];
-      const rows = list.map(p => [
-        `"${p.receiptCode}"`,
-        `"${p.studentName}"`,
-        `"${p.department}"`,
-        `"${p.phone}"`,
-        p.amountPaid,
-        getBalanceDue(p),
-        `"${p.status}"`,
-        `"${p.accessCode || ''}"`,
-        `"${p.boarded ? 'Yes' : 'No'}"`,
-        `"${p.boardedAtStr || ''}"`
-      ]);
-      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
+    function exportStudentsExcel() {
+      const list = [...payments];
+      if (list.length === 0) {
+        showToast('No student records to export.', 'error');
+        return;
+      }
+      const roomsArr = Array.isArray(rawRoomsList) ? rawRoomsList : [];
+      const textCell = (val) => `<td style="mso-number-format:'\\@';border:1px solid #cbd5e1;padding:6px 8px;">${escapeHtml(val == null ? '' : String(val))}</td>`;
+      const numCell = (val) => `<td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;">${Number(val) || 0}</td>`;
+
+      const headers = [
+        'Sl No', 'Trip ID', 'Receipt Code', 'Full Name', 'Age', 'Gender', 'Class', 'Department',
+        'Phone Number', 'Alternative Phone', 'Blood Group', 'Guardian Name', 'Guardian Phone Number',
+        'Total Fee (INR)', 'Net Paid (INR)', 'Balance Due (INR)', 'Refunded (INR)', 'Status',
+        'Payment App', 'UTR / Reference', 'Access Code', 'Boarded', 'Boarded Time',
+        'Train Onward', 'Train Return', 'Hotel Room', 'Remarks', 'Registered At'
+      ];
+
+      const bodyRows = list.map((p, idx) => {
+        const sum = getStudentPaymentSummary(p);
+        const rm = roomsArr.find(r => (r.assignedStudents || []).some(st => (st.id || st) === p.id));
+        const ta = p.trainAllocation;
+        const rta = p.returnTrainAllocation;
+        const onwardStr = ta && ta.pnrNumber ? `${ta.trainNumber || ''} ${ta.coach || ''}/${ta.seatNumber || ta.seat || ''} (PNR:${ta.pnrNumber})`.trim() : '';
+        const returnStr = rta && rta.pnrNumber ? `${rta.trainNumber || ''} ${rta.coach || ''}/${rta.seatNumber || rta.seat || ''} (PNR:${rta.pnrNumber})`.trim() : '';
+        const roomStr = rm ? `${rm.hotelName || 'Hotel'} - Rm ${rm.roomNumber || ''}` : '';
+        const bg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+
+        return `<tr style="background:${bg};">
+          ${numCell(idx + 1)}
+          ${textCell(getStudentTripId(p))}
+          ${textCell(p.receiptCode || '')}
+          ${textCell(p.studentName || '')}
+          ${textCell(p.age || '')}
+          ${textCell(p.gender || '')}
+          ${textCell(p.studentClass || '')}
+          ${textCell(p.department || 'General')}
+          ${textCell(p.phone || '')}
+          ${textCell(p.altPhone || '')}
+          ${textCell(p.bloodGroup || '')}
+          ${textCell(p.guardianName || '')}
+          ${textCell(p.guardianPhone || '')}
+          ${numCell(sum.totalFee)}
+          ${numCell(sum.netPaid)}
+          ${numCell(sum.balanceDue)}
+          ${numCell(sum.totalRefunded)}
+          ${textCell(p.status || '')}
+          ${textCell(p.paymentApp || '')}
+          ${textCell(p.utr || '')}
+          ${textCell(p.accessCode || '')}
+          ${textCell(p.boarded ? 'Yes' : 'No')}
+          ${textCell(p.boardedAtStr || '')}
+          ${textCell(onwardStr)}
+          ${textCell(returnStr)}
+          ${textCell(roomStr)}
+          ${textCell(p.remarks || '')}
+          ${textCell(p.createdDateStr || '')}
+        </tr>`;
+      }).join('');
+
+      const htmlWorkbook = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8" /><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Complete Students Roster</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head>
+<body>
+  <h2 style="font-family:Arial,sans-serif;color:#065f46;margin:0 0 6px 0;">${escapeHtml(tripConfig.tripTitle || 'TripPay')} — Complete Student Roster</h2>
+  <p style="font-family:Arial,sans-serif;font-size:12px;color:#475569;margin:0 0 12px 0;">Generated on ${escapeHtml(new Date().toLocaleString('en-IN'))} • Total Students: ${list.length}</p>
+  <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;">
+    <thead>
+      <tr style="background:#0f172a;color:#ffffff;font-weight:bold;">
+        ${headers.map(h => `<th style="border:1px solid #334155;padding:8px 10px;text-align:left;white-space:nowrap;">${escapeHtml(h)}</th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>${bodyRows}</tbody>
+  </table>
+</body>
+</html>`;
+
+      const blob = new Blob(['\uFEFF' + htmlWorkbook], { type: 'application/vnd.ms-excel;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Trip_Students_Report.csv`;
+      a.download = `Complete_Student_Details_${new Date().toISOString().slice(0, 10)}.xls`;
       a.click();
-      showToast('CSV downloaded!');
+      showToast(`Complete Student Details Excel downloaded (${list.length} records)! ✅`);
+    }
+
+    function exportStudentsCSV() {
+      const list = payments;
+      const roomsArr = Array.isArray(rawRoomsList) ? rawRoomsList : [];
+      const escCsv = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
+      const headers = [
+        'Sl No', 'Trip ID', 'Receipt Code', 'Full Name', 'Age', 'Gender', 'Class', 'Department',
+        'Phone Number', 'Alternative Phone', 'Blood Group', 'Guardian Name', 'Guardian Phone Number',
+        'Total Fee', 'Net Paid', 'Balance Due', 'Refunded', 'Status', 'Payment App', 'UTR',
+        'Access Code', 'Boarded', 'Boarded Time', 'Train Onward', 'Train Return', 'Hotel Room', 'Remarks', 'Registered At'
+      ];
+      const rows = list.map((p, idx) => {
+        const sum = getStudentPaymentSummary(p);
+        const rm = roomsArr.find(r => (r.assignedStudents || []).some(st => (st.id || st) === p.id));
+        const ta = p.trainAllocation;
+        const rta = p.returnTrainAllocation;
+        const onwardStr = ta && ta.pnrNumber ? `${ta.trainNumber || ''} ${ta.coach || ''}/${ta.seatNumber || ta.seat || ''} (PNR:${ta.pnrNumber})`.trim() : '';
+        const returnStr = rta && rta.pnrNumber ? `${rta.trainNumber || ''} ${rta.coach || ''}/${rta.seatNumber || rta.seat || ''} (PNR:${rta.pnrNumber})`.trim() : '';
+        const roomStr = rm ? `${rm.hotelName || 'Hotel'} - Rm ${rm.roomNumber || ''}` : '';
+        return [
+          idx + 1,
+          escCsv(getStudentTripId(p)),
+          escCsv(p.receiptCode || ''),
+          escCsv(p.studentName || ''),
+          escCsv(p.age || ''),
+          escCsv(p.gender || ''),
+          escCsv(p.studentClass || ''),
+          escCsv(p.department || 'General'),
+          escCsv(p.phone || ''),
+          escCsv(p.altPhone || ''),
+          escCsv(p.bloodGroup || ''),
+          escCsv(p.guardianName || ''),
+          escCsv(p.guardianPhone || ''),
+          sum.totalFee,
+          sum.netPaid,
+          sum.balanceDue,
+          sum.totalRefunded,
+          escCsv(p.status || ''),
+          escCsv(p.paymentApp || ''),
+          escCsv(p.utr || ''),
+          escCsv(p.accessCode || ''),
+          escCsv(p.boarded ? 'Yes' : 'No'),
+          escCsv(p.boardedAtStr || ''),
+          escCsv(onwardStr),
+          escCsv(returnStr),
+          escCsv(roomStr),
+          escCsv(p.remarks || ''),
+          escCsv(p.createdDateStr || '')
+        ];
+      });
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Complete_Student_Details_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast(`Complete Student CSV downloaded (${list.length} records)!`);
     }
 
     // ADMIN STUDENT MODAL
@@ -23361,6 +23980,13 @@ Thank you!`;
       document.getElementById('editStudentId').value = '';
       document.getElementById('editName').value = '';
       document.getElementById('editPhone').value = '';
+      if (document.getElementById('editClass')) document.getElementById('editClass').value = '';
+      if (document.getElementById('editAge')) document.getElementById('editAge').value = '';
+      if (document.getElementById('editGender')) document.getElementById('editGender').value = '';
+      if (document.getElementById('editBloodGroup')) document.getElementById('editBloodGroup').value = '';
+      if (document.getElementById('editGuardianName')) document.getElementById('editGuardianName').value = '';
+      if (document.getElementById('editGuardianPhone')) document.getElementById('editGuardianPhone').value = '';
+      if (document.getElementById('editAltPhone')) document.getElementById('editAltPhone').value = '';
       document.getElementById('editAmountPaid').value = tripConfig.tripAmount;
       document.getElementById('editApp').value = 'Google Pay';
       document.getElementById('editStatus').value = 'Verified';
@@ -23508,9 +24134,12 @@ Thank you!`;
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <!-- Personal & Contact Card -->
             <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2.5">
-              <div class="flex items-center gap-2 border-b border-slate-200/70 pb-2">
-                <i data-lucide="user" class="w-4 h-4 text-indigo-600"></i>
-                <h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-slate-800">Personal &amp; Contact Info</h4>
+              <div class="flex items-center justify-between border-b border-slate-200/70 pb-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="user" class="w-4 h-4 text-indigo-600"></i>
+                  <h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-slate-800">Personal &amp; Guardian Info</h4>
+                </div>
+                ${s.bloodGroup ? `<span class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-extrabold text-[10px]">Blood: ${escapeHtml(s.bloodGroup)}</span>` : ''}
               </div>
               <div class="grid grid-cols-2 gap-y-2 gap-x-3 text-xs">
                 <div>
@@ -23518,11 +24147,23 @@ Thank you!`;
                   <span class="font-bold text-slate-900">${escapeHtml(s.studentName)}</span>
                 </div>
                 <div>
+                  <span class="text-[10px] text-slate-400 font-bold block">Age &amp; Gender</span>
+                  <span class="font-bold text-slate-800">${[s.age ? s.age + ' yrs' : '', s.gender || ''].filter(Boolean).map(escapeHtml).join(' • ') || 'Not Provided'}</span>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 font-bold block">Class</span>
+                  <span class="font-bold text-slate-800">${escapeHtml(s.studentClass || 'Not Provided')}</span>
+                </div>
+                <div>
                   <span class="text-[10px] text-slate-400 font-bold block">Department</span>
                   <span class="font-bold text-emerald-800">${escapeHtml(s.department || 'General')}</span>
                 </div>
                 <div>
-                  <span class="text-[10px] text-slate-400 font-bold block">WhatsApp / Mobile</span>
+                  <span class="text-[10px] text-slate-400 font-bold block">Blood Group</span>
+                  <span class="font-extrabold text-rose-700">${escapeHtml(s.bloodGroup || 'Not Provided')}</span>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 font-bold block">Phone / WhatsApp</span>
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-mono font-bold text-slate-900">${escapeHtml(s.phone || '-')}</span>
                     <button type="button" onclick="copyText('${escapeHtml(s.phone || '')}', 'Phone copied!')" class="text-slate-400 hover:text-slate-700 cursor-pointer" title="Copy Phone">
@@ -23531,14 +24172,33 @@ Thank you!`;
                   </div>
                 </div>
                 <div>
-                  <span class="text-[10px] text-slate-400 font-bold block">Roll No / Guardian</span>
-                  <span class="font-semibold text-slate-700">${escapeHtml(s.rollNumber || s.studentRollNo || s.guardianPhone || 'Not Provided')}</span>
+                  <span class="text-[10px] text-slate-400 font-bold block">Guardian Name</span>
+                  <span class="font-bold text-slate-800">${escapeHtml(s.guardianName || 'Not Provided')}</span>
                 </div>
-                <div class="col-span-2 flex items-center gap-2 pt-1">
-                  <a href="tel:${escapeHtml(normalizePhone(s.phone))}" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-[11px] flex items-center justify-center gap-1 transition">
+                <div>
+                  <span class="text-[10px] text-slate-400 font-bold block">Guardian Phone</span>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono font-bold text-indigo-800">${escapeHtml(s.guardianPhone || 'Not Provided')}</span>
+                    ${s.guardianPhone ? `<button type="button" onclick="copyText('${escapeHtml(s.guardianPhone)}', 'Guardian phone copied!')" class="text-slate-400 hover:text-slate-700 cursor-pointer" title="Copy Guardian Phone"><i data-lucide="copy" class="w-3 h-3"></i></button>` : ''}
+                  </div>
+                </div>
+                <div class="col-span-2">
+                  <span class="text-[10px] text-slate-400 font-bold block">Alternative Phone</span>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono font-semibold text-slate-700">${escapeHtml(s.altPhone || 'Not Provided')}</span>
+                    ${s.altPhone ? `<button type="button" onclick="copyText('${escapeHtml(s.altPhone)}', 'Alternative phone copied!')" class="text-slate-400 hover:text-slate-700 cursor-pointer" title="Copy Alternative Phone"><i data-lucide="copy" class="w-3 h-3"></i></button>` : ''}
+                  </div>
+                </div>
+                <div class="col-span-2 flex items-center gap-2 pt-1 flex-wrap">
+                  <a href="tel:${escapeHtml(normalizePhone(s.phone))}" class="flex-1 min-w-[110px] py-1.5 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-[11px] flex items-center justify-center gap-1 transition">
                     <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-600"></i> Call Student
                   </a>
-                  <a href="https://wa.me/91${normalizePhone(s.phone)}" target="_blank" class="flex-1 py-1.5 px-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-[11px] flex items-center justify-center gap-1 transition shadow-2xs">
+                  ${s.guardianPhone ? `
+                    <a href="tel:${escapeHtml(normalizePhone(s.guardianPhone))}" class="flex-1 min-w-[110px] py-1.5 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-[11px] flex items-center justify-center gap-1 transition">
+                      <i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-600"></i> Call Guardian
+                    </a>
+                  ` : ''}
+                  <a href="https://wa.me/91${normalizePhone(s.phone)}" target="_blank" class="flex-1 min-w-[110px] py-1.5 px-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-[11px] flex items-center justify-center gap-1 transition shadow-2xs">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
                   </a>
                 </div>
@@ -23718,6 +24378,13 @@ Thank you!`;
       document.getElementById('editName').value = st.studentName || '';
       document.getElementById('editDept').value = st.department || 'General';
       document.getElementById('editPhone').value = st.phone || '';
+      if (document.getElementById('editClass')) document.getElementById('editClass').value = st.studentClass || '';
+      if (document.getElementById('editAge')) document.getElementById('editAge').value = st.age || '';
+      if (document.getElementById('editGender')) document.getElementById('editGender').value = st.gender || '';
+      if (document.getElementById('editBloodGroup')) document.getElementById('editBloodGroup').value = st.bloodGroup || '';
+      if (document.getElementById('editGuardianName')) document.getElementById('editGuardianName').value = st.guardianName || '';
+      if (document.getElementById('editGuardianPhone')) document.getElementById('editGuardianPhone').value = st.guardianPhone || '';
+      if (document.getElementById('editAltPhone')) document.getElementById('editAltPhone').value = st.altPhone || '';
       const currentPaid = (sum.netPaid !== undefined && sum.netPaid !== null) ? sum.netPaid : (Number(st.amountPaid) || 0);
       document.getElementById('editAmountPaid').value = currentPaid;
       const editAppSelect = document.getElementById('editApp');
@@ -23786,6 +24453,15 @@ Thank you!`;
       const newName = document.getElementById('editName').value.trim();
       const newDept = document.getElementById('editDept').value;
       const newPhone = normalizePhone(document.getElementById('editPhone').value);
+      const newClass = (document.getElementById('editClass')?.value || '').trim();
+      const newAge = (document.getElementById('editAge')?.value || '').trim();
+      const newGender = (document.getElementById('editGender')?.value || '').trim();
+      const newBloodGroup = (document.getElementById('editBloodGroup')?.value || '').trim();
+      const newGuardianName = (document.getElementById('editGuardianName')?.value || '').trim();
+      const rawGuardianPhone = (document.getElementById('editGuardianPhone')?.value || '').trim();
+      const newGuardianPhone = rawGuardianPhone ? normalizePhone(rawGuardianPhone) : '';
+      const rawAltPhone = (document.getElementById('editAltPhone')?.value || '').trim();
+      const newAltPhone = rawAltPhone ? normalizePhone(rawAltPhone) : '';
       const newDue = Math.max(0, totalFee - newAmount);
       const now = Date.now();
       const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -23839,6 +24515,13 @@ Thank you!`;
         studentName: newName,
         department: newDept,
         phone: newPhone,
+        studentClass: newClass,
+        age: newAge,
+        gender: newGender,
+        bloodGroup: newBloodGroup,
+        guardianName: newGuardianName,
+        guardianPhone: newGuardianPhone,
+        altPhone: newAltPhone,
         amountPaid: newAmount,
         balanceDue: newDue,
         paymentApp: newApp,
@@ -25639,20 +26322,33 @@ Thank you!`;
       const targetTrip = allTrips.find(t => t.id === currentTripStudentsTargetId) || { id: currentTripStudentsTargetId, tripTitle: currentTripStudentsTargetId };
       const tripStudents = rawPaymentsList.filter(p => (p.tripId || 'default') === currentTripStudentsTargetId);
 
-      const headers = ['Sl No', 'Student Name', 'Roll No / ID', 'Department', 'Phone', 'Amount Paid', 'Balance Due', 'Status', 'Payment App', 'Receipt Code', 'Train Seat Onward', 'Train Seat Return'];
+      const headers = [
+        'Sl No', 'Trip ID', 'Student Name', 'Age', 'Gender', 'Class', 'Roll No / ID', 'Department',
+        'Phone', 'Alternative Phone', 'Blood Group', 'Guardian Name', 'Guardian Phone',
+        'Amount Paid', 'Balance Due', 'Status', 'Payment App', 'Receipt Code', 'Train Seat Onward', 'Train Seat Return'
+      ];
+      const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
       const rows = tripStudents.map((p, idx) => [
         idx + 1,
-        `"${(p.studentName || '').replace(/"/g, '""')}"`,
-        `"${(p.studentRollNo || '').replace(/"/g, '""')}"`,
-        `"${(p.department || '').replace(/"/g, '""')}"`,
-        `"${p.phone || ''}"`,
+        escCsv(getStudentTripId(p)),
+        escCsv(p.studentName || ''),
+        escCsv(p.age || ''),
+        escCsv(p.gender || ''),
+        escCsv(p.studentClass || ''),
+        escCsv(p.studentRollNo || ''),
+        escCsv(p.department || ''),
+        escCsv(p.phone || ''),
+        escCsv(p.altPhone || ''),
+        escCsv(p.bloodGroup || ''),
+        escCsv(p.guardianName || ''),
+        escCsv(p.guardianPhone || ''),
         p.amountPaid || 0,
         getBalanceDue(p),
-        `"${p.status || ''}"`,
-        `"${(p.paymentApp || '').replace(/"/g, '""')}"`,
-        `"${p.receiptCode || ''}"`,
-        `"${p.trainAllocation ? p.trainAllocation.coach + '/' + p.trainAllocation.seat : ''}"`,
-        `"${p.returnTrainAllocation ? p.returnTrainAllocation.coach + '/' + p.returnTrainAllocation.seat : ''}"`
+        escCsv(p.status || ''),
+        escCsv(p.paymentApp || ''),
+        escCsv(p.receiptCode || ''),
+        escCsv(p.trainAllocation ? (p.trainAllocation.coach || '') + '/' + (p.trainAllocation.seatNumber || p.trainAllocation.seat || '') : ''),
+        escCsv(p.returnTrainAllocation ? (p.returnTrainAllocation.coach || '') + '/' + (p.returnTrainAllocation.seatNumber || p.returnTrainAllocation.seat || '') : '')
       ]);
 
       const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
@@ -25661,7 +26357,7 @@ Thank you!`;
       a.href = URL.createObjectURL(blob);
       a.download = `Trip_Students_Manifest_${currentTripStudentsTargetId}_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-      showToast(`Exported student manifest for #${currentTripStudentsTargetId}! ✅`, 'success');
+      showToast(`Exported complete student manifest for #${currentTripStudentsTargetId}! ✅`, 'success');
     }
 
 
@@ -45067,6 +45763,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       exportRoomAllocationCSV,
       exportSimulationReportCSV,
       exportStudentsCSV,
+      exportStudentsExcel,
       exportTripStudentsRosterExcel,
       exportWaitingListCSV,
       exportWaitingListPDF,
@@ -45232,6 +45929,9 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       openAdminEditModal,
       openAdminStudentDetailsModal,
       closeAdminStudentDetailsModal,
+      openParticipantProfileModal,
+      closeParticipantProfileModal,
+      handleParticipantProfileSave,
       openAdminForgotPasswordModal,
       openAdminRegisterModal,
       openAiApiConfigModal,
