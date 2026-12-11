@@ -1010,9 +1010,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Student Full Name *</label>
-                <input type="text" id="inpName" required oninput="updateDynamicUpiLinks()"
-                  placeholder="e.g., Muhammed Sinan"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-medium text-slate-900" />
+                <input type="text" id="inpName" required oninput="forceUppercaseInput(this); updateDynamicUpiLinks()"
+                  placeholder="e.g., MUHAMMED SINAN"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-medium text-slate-900 uppercase" />
               </div>
 
               <div>
@@ -1078,8 +1078,8 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
                     <label class="block text-[11px] font-bold text-slate-700 mb-1">Guardian Name *</label>
-                    <input type="text" id="inpGuardianName" required placeholder="Parent / Guardian Name"
-                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-900" />
+                    <input type="text" id="inpGuardianName" required oninput="forceUppercaseInput(this)" placeholder="PARENT / GUARDIAN NAME"
+                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-900 uppercase" />
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold text-slate-700 mb-1">Guardian Phone Number *</label>
@@ -2635,8 +2635,16 @@
               </p>
             </div>
 
-            <!-- Scope Switcher & Quick Actions -->
+            <!-- Scope Switcher, Department Filter & Quick Actions -->
             <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <div class="inline-flex items-center gap-1.5 bg-white/10 rounded-xl border border-white/15 px-2.5 py-1">
+                <i data-lucide="filter" class="w-3.5 h-3.5 text-indigo-300 shrink-0"></i>
+                <select id="analyticsDeptFilter" onchange="setAnalyticsDeptFilter(this.value)"
+                  class="bg-transparent text-xs font-extrabold text-white focus:outline-none cursor-pointer pr-1">
+                  <option value="all" class="text-slate-900">All Departments</option>
+                </select>
+              </div>
+
               <div class="inline-flex p-1 bg-white/10 rounded-xl border border-white/15 backdrop-blur-sm">
                 <button type="button" id="analyticsScopeBtn-active" onclick="setAnalyticsScope('active')"
                   class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition">
@@ -2749,6 +2757,79 @@
               </button>
             </div>
             <div id="aiExecutiveReportContent" class="space-y-2 leading-relaxed text-slate-300 whitespace-pre-wrap font-mono text-[11px]">
+            </div>
+          </div>
+        </div>
+
+        <!-- GENDER DEMOGRAPHICS (TOTAL BOYS & TOTAL GIRLS) WITH DEPARTMENT FILTER -->
+        <div class="expressive-card border border-slate-200 bg-white rounded-3xl p-5 space-y-4 shadow-2xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-display font-extrabold text-slate-900 text-base">Boys &amp; Girls Breakdown</h3>
+                <span id="analyticsGenderDeptBadge"
+                  class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  All Departments
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Live count of Total Boys and Total Girls filtered by department</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="analyticsGenderResetDeptBtn" onclick="setAnalyticsDeptFilter('all')"
+                class="hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
+                Reset to All Depts
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Department Filter Pills -->
+          <div id="analyticsDeptPillsBar" class="flex items-center gap-1.5 flex-wrap"></div>
+
+          <!-- Gender KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <!-- Total Boys -->
+            <div class="rounded-2xl border border-sky-200/90 bg-sky-50/60 p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Total Boys (Male)</p>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <p id="kpiAnalyticsTotalBoys" class="font-display text-2xl font-extrabold text-sky-950">0</p>
+                  <span id="kpiAnalyticsBoysPct" class="text-xs font-bold text-sky-700">(0%)</span>
+                </div>
+                <p id="kpiAnalyticsBoysSubtext" class="text-[11px] text-sky-700 font-medium mt-0.5">₹0 collected</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="user" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <!-- Total Girls -->
+            <div class="rounded-2xl border border-pink-200/90 bg-pink-50/60 p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-pink-800">Total Girls (Female)</p>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <p id="kpiAnalyticsTotalGirls" class="font-display text-2xl font-extrabold text-pink-950">0</p>
+                  <span id="kpiAnalyticsGirlsPct" class="text-xs font-bold text-pink-700">(0%)</span>
+                </div>
+                <p id="kpiAnalyticsGirlsSubtext" class="text-[11px] text-pink-700 font-medium mt-0.5">₹0 collected</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-pink-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <!-- Other / Unspecified -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Other / Not Specified</p>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <p id="kpiAnalyticsTotalOtherGender" class="font-display text-2xl font-extrabold text-slate-900">0</p>
+                  <span id="kpiAnalyticsOtherGenderPct" class="text-xs font-bold text-slate-600">(0%)</span>
+                </div>
+                <p id="kpiAnalyticsOtherGenderSubtext" class="text-[11px] text-slate-500 font-medium mt-0.5">Across filtered scope</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-slate-700 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
             </div>
           </div>
         </div>
@@ -3184,6 +3265,7 @@
                   class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] bg-slate-50/50">
                   <th class="py-2.5 px-3 font-extrabold">Department</th>
                   <th class="py-2.5 px-3 font-extrabold text-center">Enrolled</th>
+                  <th class="py-2.5 px-3 font-extrabold text-center">Boys / Girls</th>
                   <th class="py-2.5 px-3 font-extrabold text-center">Paid / Partial / Unpaid</th>
                   <th class="py-2.5 px-3 font-extrabold text-right">Collected (₹)</th>
                   <th class="py-2.5 px-3 font-extrabold text-right">Dues (₹)</th>
@@ -3376,10 +3458,10 @@
 
             <select id="reportsCategoryFilter" onchange="filterReportsByCategory(this.value)"
               class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none">
-              <option value="all">All Categories (10)</option>
-              <option value="financial">Financial & Payments (4)</option>
-              <option value="logistics">Railway & Logistics (3)</option>
-              <option value="attendance">Attendance & Students (2)</option>
+              <option value="all">All Categories (13)</option>
+              <option value="financial">Financial &amp; Payments (4)</option>
+              <option value="logistics">Railway &amp; Logistics (3)</option>
+              <option value="attendance">Attendance &amp; Demographics (5)</option>
               <option value="executive">Executive Dossier (1)</option>
             </select>
           </div>
@@ -8884,8 +8966,8 @@
       <form id="adminRegisterForm" onsubmit="handleAdminRegisterSubmit(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
-          <input type="text" id="regAdminName" required placeholder="e.g., Prof. Alex Mathew"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none text-sm text-slate-900 font-medium" />
+          <input type="text" id="regAdminName" required oninput="forceUppercaseInput(this)" placeholder="e.g., PROF. ALEX MATHEW"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none text-sm text-slate-900 font-medium uppercase" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -9061,8 +9143,8 @@
       <form onsubmit="handleBossCreateAdminSubmit(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Admin Full Name *</label>
-          <input type="text" id="bossNewAdminName" required placeholder="e.g., Coordinator John"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 focus:outline-none text-sm font-medium text-slate-900" />
+          <input type="text" id="bossNewAdminName" required oninput="forceUppercaseInput(this)" placeholder="e.g., COORDINATOR JOHN"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 focus:outline-none text-sm font-medium text-slate-900 uppercase" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -9201,8 +9283,8 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
-          <input type="text" id="bossEditAdminName" required
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-sm font-medium text-slate-900" />
+          <input type="text" id="bossEditAdminName" required oninput="forceUppercaseInput(this)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-sm font-medium text-slate-900 uppercase" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -10431,8 +10513,8 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Person / Agency / Hospital Name *</label>
-          <input type="text" id="contactName" required placeholder="e.g., Prof. Rajesh Kumar or Munnar General Hospital"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900" />
+          <input type="text" id="contactName" required oninput="forceUppercaseInput(this)" placeholder="e.g., PROF. RAJESH KUMAR OR MUNNAR GENERAL HOSPITAL"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 uppercase" />
         </div>
 
         <div>
@@ -10489,8 +10571,8 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Student Full Name *</label>
-          <input type="text" id="editName" required placeholder="Student Name"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 font-medium" />
+          <input type="text" id="editName" required oninput="forceUppercaseInput(this)" placeholder="STUDENT NAME"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 font-medium uppercase" />
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -10547,8 +10629,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Guardian Name</label>
-            <input type="text" id="editGuardianName" placeholder="Guardian Name"
-              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900" />
+            <input type="text" id="editGuardianName" oninput="forceUppercaseInput(this)" placeholder="GUARDIAN NAME"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 uppercase" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Guardian Phone</label>
@@ -10678,8 +10760,8 @@
       <form onsubmit="handleParticipantProfileSave(event)" class="space-y-3 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1">Full Name *</label>
-          <input type="text" id="profEditName" required
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900" />
+          <input type="text" id="profEditName" required oninput="forceUppercaseInput(this)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 uppercase" />
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -10723,8 +10805,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold text-slate-700 mb-1">Guardian Name *</label>
-            <input type="text" id="profEditGuardianName" required placeholder="Parent / Guardian Name"
-              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-900" />
+            <input type="text" id="profEditGuardianName" required oninput="forceUppercaseInput(this)" placeholder="PARENT / GUARDIAN NAME"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-900 uppercase" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Guardian Phone Number *</label>
@@ -11687,8 +11769,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge / Coordinator Name *</label>
-                <input type="text" id="setInChargeName" required placeholder="e.g. Mohd Shemeem KP (Faculty In-Charge)"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-purple-500 text-sm font-bold text-slate-900" />
+                <input type="text" id="setInChargeName" required oninput="forceUppercaseInput(this)" placeholder="e.g. MOHD SHEMEEM KP (FACULTY IN-CHARGE)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-purple-500 text-sm font-bold text-slate-900 uppercase" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge Phone / WhatsApp Helpline *</label>
@@ -11705,8 +11787,8 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Receiver Account / Display Name *</label>
-                <input type="text" id="setReceiverName" required placeholder="e.g. MOHD SHEMEEM KP"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-emerald-500 text-sm font-medium text-slate-900" />
+                <input type="text" id="setReceiverName" required oninput="forceUppercaseInput(this)" placeholder="e.g. MOHD SHEMEEM KP"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-emerald-500 text-sm font-medium text-slate-900 uppercase" />
               </div>
             </div>
           </div>
@@ -13729,6 +13811,32 @@
         .replace(/'/g, '&#039;');
     }
 
+    function formatUpperName(val, fallback = '') {
+      const cleaned = String(val || '').replace(/\s+/g, ' ').trim().toUpperCase();
+      return cleaned || fallback;
+    }
+
+    function forceUppercaseInput(el) {
+      if (!el || typeof el.value !== 'string') return;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const up = el.value.toUpperCase();
+      if (el.value !== up) {
+        el.value = up;
+        if (typeof start === 'number' && typeof end === 'number') {
+          try { el.setSelectionRange(start, end); } catch (_) {}
+        }
+      }
+    }
+
+    function normalizeStudentGender(g) {
+      const s = String(g || '').trim().toUpperCase();
+      if (s === 'M' || s === 'MALE' || s === 'BOY' || s === 'BOYS') return 'Male';
+      if (s === 'F' || s === 'FEMALE' || s === 'GIRL' || s === 'GIRLS') return 'Female';
+      if (s === 'OTHER' || s === 'O') return 'Other';
+      return 'Unspecified';
+    }
+
     // UTR Normalizer & Duplicate Detection (Feature 35 & 36)
     function normalizeUtr(utr) {
       return (utr || '').toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
@@ -14086,6 +14194,11 @@
     }
 
     function filterAndRenderAllTripData() {
+      // Normalize names to uppercase across all loaded student records
+      rawPaymentsList.forEach(p => {
+        if (p.studentName) p.studentName = formatUpperName(p.studentName);
+        if (p.guardianName) p.guardianName = formatUpperName(p.guardianName);
+      });
       // Filter collections by current trip ID (backward compatible: missing tripId defaults to 'default')
       payments = rawPaymentsList.filter(p => (p.tripId || 'default') === currentTripId);
       payments.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -14274,7 +14387,15 @@
       // 3. Payments Listener
       const paymentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'trip_payments');
       unsubPayments = onSnapshot(paymentsCol, (snap) => {
-        rawPaymentsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rawPaymentsList = snap.docs.map(d => {
+          const data = d.data() || {};
+          return {
+            id: d.id,
+            ...data,
+            studentName: formatUpperName(data.studentName),
+            guardianName: data.guardianName ? formatUpperName(data.guardianName) : ''
+          };
+        });
         filterAndRenderAllTripData();
       }, (err) => setCloudBadgeState('error', 'Error'));
 
@@ -14591,7 +14712,7 @@
         }
       }
 
-      const activeInCharge = tripConfig.inChargeName || tripConfig.receiverName || 'Trip Coordinator';
+      const activeInCharge = formatUpperName(tripConfig.inChargeName || tripConfig.receiverName || 'TRIP COORDINATOR', 'TRIP COORDINATOR');
 
       document.getElementById('heroTripTitle').textContent = tripConfig.tripTitle;
       document.getElementById('heroDestination').textContent = tripConfig.destination;
@@ -17413,7 +17534,7 @@
 
     async function handleStudentFormSubmit(e) {
       e.preventDefault();
-      const studentName = document.getElementById('inpName').value.trim();
+      const studentName = formatUpperName(document.getElementById('inpName').value);
       const department = document.getElementById('inpDept').value.trim() || (tripConfig.departments[0] || 'General');
       const rawPhone = document.getElementById('inpPhone').value.trim();
       const cleanPhone = normalizePhone(rawPhone);
@@ -17421,7 +17542,7 @@
       const gender = (document.getElementById('inpGender')?.value || '').trim();
       const studentClass = (document.getElementById('inpClass')?.value || '').trim();
       const bloodGroup = (document.getElementById('inpBloodGroup')?.value || '').trim();
-      const guardianName = (document.getElementById('inpGuardianName')?.value || '').trim();
+      const guardianName = formatUpperName(document.getElementById('inpGuardianName')?.value);
       const rawGuardianPhone = (document.getElementById('inpGuardianPhone')?.value || '').trim();
       const guardianPhone = rawGuardianPhone ? normalizePhone(rawGuardianPhone) : '';
       const rawAltPhone = (document.getElementById('inpAltPhone')?.value || '').trim();
@@ -18494,12 +18615,12 @@
       }
 
       try {
-        const studentName = (document.getElementById('profEditName').value || '').trim();
+        const studentName = formatUpperName(document.getElementById('profEditName').value);
         const age = (document.getElementById('profEditAge').value || '').trim();
         const gender = (document.getElementById('profEditGender').value || '').trim();
         const studentClass = (document.getElementById('profEditClass').value || '').trim();
         const bloodGroup = (document.getElementById('profEditBloodGroup').value || '').trim();
-        const guardianName = (document.getElementById('profEditGuardianName').value || '').trim();
+        const guardianName = formatUpperName(document.getElementById('profEditGuardianName').value);
         const rawGPhone = (document.getElementById('profEditGuardianPhone').value || '').trim();
         const guardianPhone = rawGPhone ? normalizePhone(rawGPhone) : '';
         const rawAlt = (document.getElementById('profEditAltPhone').value || '').trim();
@@ -22861,7 +22982,7 @@ Thank you!`;
       const data = {
         tripId: currentTripId,
         category: document.getElementById('contactCategory').value || 'general',
-        name: document.getElementById('contactName').value.trim(),
+        name: formatUpperName(document.getElementById('contactName').value),
         role: document.getElementById('contactRole').value.trim(),
         phone: normalizePhone(document.getElementById('contactPhone').value),
         note: document.getElementById('contactNote').value.trim(),
@@ -24043,14 +24164,14 @@ Thank you!`;
       const newStatus = document.getElementById('editStatus').value;
       const newApp = document.getElementById('editApp').value;
       const newRemarks = document.getElementById('editRemarks').value.trim();
-      const newName = document.getElementById('editName').value.trim();
+      const newName = formatUpperName(document.getElementById('editName').value);
       const newDept = document.getElementById('editDept').value;
       const newPhone = normalizePhone(document.getElementById('editPhone').value);
       const newClass = (document.getElementById('editClass')?.value || '').trim();
       const newAge = (document.getElementById('editAge')?.value || '').trim();
       const newGender = (document.getElementById('editGender')?.value || '').trim();
       const newBloodGroup = (document.getElementById('editBloodGroup')?.value || '').trim();
-      const newGuardianName = (document.getElementById('editGuardianName')?.value || '').trim();
+      const newGuardianName = formatUpperName(document.getElementById('editGuardianName')?.value);
       const rawGuardianPhone = (document.getElementById('editGuardianPhone')?.value || '').trim();
       const newGuardianPhone = rawGuardianPhone ? normalizePhone(rawGuardianPhone) : '';
       const rawAltPhone = (document.getElementById('editAltPhone')?.value || '').trim();
@@ -24366,9 +24487,9 @@ Thank you!`;
       }
       const customLogoInput = (document.getElementById('setCustomLogoUrl')?.value || '').trim();
       const heroBannerInput = (document.getElementById('setHeroBannerUrl')?.value || '').trim();
-      const inChargeNameInput = (document.getElementById('setInChargeName')?.value || document.getElementById('setReceiverName')?.value || '').trim();
+      const inChargeNameInput = formatUpperName(document.getElementById('setInChargeName')?.value || document.getElementById('setReceiverName')?.value);
       const inChargePhoneInput = (document.getElementById('setInChargePhone')?.value || '').trim();
-      const receiverNameInput = (document.getElementById('setReceiverName')?.value || inChargeNameInput).trim();
+      const receiverNameInput = formatUpperName(document.getElementById('setReceiverName')?.value || inChargeNameInput);
       const setCapVal = (document.getElementById('setSeatCapacity')?.value || '').trim();
       const maxStudentsLimit = (setCapVal && !isNaN(Number(setCapVal)) && Number(setCapVal) > 0) ? Number(setCapVal) : 0;
       const registrationDeadline = (document.getElementById('setRegistrationDeadline')?.value || '').trim();
@@ -27658,7 +27779,7 @@ Thank you!`;
         return;
       }
       e.preventDefault();
-      const name = (document.getElementById('bossNewAdminName')?.value || '').trim();
+      const name = formatUpperName(document.getElementById('bossNewAdminName')?.value);
       const email = (document.getElementById('bossNewAdminEmail')?.value || '').trim().toLowerCase();
       const phone = normalizePhone(document.getElementById('bossNewAdminPhone')?.value || '');
       const password = (document.getElementById('bossNewAdminPassword')?.value || '').trim();
@@ -27748,7 +27869,7 @@ Thank you!`;
 
     async function handleAdminRegisterSubmit(e) {
       e.preventDefault();
-      const name = (document.getElementById('regAdminName')?.value || '').trim();
+      const name = formatUpperName(document.getElementById('regAdminName')?.value);
       const email = (document.getElementById('regAdminEmail')?.value || '').trim().toLowerCase();
       const phone = normalizePhone(document.getElementById('regAdminPhone')?.value || '');
       const password = (document.getElementById('regAdminPassword')?.value || '').trim();
@@ -28123,7 +28244,7 @@ Thank you!`;
       const admin = allAdminUsers.find(u => u.id === adminId);
       if (!admin) return;
 
-      const name = (document.getElementById('bossEditAdminName')?.value || '').trim();
+      const name = formatUpperName(document.getElementById('bossEditAdminName')?.value);
       const email = (document.getElementById('bossEditAdminEmail')?.value || '').trim().toLowerCase();
       const phone = normalizePhone(document.getElementById('bossEditAdminPhone')?.value || '');
       const newPassword = (document.getElementById('bossEditAdminPassword')?.value || '').trim();
@@ -36095,6 +36216,7 @@ Guidelines:
     // FEATURES 110-124: EXECUTIVE ANALYTICS, LIVE DASHBOARD & ACTIVITY AUDIT
     // =========================================================================
     let currentAnalyticsScope = 'active'; // 'active' or 'global'
+    let currentAnalyticsDeptFilter = 'all'; // 'all' or department name
     let analyticsDeptSearchQuery = '';
     let activeActivityStreamFilter = 'all'; // 'all', 'payments', 'attendance', 'railway', 'admin'
     let activitySearchQuery = '';
@@ -36112,6 +36234,11 @@ Guidelines:
           btnActive.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition';
         }
       }
+      renderExecutiveAnalytics();
+    }
+
+    function setAnalyticsDeptFilter(dept) {
+      currentAnalyticsDeptFilter = dept || 'all';
       renderExecutiveAnalytics();
     }
 
@@ -36173,18 +36300,67 @@ Guidelines:
 
     // Main Executive Analytics Renderer (Features 110-124)
     function renderExecutiveAnalytics() {
-      // 1. Determine Scope
+      // 1. Determine Scope & Department Filter
       const isGlobal = (currentAnalyticsScope === 'global');
-      const studentList = isGlobal ? rawPaymentsList : payments;
+      const baseStudentList = isGlobal ? rawPaymentsList : payments;
       const pnrList = isGlobal ? rawPnrList : pnrRecords;
       const targetTrip = allTrips.find(t => t.id === currentTripId) || allTrips[0] || {};
+
+      // Populate Department Filter Dropdown & Pills dynamically
+      const deptSet = new Set(Array.isArray(tripConfig.departments) ? tripConfig.departments : []);
+      baseStudentList.forEach(p => {
+        const d = (p.department || 'General').trim();
+        if (d) deptSet.add(d);
+      });
+      const availableDepts = Array.from(deptSet).sort();
+      if (currentAnalyticsDeptFilter !== 'all' && !availableDepts.includes(currentAnalyticsDeptFilter)) {
+        currentAnalyticsDeptFilter = 'all';
+      }
+
+      const deptSelectEl = document.getElementById('analyticsDeptFilter');
+      if (deptSelectEl) {
+        deptSelectEl.innerHTML = `<option value="all" class="text-slate-900">All Departments (${baseStudentList.length})</option>` +
+          availableDepts.map(d => {
+            const cnt = baseStudentList.filter(p => (p.department || 'General').trim() === d).length;
+            return `<option value="${escapeHtml(d)}" class="text-slate-900">${escapeHtml(d)} (${cnt})</option>`;
+          }).join('');
+        deptSelectEl.value = currentAnalyticsDeptFilter;
+      }
+
+      const pillsBarEl = document.getElementById('analyticsDeptPillsBar');
+      if (pillsBarEl) {
+        const pillBtn = (val, label) => {
+          const active = currentAnalyticsDeptFilter === val;
+          return `<button type="button" onclick="setAnalyticsDeptFilter('${escapeHtml(val).replace(/'/g, "\\'")}')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition border cursor-pointer ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${escapeHtml(label)}</button>`;
+        };
+        pillsBarEl.innerHTML = pillBtn('all', `All Departments (${baseStudentList.length})`) +
+          availableDepts.map(d => {
+            const cnt = baseStudentList.filter(p => (p.department || 'General').trim() === d).length;
+            return pillBtn(d, `${d} (${cnt})`);
+          }).join('');
+      }
+
+      const studentList = currentAnalyticsDeptFilter === 'all'
+        ? baseStudentList
+        : baseStudentList.filter(p => (p.department || 'General').trim() === currentAnalyticsDeptFilter);
 
       // Update Header Badges
       const activeTripBadge = document.getElementById('analyticsActiveTripBadge');
       if (activeTripBadge) {
-        activeTripBadge.textContent = isGlobal
+        const deptSuffix = currentAnalyticsDeptFilter !== 'all' ? ` • ${currentAnalyticsDeptFilter}` : '';
+        activeTripBadge.textContent = (isGlobal
           ? `Global: All ${allTrips.length} Trips`
-          : `Trip: ${targetTrip.tripTitle || currentTripId}`;
+          : `Trip: ${targetTrip.tripTitle || currentTripId}`) + deptSuffix;
+      }
+      const genderDeptBadge = document.getElementById('analyticsGenderDeptBadge');
+      if (genderDeptBadge) {
+        genderDeptBadge.textContent = currentAnalyticsDeptFilter === 'all' ? 'All Departments' : `Dept: ${currentAnalyticsDeptFilter}`;
+      }
+      const resetDeptBtn = document.getElementById('analyticsGenderResetDeptBtn');
+      if (resetDeptBtn) {
+        if (currentAnalyticsDeptFilter === 'all') resetDeptBtn.classList.add('hidden');
+        else resetDeptBtn.classList.remove('hidden');
       }
       const tripStatusPill = document.getElementById('analyticsTripStatusPill');
       if (tripStatusPill) {
@@ -36210,6 +36386,45 @@ Guidelines:
       }
       const elCapacityPct = document.getElementById('kpiAnalyticsCapacityPct');
       if (elCapacityPct) elCapacityPct.textContent = maxLimit > 0 ? `${turnoutPct}%` : 'Active';
+
+      // Gender Breakdown: Total Boys & Total Girls (with active Department Filter applied)
+      const boysList = studentList.filter(p => normalizeStudentGender(p.gender) === 'Male');
+      const girlsList = studentList.filter(p => normalizeStudentGender(p.gender) === 'Female');
+      const otherGenderList = studentList.filter(p => {
+        const g = normalizeStudentGender(p.gender);
+        return g !== 'Male' && g !== 'Female';
+      });
+      const boysCount = boysList.length;
+      const girlsCount = girlsList.length;
+      const otherGenderCount = otherGenderList.length;
+      const boysPct = totalStudents > 0 ? Math.round((boysCount / totalStudents) * 100) : 0;
+      const girlsPct = totalStudents > 0 ? Math.round((girlsCount / totalStudents) * 100) : 0;
+      const otherGenderPct = totalStudents > 0 ? Math.round((otherGenderCount / totalStudents) * 100) : 0;
+      const boysCollected = boysList.reduce((acc, p) => acc + (getStudentPaymentSummary(p).netPaid || 0), 0);
+      const girlsCollected = girlsList.reduce((acc, p) => acc + (getStudentPaymentSummary(p).netPaid || 0), 0);
+      const boysBoarded = boysList.filter(p => p.boarded).length;
+      const girlsBoarded = girlsList.filter(p => p.boarded).length;
+
+      const elBoys = document.getElementById('kpiAnalyticsTotalBoys');
+      if (elBoys) elBoys.textContent = boysCount;
+      const elBoysPct = document.getElementById('kpiAnalyticsBoysPct');
+      if (elBoysPct) elBoysPct.textContent = `(${boysPct}%)`;
+      const elBoysSub = document.getElementById('kpiAnalyticsBoysSubtext');
+      if (elBoysSub) elBoysSub.textContent = `${formatINR(boysCollected)} • ${boysBoarded} boarded`;
+
+      const elGirls = document.getElementById('kpiAnalyticsTotalGirls');
+      if (elGirls) elGirls.textContent = girlsCount;
+      const elGirlsPct = document.getElementById('kpiAnalyticsGirlsPct');
+      if (elGirlsPct) elGirlsPct.textContent = `(${girlsPct}%)`;
+      const elGirlsSub = document.getElementById('kpiAnalyticsGirlsSubtext');
+      if (elGirlsSub) elGirlsSub.textContent = `${formatINR(girlsCollected)} • ${girlsBoarded} boarded`;
+
+      const elOtherG = document.getElementById('kpiAnalyticsTotalOtherGender');
+      if (elOtherG) elOtherG.textContent = otherGenderCount;
+      const elOtherGPct = document.getElementById('kpiAnalyticsOtherGenderPct');
+      if (elOtherGPct) elOtherGPct.textContent = `(${otherGenderPct}%)`;
+      const elOtherGSub = document.getElementById('kpiAnalyticsOtherGenderSubtext');
+      if (elOtherGSub) elOtherGSub.textContent = otherGenderCount > 0 ? 'Profile gender pending or Other' : 'All students specified Boy/Girl';
 
       // Feature 111: Total Trips
       const totalTripsCount = allTrips.length;
@@ -36321,9 +36536,11 @@ Guidelines:
       let trainRacCount = 0;
       let trainWlCount = 0;
       let trainAssignedUserIds = new Set();
+      const filteredStudentIdSet = new Set(studentList.map(p => p.id));
 
       pnrList.forEach(r => {
         (r.passengerMappings || []).forEach(m => {
+          if (currentAnalyticsDeptFilter !== 'all' && (!m.assignedUserId || !filteredStudentIdSet.has(m.assignedUserId))) return;
           const st = (m.ticketStatus || m.currentStatus || m.bookingStatus || '').toUpperCase();
           if (st.includes('CNF') || st.includes('CONFIRM')) {
             trainCnfCount++;
@@ -36846,6 +37063,8 @@ Guidelines:
           deptMap[dept] = {
             name: dept,
             total: 0,
+            boys: 0,
+            girls: 0,
             paid: 0,
             partial: 0,
             unpaid: 0,
@@ -36857,6 +37076,9 @@ Guidelines:
         }
         const d = deptMap[dept];
         d.total++;
+        const g = normalizeStudentGender(p.gender);
+        if (g === 'Male') d.boys++;
+        else if (g === 'Female') d.girls++;
         const sum = getStudentPaymentSummary(p);
         if (sum.isFullyPaid && sum.netPaid > 0) d.paid++;
         else if (sum.netPaid > 0) d.partial++;
@@ -36883,7 +37105,7 @@ Guidelines:
       if (depts.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" class="text-center py-8 text-slate-400">
+            <td colspan="9" class="text-center py-8 text-slate-400">
               No departments matching filter.
             </td>
           </tr>
@@ -36893,13 +37115,21 @@ Guidelines:
 
       tbody.innerHTML = depts.map(d => {
         const boardingPct = d.total > 0 ? Math.round((d.boarded / d.total) * 100) : 0;
+        const isSelectedDept = currentAnalyticsDeptFilter === d.name;
         return `
-          <tr class="hover:bg-slate-50/70 transition">
+          <tr class="${isSelectedDept ? 'bg-emerald-50/70' : 'hover:bg-slate-50/70'} transition">
             <td class="py-3 px-3 font-extrabold text-slate-900 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
-              ${escapeHtml(d.name)}
+              <span class="w-2 h-2 rounded-full ${isSelectedDept ? 'bg-emerald-600' : 'bg-indigo-500'} shrink-0"></span>
+              <button type="button" onclick="setAnalyticsDeptFilter('${escapeHtml(d.name).replace(/'/g, "\\'")}')" class="hover:underline text-left cursor-pointer">
+                ${escapeHtml(d.name)}
+              </button>
             </td>
             <td class="py-3 px-3 text-center font-bold text-slate-700">${d.total}</td>
+            <td class="py-3 px-3 text-center font-mono text-[11px]">
+              <span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-bold" title="Boys">${d.boys} B</span>
+              <span class="text-slate-300 mx-0.5">/</span>
+              <span class="px-1.5 py-0.5 rounded bg-pink-50 text-pink-700 font-bold" title="Girls">${d.girls} G</span>
+            </td>
             <td class="py-3 px-3 text-center font-mono">
               <span class="text-emerald-700 font-bold">${d.paid}</span> /
               <span class="text-amber-700 font-bold">${d.partial}</span> /
@@ -37197,18 +37427,28 @@ Guidelines:
     // Feature Export CSV Helpers
     function exportExecutiveAnalyticsCSV() {
       const isGlobal = (currentAnalyticsScope === 'global');
-      const studentList = isGlobal ? rawPaymentsList : payments;
+      const baseList = isGlobal ? rawPaymentsList : payments;
+      const studentList = currentAnalyticsDeptFilter === 'all'
+        ? baseList
+        : baseList.filter(p => (p.department || 'General').trim() === currentAnalyticsDeptFilter);
       const targetTrip = allTrips.find(t => t.id === currentTripId) || allTrips[0] || {};
+      const boysTotal = studentList.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
+      const girlsTotal = studentList.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
+      const otherGenderTotal = studentList.length - boysTotal - girlsTotal;
 
       const rows = [
         ['EXECUTIVE ANALYTICS & OPERATIONS SUMMARY'],
         ['Trip Title', targetTrip.tripTitle || currentTripId],
         ['Destination', targetTrip.destination || 'Munnar'],
         ['Scope', isGlobal ? 'All Platform Trips' : 'Active Trip'],
+        ['Department Filter', currentAnalyticsDeptFilter === 'all' ? 'All Departments' : currentAnalyticsDeptFilter],
         ['Generated At', new Date().toLocaleString()],
         [],
         ['METRIC', 'VALUE'],
         ['Total Registered Students', studentList.length],
+        ['Total Boys (Male)', boysTotal],
+        ['Total Girls (Female)', girlsTotal],
+        ['Other / Unspecified Gender', otherGenderTotal],
         ['Total Managed Trips', allTrips.length],
         ['Trip Base Fee Rate', targetTrip.tripAmount || 1500],
         ['Target Revenue', studentList.length * (Number(targetTrip.tripAmount) || 1500)],
@@ -37221,13 +37461,14 @@ Guidelines:
         ['Destination Arrived Students', studentList.filter(p => p.arrived).length],
         [],
         ['STUDENT ROSTER BREAKDOWN'],
-        ['Student Name', 'Phone', 'Department', 'Total Fee', 'Net Paid', 'Balance Due', 'Status', 'Boarded', 'Train Coach', 'Train Seat']
+        ['Student Name', 'Gender', 'Phone', 'Department', 'Total Fee', 'Net Paid', 'Balance Due', 'Status', 'Boarded', 'Train Coach', 'Train Seat']
       ];
 
       studentList.forEach(p => {
         const sum = getStudentPaymentSummary(p);
         rows.push([
-          p.studentName || 'N/A',
+          formatUpperName(p.studentName, 'N/A'),
+          normalizeStudentGender(p.gender),
           p.phone || 'N/A',
           p.department || 'N/A',
           sum.totalFee,
@@ -37435,6 +37676,52 @@ Guidelines:
         }
       },
       {
+        id: 'dept_wise',
+        feature: 135,
+        title: 'Department-Wise Student Roster Report',
+        category: 'attendance',
+        icon: 'layers',
+        color: 'emerald',
+        hasDeptSelector: true,
+        desc: 'Generate full student roster and fee summary grouped by department or filtered to a single academic department.',
+        getStatsText: (students) => {
+          const depts = new Set(students.map(p => (p.department || 'General').trim()));
+          return `${students.length} Students across ${depts.size} Depts`;
+        }
+      },
+      {
+        id: 'gender_wise',
+        feature: 136,
+        title: 'Gender-Wise Student Report (Boys & Girls)',
+        category: 'attendance',
+        icon: 'user-check',
+        color: 'pink',
+        hasGenderSelector: true,
+        desc: 'Separated Boys and Girls student directory with department, guardian contact, payment clearance, and boarding status.',
+        getStatsText: (students) => {
+          const boys = students.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
+          const girls = students.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
+          return `${boys} Boys • ${girls} Girls`;
+        }
+      },
+      {
+        id: 'dept_gender_both',
+        feature: 137,
+        title: 'Department + Gender Combined Report (Both)',
+        category: 'attendance',
+        icon: 'git-merge',
+        color: 'purple',
+        hasDeptSelector: true,
+        hasGenderSelector: true,
+        desc: 'Cross-tabulated Department × Gender summary matrix plus separated Boys & Girls student lists per department.',
+        getStatsText: (students) => {
+          const depts = new Set(students.map(p => (p.department || 'General').trim())).size;
+          const boys = students.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
+          const girls = students.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
+          return `${depts} Depts • ${boys} Boys • ${girls} Girls`;
+        }
+      },
+      {
         id: 'trip_summary',
         feature: 134,
         title: 'Complete Comprehensive Trip Dossier',
@@ -37480,7 +37767,7 @@ Guidelines:
         return;
       }
 
-      // Collect coaches for coach selector
+      // Collect coaches & departments for selectors
       const availableCoaches = new Set();
       pnrList.forEach(r => {
         (r.passengerMappings || []).forEach(m => {
@@ -37488,6 +37775,13 @@ Guidelines:
         });
       });
       const sortedCoaches = Array.from(availableCoaches).sort();
+
+      const availableDepts = new Set(Array.isArray(tripConfig.departments) ? tripConfig.departments : []);
+      studentList.forEach(s => {
+        const d = (s.department || 'General').trim();
+        if (d) availableDepts.add(d);
+      });
+      const sortedDepts = Array.from(availableDepts).sort();
 
       container.innerHTML = reports.map(r => {
         const stats = r.getStatsText(studentList, pnrList);
@@ -37500,7 +37794,7 @@ Guidelines:
               <label class="text-[11px] font-bold text-slate-600 shrink-0">Student:</label>
               <select id="reportSelectStudent_${r.id}" class="w-full text-xs py-1 px-2 rounded-lg bg-slate-50 border border-slate-200 font-medium text-slate-800 focus:outline-none">
                 <option value="all">All Students (Consolidated)</option>
-                ${studentList.map(s => `<option value="${s.id}">${escapeHtml(s.studentName)} (${escapeHtml(s.department || 'Gen')})</option>`).join('')}
+                ${studentList.map(s => `<option value="${s.id}">${escapeHtml(formatUpperName(s.studentName))} (${escapeHtml(s.department || 'Gen')})</option>`).join('')}
               </select>
             </div>
           `;
@@ -37512,6 +37806,33 @@ Guidelines:
                 <option value="all">All Coaches Combined</option>
                 ${sortedCoaches.map(c => `<option value="${c}">Coach ${c}</option>`).join('')}
               </select>
+            </div>
+          `;
+        } else if (r.hasDeptSelector || r.hasGenderSelector) {
+          const deptSelHtml = r.hasDeptSelector ? `
+            <div class="flex items-center gap-2 flex-1 min-w-[140px]">
+              <label class="text-[11px] font-bold text-slate-600 shrink-0">Dept:</label>
+              <select id="reportSelectDept_${r.id}" class="w-full text-xs py-1 px-2 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:outline-none">
+                <option value="all">All Departments</option>
+                ${sortedDepts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('')}
+              </select>
+            </div>
+          ` : '';
+          const genderSelHtml = r.hasGenderSelector ? `
+            <div class="flex items-center gap-2 flex-1 min-w-[140px]">
+              <label class="text-[11px] font-bold text-slate-600 shrink-0">Gender:</label>
+              <select id="reportSelectGender_${r.id}" class="w-full text-xs py-1 px-2 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:outline-none">
+                <option value="both">Both (Boys &amp; Girls)</option>
+                <option value="Male">Boys (Male) Only</option>
+                <option value="Female">Girls (Female) Only</option>
+                <option value="Other">Other / Unspecified</option>
+              </select>
+            </div>
+          ` : '';
+          extraControls = `
+            <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              ${deptSelHtml}
+              ${genderSelHtml}
             </div>
           `;
         }
@@ -37801,7 +38122,7 @@ Guidelines:
 
               rows.push([
                 rows.length + 1,
-                m.assignedUserName || (student ? student.studentName : 'Unassigned Passenger'),
+                formatUpperName(m.assignedUserName || (student ? student.studentName : ''), 'UNASSIGNED PASSENGER'),
                 student ? (student.studentRollNo || student.studentTripId || '-') : '-',
                 student ? student.phone : (m.assignedUserPhone || '-'),
                 student ? student.department : '-',
@@ -37925,7 +38246,7 @@ Guidelines:
                 coachName,
                 m.seatNumber || '-',
                 m.berthType ? (BERTH_MAP[m.berthType] || m.berthType) : (m.berthName || '-'),
-                m.assignedUserName || (student ? student.studentName : 'Unassigned'),
+                formatUpperName(m.assignedUserName || (student ? student.studentName : ''), 'UNASSIGNED'),
                 student ? (student.studentRollNo || '-') : '-',
                 student ? student.phone : (m.assignedUserPhone || '-'),
                 student ? student.department : '-',
@@ -38344,6 +38665,354 @@ Guidelines:
         };
       }
 
+      // Helper to build standard student rows with UPPERCASE names for Dept & Gender Reports
+      const formatDemoRosterRows = (list) => list.map((p, idx) => {
+        const sum = getStudentPaymentSummary(p);
+        const gLabel = normalizeStudentGender(p.gender);
+        return [
+          idx + 1,
+          getStudentTripId(p),
+          formatUpperName(p.studentName, 'N/A'),
+          gLabel === 'Male' ? 'BOY (MALE)' : (gLabel === 'Female' ? 'GIRL (FEMALE)' : gLabel.toUpperCase()),
+          p.department || 'General',
+          p.studentClass || '-',
+          p.phone || 'N/A',
+          formatUpperName(p.guardianName, '-'),
+          p.guardianPhone || '-',
+          formatINR(sum.netPaid),
+          formatINR(sum.balanceDue),
+          p.status || 'Pending Verification',
+          p.boarded ? 'BOARDED' : 'PENDING'
+        ];
+      });
+      const demoRosterHeaders = ['Sl No', 'Trip ID', 'Student Name', 'Gender', 'Department', 'Class', 'Phone', 'Guardian Name', 'Guardian Phone', 'Paid', 'Due', 'Status', 'Boarding'];
+
+      // 11. Feature 135: Department-Wise Student Roster Report
+      if (reportType === 'dept_wise') {
+        const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_dept_wise')?.value || 'all';
+        const deptNames = Array.from(new Set(studentList.map(p => (p.department || 'General').trim()))).sort();
+
+        if (deptChoice !== 'all') {
+          const filtered = studentList.filter(p => (p.department || 'General').trim() === deptChoice);
+          const boys = filtered.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
+          const girls = filtered.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
+          const totalColl = filtered.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+          return {
+            id: 'dept_wise',
+            title: `DEPARTMENT-WISE REPORT — ${deptChoice.toUpperCase()}`,
+            subtitle: `Complete Student Roster & Payment Audit for ${deptChoice}`,
+            meta: baseMeta,
+            kpis: [
+              { label: 'Department Students', value: filtered.length },
+              { label: 'Total Boys', value: boys },
+              { label: 'Total Girls', value: girls },
+              { label: 'Net Collected', value: formatINR(totalColl) }
+            ],
+            headers: demoRosterHeaders,
+            rows: formatDemoRosterRows(filtered)
+          };
+        }
+
+        const totalColl = studentList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const totalDues = studentList.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+        const summaryHeaders = ['Sl No', 'Department', 'Total Students', 'Boys', 'Girls', 'Other/N/A', 'Verified', 'Collected (₹)', 'Dues (₹)', 'Boarded'];
+        const summaryRows = deptNames.map((dName, idx) => {
+          const list = studentList.filter(p => (p.department || 'General').trim() === dName);
+          const boys = list.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
+          const girls = list.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
+          const other = list.length - boys - girls;
+          const verified = list.filter(p => p.status === 'Verified').length;
+          const coll = list.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+          const dues = list.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+          const boarded = list.filter(p => p.boarded).length;
+          return [idx + 1, dName, list.length, boys, girls, other, verified, formatINR(coll), formatINR(dues), `${boarded}/${list.length}`];
+        });
+
+        const deptSections = deptNames.map(dName => {
+          const list = studentList.filter(p => (p.department || 'General').trim() === dName);
+          const boys = list.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
+          const girls = list.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
+          const coll = list.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+          return {
+            title: `DEPARTMENT: ${dName.toUpperCase()}`,
+            subtitle: `${list.length} Students (${boys} Boys, ${girls} Girls)`,
+            badge: dName.toUpperCase(),
+            badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+            kpis: [
+              { label: 'Students', value: list.length },
+              { label: 'Boys', value: boys },
+              { label: 'Girls', value: girls },
+              { label: 'Collected', value: formatINR(coll) }
+            ],
+            headers: demoRosterHeaders,
+            rows: formatDemoRosterRows(list)
+          };
+        });
+
+        return {
+          id: 'dept_wise',
+          title: 'DEPARTMENT-WISE CONSOLIDATED STUDENT REPORT',
+          subtitle: 'Department Summary & Segmented Academic Department Rosters',
+          meta: baseMeta,
+          kpis: [
+            { label: 'Departments', value: deptNames.length },
+            { label: 'Total Students', value: studentList.length },
+            { label: 'Total Collected', value: formatINR(totalColl) },
+            { label: 'Pending Dues', value: formatINR(totalDues) }
+          ],
+          sections: [
+            {
+              title: 'DEPARTMENT-WISE OVERVIEW SUMMARY',
+              subtitle: 'Consolidated Enrollment, Gender Split & Financials per Department',
+              badge: 'SUMMARY',
+              badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+              headers: summaryHeaders,
+              rows: summaryRows
+            },
+            ...deptSections
+          ]
+        };
+      }
+
+      // 12. Feature 136: Gender-Wise Student Report (Boys & Girls)
+      if (reportType === 'gender_wise') {
+        const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_gender_wise')?.value || 'both';
+        const boysList = studentList.filter(p => normalizeStudentGender(p.gender) === 'Male');
+        const girlsList = studentList.filter(p => normalizeStudentGender(p.gender) === 'Female');
+        const otherList = studentList.filter(p => {
+          const g = normalizeStudentGender(p.gender);
+          return g !== 'Male' && g !== 'Female';
+        });
+
+        if (genderChoice !== 'both') {
+          const targetList = genderChoice === 'Male' ? boysList : (genderChoice === 'Female' ? girlsList : otherList);
+          const label = genderChoice === 'Male' ? 'BOYS (MALE)' : (genderChoice === 'Female' ? 'GIRLS (FEMALE)' : 'OTHER / UNSPECIFIED');
+          const totalColl = targetList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+          const totalDues = targetList.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+          const verified = targetList.filter(p => p.status === 'Verified').length;
+          return {
+            id: 'gender_wise',
+            title: `GENDER-WISE STUDENT REPORT — ${label}`,
+            subtitle: `Filtered Student Directory & Clearance Ledger for ${label}`,
+            meta: baseMeta,
+            kpis: [
+              { label: `Total ${genderChoice === 'Male' ? 'Boys' : (genderChoice === 'Female' ? 'Girls' : 'Other')}`, value: targetList.length },
+              { label: 'Verified', value: verified },
+              { label: 'Net Collected', value: formatINR(totalColl) },
+              { label: 'Pending Dues', value: formatINR(totalDues) }
+            ],
+            headers: demoRosterHeaders,
+            rows: formatDemoRosterRows(targetList)
+          };
+        }
+
+        const totalColl = studentList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const boysColl = boysList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const boysDues = boysList.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+        const girlsColl = girlsList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const girlsDues = girlsList.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+        const otherColl = otherList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const otherDues = otherList.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+
+        const sections = [
+          {
+            title: 'GENDER-WISE SUMMARY OVERVIEW',
+            subtitle: 'Total Boys vs Total Girls Enrollment & Payment Comparison',
+            badge: 'GENDER SUMMARY',
+            badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+            headers: ['Category', 'Total Students', 'Verified', 'Boarded', 'Collected (₹)', 'Pending Dues (₹)'],
+            rows: [
+              ['BOYS (MALE)', boysList.length, boysList.filter(p => p.status === 'Verified').length, boysList.filter(p => p.boarded).length, formatINR(boysColl), formatINR(boysDues)],
+              ['GIRLS (FEMALE)', girlsList.length, girlsList.filter(p => p.status === 'Verified').length, girlsList.filter(p => p.boarded).length, formatINR(girlsColl), formatINR(girlsDues)],
+              ['OTHER / UNSPECIFIED', otherList.length, otherList.filter(p => p.status === 'Verified').length, otherList.filter(p => p.boarded).length, formatINR(otherColl), formatINR(otherDues)]
+            ]
+          },
+          {
+            title: 'BOYS (MALE) STUDENT ROSTER',
+            subtitle: `All Registered Male Students (${boysList.length})`,
+            badge: 'BOYS',
+            badgeClass: 'bg-sky-100 text-sky-800 border-sky-300',
+            kpis: [
+              { label: 'Total Boys', value: boysList.length },
+              { label: 'Boarded', value: boysList.filter(p => p.boarded).length },
+              { label: 'Collected', value: formatINR(boysColl) },
+              { label: 'Dues', value: formatINR(boysDues) }
+            ],
+            headers: demoRosterHeaders,
+            rows: formatDemoRosterRows(boysList)
+          },
+          {
+            title: 'GIRLS (FEMALE) STUDENT ROSTER',
+            subtitle: `All Registered Female Students (${girlsList.length})`,
+            badge: 'GIRLS',
+            badgeClass: 'bg-pink-100 text-pink-800 border-pink-300',
+            kpis: [
+              { label: 'Total Girls', value: girlsList.length },
+              { label: 'Boarded', value: girlsList.filter(p => p.boarded).length },
+              { label: 'Collected', value: formatINR(girlsColl) },
+              { label: 'Dues', value: formatINR(girlsDues) }
+            ],
+            headers: demoRosterHeaders,
+            rows: formatDemoRosterRows(girlsList)
+          }
+        ];
+        if (otherList.length > 0) {
+          sections.push({
+            title: 'OTHER / UNSPECIFIED GENDER ROSTER',
+            subtitle: `${otherList.length} Students`,
+            badge: 'OTHER',
+            badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
+            headers: demoRosterHeaders,
+            rows: formatDemoRosterRows(otherList)
+          });
+        }
+
+        return {
+          id: 'gender_wise',
+          title: 'GENDER-WISE STUDENT REPORT (BOYS & GIRLS)',
+          subtitle: 'Separated Enrollment, Payment & Guardian Manifest by Gender',
+          meta: baseMeta,
+          kpis: [
+            { label: 'Total Enrolled', value: studentList.length },
+            { label: 'Total Boys', value: boysList.length },
+            { label: 'Total Girls', value: girlsList.length },
+            { label: 'Total Collected', value: formatINR(totalColl) }
+          ],
+          sections
+        };
+      }
+
+      // 13. Feature 137: Department + Gender Combined Report (Both)
+      if (reportType === 'dept_gender_both') {
+        const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_dept_gender_both')?.value || 'all';
+        const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_dept_gender_both')?.value || 'both';
+
+        const deptScoped = deptChoice === 'all'
+          ? studentList
+          : studentList.filter(p => (p.department || 'General').trim() === deptChoice);
+
+        const finalFiltered = genderChoice === 'both'
+          ? deptScoped
+          : deptScoped.filter(p => {
+              const g = normalizeStudentGender(p.gender);
+              return genderChoice === 'Other' ? (g !== 'Male' && g !== 'Female') : g === genderChoice;
+            });
+
+        const totalBoys = finalFiltered.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
+        const totalGirls = finalFiltered.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
+        const totalColl = finalFiltered.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const totalDues = finalFiltered.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+
+        if (deptChoice !== 'all' && genderChoice !== 'both') {
+          const gLabel = genderChoice === 'Male' ? 'BOYS' : (genderChoice === 'Female' ? 'GIRLS' : 'OTHER');
+          return {
+            id: 'dept_gender_both',
+            title: `${deptChoice.toUpperCase()} — ${gLabel} STUDENT REPORT`,
+            subtitle: `Filtered Department (${deptChoice}) & Gender (${gLabel}) Roster`,
+            meta: baseMeta,
+            kpis: [
+              { label: `${deptChoice} (${gLabel})`, value: finalFiltered.length },
+              { label: 'Verified', value: finalFiltered.filter(p => p.status === 'Verified').length },
+              { label: 'Net Collected', value: formatINR(totalColl) },
+              { label: 'Pending Dues', value: formatINR(totalDues) }
+            ],
+            headers: demoRosterHeaders,
+            rows: formatDemoRosterRows(finalFiltered)
+          };
+        }
+
+        const deptNames = Array.from(new Set(finalFiltered.map(p => (p.department || 'General').trim()))).sort();
+        const matrixHeaders = ['Sl No', 'Department', 'Total Students', 'Boys', 'Girls', 'Other/N/A', 'Boys Collected (₹)', 'Girls Collected (₹)', 'Total Collected (₹)', 'Pending Dues (₹)'];
+        const matrixRows = deptNames.map((dName, idx) => {
+          const list = finalFiltered.filter(p => (p.department || 'General').trim() === dName);
+          const boys = list.filter(p => normalizeStudentGender(p.gender) === 'Male');
+          const girls = list.filter(p => normalizeStudentGender(p.gender) === 'Female');
+          const otherCount = list.length - boys.length - girls.length;
+          const boysColl = boys.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+          const girlsColl = girls.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+          const coll = list.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+          const dues = list.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+          return [idx + 1, dName, list.length, boys.length, girls.length, otherCount, formatINR(boysColl), formatINR(girlsColl), formatINR(coll), formatINR(dues)];
+        });
+
+        const detailSections = [];
+        deptNames.forEach(dName => {
+          const list = finalFiltered.filter(p => (p.department || 'General').trim() === dName);
+          if (genderChoice === 'both') {
+            const boys = list.filter(p => normalizeStudentGender(p.gender) === 'Male');
+            const girls = list.filter(p => normalizeStudentGender(p.gender) === 'Female');
+            const other = list.filter(p => {
+              const g = normalizeStudentGender(p.gender);
+              return g !== 'Male' && g !== 'Female';
+            });
+            if (boys.length > 0) {
+              detailSections.push({
+                title: `${dName.toUpperCase()} — BOYS (${boys.length})`,
+                subtitle: `Department: ${dName} • Boys Roster`,
+                badge: 'BOYS',
+                badgeClass: 'bg-sky-100 text-sky-800 border-sky-300',
+                headers: demoRosterHeaders,
+                rows: formatDemoRosterRows(boys)
+              });
+            }
+            if (girls.length > 0) {
+              detailSections.push({
+                title: `${dName.toUpperCase()} — GIRLS (${girls.length})`,
+                subtitle: `Department: ${dName} • Girls Roster`,
+                badge: 'GIRLS',
+                badgeClass: 'bg-pink-100 text-pink-800 border-pink-300',
+                headers: demoRosterHeaders,
+                rows: formatDemoRosterRows(girls)
+              });
+            }
+            if (other.length > 0) {
+              detailSections.push({
+                title: `${dName.toUpperCase()} — OTHER / UNSPECIFIED (${other.length})`,
+                subtitle: `Department: ${dName}`,
+                badge: 'OTHER',
+                badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
+                headers: demoRosterHeaders,
+                rows: formatDemoRosterRows(other)
+              });
+            }
+          } else {
+            const gLabel = genderChoice === 'Male' ? 'BOYS' : (genderChoice === 'Female' ? 'GIRLS' : 'OTHER');
+            detailSections.push({
+              title: `${dName.toUpperCase()} — ${gLabel} (${list.length})`,
+              subtitle: `Department: ${dName} • ${gLabel} Roster`,
+              badge: gLabel,
+              badgeClass: genderChoice === 'Male' ? 'bg-sky-100 text-sky-800 border-sky-300' : (genderChoice === 'Female' ? 'bg-pink-100 text-pink-800 border-pink-300' : 'bg-slate-100 text-slate-800 border-slate-300'),
+              headers: demoRosterHeaders,
+              rows: formatDemoRosterRows(list)
+            });
+          }
+        });
+
+        return {
+          id: 'dept_gender_both',
+          title: 'DEPARTMENT & GENDER COMBINED REPORT',
+          subtitle: `Filter: ${deptChoice === 'all' ? 'All Departments' : deptChoice} • ${genderChoice === 'both' ? 'Boys & Girls Separated' : genderChoice}`,
+          meta: baseMeta,
+          kpis: [
+            { label: 'Filtered Students', value: finalFiltered.length },
+            { label: 'Total Boys', value: totalBoys },
+            { label: 'Total Girls', value: totalGirls },
+            { label: 'Net Collected', value: formatINR(totalColl) }
+          ],
+          sections: [
+            {
+              title: 'DEPARTMENT × GENDER MATRIX SUMMARY',
+              subtitle: 'Boys, Girls & Fee Collection Breakdown by Department',
+              badge: 'MATRIX SUMMARY',
+              badgeClass: 'bg-purple-100 text-purple-800 border-purple-300',
+              headers: matrixHeaders,
+              rows: matrixRows
+            },
+            ...detailSections
+          ]
+        };
+      }
+
       return null;
     }
 
@@ -38566,7 +39235,9 @@ Guidelines:
     function generateAndPreviewReport(reportType, customOpts = {}) {
       currentActiveReportType = reportType;
       const journeyChoice = customOpts.journey || document.getElementById('reportSelectJourney_' + reportType)?.value || 'both';
-      currentActiveReportOptions = { ...customOpts, journey: journeyChoice };
+      const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_' + reportType)?.value || 'all';
+      const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_' + reportType)?.value || 'both';
+      currentActiveReportOptions = { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice };
 
       const reportData = buildMasterReportData(reportType, currentActiveReportOptions);
       if (!reportData) {
@@ -38610,7 +39281,9 @@ Guidelines:
       }
 
       const journeyChoice = customOpts.journey || document.getElementById('reportSelectJourney_' + reportType)?.value || 'both';
-      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice });
+      const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_' + reportType)?.value || 'all';
+      const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_' + reportType)?.value || 'both';
+      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice });
       if (!reportData) return;
 
       showToast(`Generating PDF for ${reportData.title}...`, 'info');
@@ -38644,7 +39317,9 @@ Guidelines:
 
     function generateAndDownloadReportExcel(reportType, customOpts = {}) {
       const journeyChoice = customOpts.journey || document.getElementById('reportSelectJourney_' + reportType)?.value || 'both';
-      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice });
+      const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_' + reportType)?.value || 'all';
+      const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_' + reportType)?.value || 'both';
+      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice });
       if (!reportData) return;
 
       const title = reportData.title;
@@ -38716,7 +39391,9 @@ Guidelines:
 
     function generateAndDownloadReportCSV(reportType, customOpts = {}) {
       const journeyChoice = customOpts.journey || document.getElementById('reportSelectJourney_' + reportType)?.value || 'both';
-      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice });
+      const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_' + reportType)?.value || 'all';
+      const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_' + reportType)?.value || 'both';
+      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice });
       if (!reportData) return;
 
       const rows = [
@@ -45374,6 +46051,9 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       formatINR,
       formatRelativeTime,
       formatTripDates,
+      formatUpperName,
+      forceUppercaseInput,
+      normalizeStudentGender,
       generateAiResponse,
       generateAiTripSummaryReport,
       generateAndDownloadReportCSV,
@@ -45759,6 +46439,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       set3DAisleWalkView,
       set3DOverheadView,
       setActivityStreamFilter,
+      setAnalyticsDeptFilter,
       setAnalyticsScope,
       setBossAdminStatusFilter,
       setBossFeedbackFilter,
