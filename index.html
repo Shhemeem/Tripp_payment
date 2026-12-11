@@ -61,6 +61,10 @@
     };
   </script>
   <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: #f8fafc;
       background-image:
@@ -71,9 +75,51 @@
     }
 
     .expressive-card {
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
       box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.07), 0 4px 12px -2px rgba(16, 185, 129, 0.04);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* Hide scrollbars cleanly in swipeable pill rails */
+    .no-scrollbar,
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar,
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Comfortable clean focus & thin scrollbars */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Sticky table header inside scrollable admin roster */
+    #tableScrollWrap thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #f8fafc;
+      box-shadow: inset 0 -1px 0 #e2e8f0;
     }
 
     .ticket-divider {
@@ -439,10 +485,10 @@
   </style>
 </head>
 
-<body class="text-slate-800 antialiased selection:bg-emerald-500 selection:text-white min-h-screen pb-20">
+<body class="text-slate-800 antialiased selection:bg-emerald-500 selection:text-white min-h-screen pb-24">
   <!-- Toast Notification Container -->
   <div id="toastContainer"
-    class="fixed bottom-5 right-4 left-4 sm:left-auto z-50 hidden transition-all duration-300 no-print">
+    class="fixed bottom-16 sm:bottom-5 right-4 left-4 sm:left-auto z-50 hidden transition-all duration-300 no-print">
     <div id="toastBox"
       class="flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border bg-white border-emerald-200 text-slate-800 max-w-md">
       <div id="toastIconWrap"
@@ -507,7 +553,7 @@
       <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
         <!-- Public Student Tabs -->
         <nav id="userNavTabs"
-          class="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 overflow-x-auto max-w-full flex-nowrap scrollbar-none">
+          class="flex items-center gap-1 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80 overflow-x-auto max-w-full flex-nowrap scrollbar-none">
           <button onclick="switchTab('pay')" id="userTabBtn-pay"
             class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-sm">
             <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
@@ -532,7 +578,7 @@
 
         <!-- Admin Main Tabs -->
         <nav id="adminNavTabs"
-          class="hidden flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 flex-1 sm:flex-initial justify-between sm:justify-start">
+          class="hidden flex items-center gap-1 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80 flex-1 sm:flex-initial justify-between sm:justify-start">
           <button onclick="switchTab('pay')" id="tabBtn-pay"
             class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-sm">
             <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
@@ -836,9 +882,9 @@
       </div>
 
       <div id="paymentFormGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Step 1: Scan & UPI Launch (Responsive & GPay Default) -->
+        <!-- Step 1: Scan & UPI Launch (Responsive, Sticky on Desktop & GPay Default) -->
         <div
-          class="lg:col-span-5 expressive-card border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm">
+          class="lg:col-span-5 lg:sticky lg:top-20 expressive-card border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm">
           <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4">
             <span
               class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 px-3 py-1 rounded-full border border-emerald-200">
@@ -980,171 +1026,199 @@
 
           <!-- Registration Form -->
           <form id="studentPayForm" onsubmit="handleStudentFormSubmit(event)" class="space-y-4">
-            <!-- Payment Presets (Advance, Full) -->
-            <div class="grid grid-cols-2 gap-3">
-              <button type="button" id="payTypeBtn-advance" onclick="selectPaymentPreset('advance')"
-                class="p-3 rounded-2xl border-2 border-amber-500 bg-amber-50/70 text-left transition flex flex-col justify-between shadow-xs ring-1 ring-amber-400/40">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-1">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Pay Advance</span>
-                    <span
-                      class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900">Default</span>
+            <!-- 1. Payment Presets (Advance, Full) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">1. Choose Payment Option</span>
+                <span class="text-[10px] font-semibold text-emerald-700">Step 2 of 2</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="payTypeBtn-advance" onclick="selectPaymentPreset('advance')"
+                  class="p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-50/70 text-left transition flex flex-col justify-between shadow-xs ring-1 ring-amber-400/40 cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1">
+                      <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Pay Advance</span>
+                      <span
+                        class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900">Default</span>
+                    </div>
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-amber-600"></i>
                   </div>
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-amber-600"></i>
-                </div>
-                <p id="presetAdvanceText" class="font-display text-base font-extrabold text-slate-900 mt-1">₹500</p>
-                <span class="text-[10px] text-slate-500 font-medium">Pay balance later</span>
-              </button>
+                  <p id="presetAdvanceText" class="font-display text-base font-extrabold text-slate-900 mt-1">₹500</p>
+                  <span class="text-[10px] text-slate-500 font-medium">Pay balance later</span>
+                </button>
 
-              <button type="button" id="payTypeBtn-full" onclick="selectPaymentPreset('full')"
-                class="p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-300 text-left transition flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Full Payment</span>
-                  <i data-lucide="circle" class="w-3.5 h-3.5 text-slate-400"></i>
-                </div>
-                <p id="presetFullText" class="font-display text-base font-extrabold text-slate-900 mt-1">₹1,500</p>
-                <span class="text-[10px] text-slate-500 font-medium">No balance remaining</span>
-              </button>
+                <button type="button" id="payTypeBtn-full" onclick="selectPaymentPreset('full')"
+                  class="p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-300 text-left transition flex flex-col justify-between cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Full Payment</span>
+                    <i data-lucide="circle" class="w-3.5 h-3.5 text-slate-400"></i>
+                  </div>
+                  <p id="presetFullText" class="font-display text-base font-extrabold text-slate-900 mt-1">₹1,500</p>
+                  <span class="text-[10px] text-slate-500 font-medium">No balance remaining</span>
+                </button>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1">Student Full Name *</label>
-                <input type="text" id="inpName" required oninput="forceUppercaseInput(this); updateDynamicUpiLinks()"
-                  placeholder="e.g., MUHAMMED SINAN"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-medium text-slate-900 uppercase" />
+            <!-- 2. Student Basic Identity -->
+            <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-200/70 pb-1.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="user" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>2. Student Identity &amp; Department</span>
+                </span>
+                <span class="text-[10px] font-semibold text-slate-400">All caps auto-formatted</span>
               </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Select Department *</label>
-                <select id="inpDept" required onchange="updateDynamicUpiLinks()"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-semibold text-slate-900"></select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Phone *</label>
-                <input type="tel" id="inpPhone" required inputmode="numeric" placeholder="10-digit mobile number"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-medium text-slate-900" />
-              </div>
-
-              <!-- Personal, Medical & Guardian Details -->
-              <div class="sm:col-span-2 p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-3">
-                <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
-                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-indigo-600"></i>
-                    <span>Personal &amp; Guardian Details</span>
-                  </span>
-                  <span class="text-[10px] font-bold text-indigo-700">Shown in Profile &amp; Safety Manifest</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Student Full Name *</label>
+                  <input type="text" id="inpName" required oninput="forceUppercaseInput(this); updateDynamicUpiLinks()"
+                    placeholder="e.g., MUHAMMED SINAN"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-semibold text-slate-900 uppercase" />
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Age *</label>
-                    <input type="number" id="inpAge" required min="10" max="99" inputmode="numeric" placeholder="e.g. 20"
-                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Gender *</label>
-                    <select id="inpGender" required
-                      class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900">
-                      <option value="">Select</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Class / Year *</label>
-                    <input type="text" id="inpClass" required placeholder="e.g. III BCA A"
-                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Blood Group *</label>
-                    <select id="inpBloodGroup" required
-                      class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-rose-500 focus:outline-none text-xs font-extrabold text-rose-700">
-                      <option value="">Select</option>
-                      <option value="A+">A+</option>
-                      <option value="A-">A-</option>
-                      <option value="B+">B+</option>
-                      <option value="B-">B-</option>
-                      <option value="O+">O+</option>
-                      <option value="O-">O-</option>
-                      <option value="AB+">AB+</option>
-                      <option value="AB-">AB-</option>
-                    </select>
-                  </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Select Department *</label>
+                  <select id="inpDept" required onchange="updateDynamicUpiLinks()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-semibold text-slate-900"></select>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Guardian Name *</label>
-                    <input type="text" id="inpGuardianName" required oninput="forceUppercaseInput(this)" placeholder="PARENT / GUARDIAN NAME"
-                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-900 uppercase" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Guardian Phone Number *</label>
-                    <input type="tel" id="inpGuardianPhone" required inputmode="numeric" placeholder="10-digit Guardian No"
-                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-mono font-bold text-slate-900" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Alternative Phone</label>
-                    <input type="tel" id="inpAltPhone" inputmode="numeric" placeholder="Optional backup mobile"
-                      class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-mono font-semibold text-slate-900" />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Amount Paying Now (₹) *</label>
-                <input type="number" id="inpAmount" min="0" required inputmode="numeric" value="500"
-                  oninput="updateDynamicUpiLinks()" onkeyup="updateDynamicUpiLinks()" onchange="updateDynamicUpiLinks()"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/60 border border-amber-300 focus:bg-white focus:border-amber-600 focus:outline-none text-sm font-extrabold text-amber-900" />
-                <p id="liveBalancePreview" class="text-[11px] font-semibold text-slate-500 mt-1">
-                  Remaining Balance: <span class="font-bold text-amber-700">₹1,000</span>
-                </p>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Paid Using UPI App</label>
-                <select id="inpApp" onchange="syncSelectedAppFromDropdown(this.value)"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-semibold text-slate-800">
-                  <option value="Google Pay" selected>1. Google Pay (GPay) — Default</option>
-                  <option value="PhonePe">2. PhonePe</option>
-                  <option value="Paytm">3. Paytm</option>
-                  <option value="Cash to coordinator">4. Cash to coordinator</option>
-                </select>
-              </div>
-
-              <!-- UTR Number & Duplicate Detection (Feature 35 & 36) -->
-              <div class="sm:col-span-2">
-                <div class="flex items-center justify-between mb-1">
-                  <label class="block text-xs font-bold text-slate-700">UPI Ref / 12-Digit UTR Number</label>
-                  <span class="text-[10px] text-slate-400 font-medium">Found in Google Pay / PhonePe transaction
-                    receipt</span>
-                </div>
-                <div class="relative">
-                  <input type="text" id="inpUtr" maxlength="22" placeholder="e.g. 423512345678 (12-digit UTR)"
-                    oninput="validateUtrInputRealtime(this.value, 'utrDuplicateNotice')"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-mono font-bold text-slate-900 tracking-wider uppercase" />
-                  <span id="utrCharCount"
-                    class="absolute right-3 top-2.5 text-[11px] text-slate-400 font-mono">0/12</span>
-                </div>
-                <div id="utrDuplicateNotice"
-                  class="hidden mt-1.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 flex items-start gap-1.5">
-                  <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
-                  <span id="utrDuplicateNoticeText">Duplicate UTR detected</span>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Phone *</label>
+                  <input type="tel" id="inpPhone" required inputmode="numeric" placeholder="10-digit mobile number"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-mono font-semibold text-slate-900" />
                 </div>
               </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Optional Note (Boarding Point / Info)</label>
-              <input type="text" id="inpRemarks" placeholder="e.g., Boarding at College Gate"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm text-slate-800" />
+            <!-- 3. Personal, Medical & Guardian Details -->
+            <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-3">
+              <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                  <i data-lucide="user-check" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  <span>3. Personal &amp; Guardian Details</span>
+                </span>
+                <span class="text-[10px] font-bold text-indigo-700">Profile &amp; Safety Manifest</span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Age *</label>
+                  <input type="number" id="inpAge" required min="10" max="99" inputmode="numeric" placeholder="e.g. 20"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Gender *</label>
+                  <select id="inpGender" required
+                    class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900">
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Class / Year *</label>
+                  <input type="text" id="inpClass" required placeholder="e.g. III BCA A"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Blood Group *</label>
+                  <select id="inpBloodGroup" required
+                    class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-rose-500 focus:outline-none text-xs font-extrabold text-rose-700">
+                    <option value="">Select</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Guardian Name *</label>
+                  <input type="text" id="inpGuardianName" required oninput="forceUppercaseInput(this)" placeholder="PARENT / GUARDIAN NAME"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-900 uppercase" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Guardian Phone Number *</label>
+                  <input type="tel" id="inpGuardianPhone" required inputmode="numeric" placeholder="10-digit Guardian No"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-mono font-bold text-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Alternative Phone</label>
+                  <input type="tel" id="inpAltPhone" inputmode="numeric" placeholder="Optional backup mobile"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-mono font-semibold text-slate-900" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Transaction & Confirmation -->
+            <div class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 space-y-3.5">
+              <div class="flex items-center justify-between border-b border-emerald-100 pb-1.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                  <i data-lucide="receipt" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>4. Payment Confirmation</span>
+                </span>
+                <span class="text-[10px] font-semibold text-emerald-700">Enter UTR after UPI payment</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Amount Paying Now (₹) *</label>
+                  <input type="number" id="inpAmount" min="0" required inputmode="numeric" value="500"
+                    oninput="updateDynamicUpiLinks()" onkeyup="updateDynamicUpiLinks()" onchange="updateDynamicUpiLinks()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/70 border border-amber-300 focus:bg-white focus:border-amber-600 focus:outline-none text-sm font-extrabold text-amber-900" />
+                  <p id="liveBalancePreview" class="text-[11px] font-semibold text-slate-500 mt-1">
+                    Remaining Balance: <span class="font-bold text-amber-700">₹1,000</span>
+                  </p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Paid Using UPI App</label>
+                  <select id="inpApp" onchange="syncSelectedAppFromDropdown(this.value)"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-semibold text-slate-800">
+                    <option value="Google Pay" selected>1. Google Pay (GPay) — Default</option>
+                    <option value="PhonePe">2. PhonePe</option>
+                    <option value="Paytm">3. Paytm</option>
+                    <option value="Cash to coordinator">4. Cash to coordinator</option>
+                  </select>
+                </div>
+
+                <!-- UTR Number & Duplicate Detection (Feature 35 & 36) -->
+                <div class="sm:col-span-2">
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-bold text-slate-700">UPI Ref / 12-Digit UTR Number</label>
+                    <span class="text-[10px] text-slate-500 font-medium">Found in Google Pay / PhonePe receipt</span>
+                  </div>
+                  <div class="relative">
+                    <input type="text" id="inpUtr" maxlength="22" placeholder="e.g. 423512345678 (12-digit UTR)"
+                      oninput="validateUtrInputRealtime(this.value, 'utrDuplicateNotice')"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-mono font-bold text-slate-900 tracking-wider uppercase" />
+                    <span id="utrCharCount"
+                      class="absolute right-3 top-2.5 text-[11px] text-slate-400 font-mono">0/12</span>
+                  </div>
+                  <div id="utrDuplicateNotice"
+                    class="hidden mt-1.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 flex items-start gap-1.5">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                    <span id="utrDuplicateNoticeText">Duplicate UTR detected</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Optional Note (Boarding Point / Info)</label>
+                <input type="text" id="inpRemarks" placeholder="e.g., Boarding at College Gate"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-sm text-slate-800" />
+              </div>
             </div>
 
             <button type="submit" id="btnSubmitNewPay"
-              class="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              class="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-display font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
               <i data-lucide="check-circle-2" class="w-5 h-5"></i>
               <span>Submit My Trip Payment</span>
             </button>
@@ -1869,8 +1943,9 @@
         </div>
       </div>
 
-      <!-- Manager Sub-Tabs Navigation -->
-      <div class="bg-white/80 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-1 overflow-x-auto no-scrollbar">
+      <!-- Manager Sub-Tabs Navigation (Swipeable on mobile, Wrapped Dock on Desktop) -->
+      <div id="adminSubTabs"
+        class="bg-white/95 backdrop-blur-md p-2 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-1.5 overflow-x-auto lg:overflow-visible lg:flex-wrap no-scrollbar">
         <button onclick="switchManagerSubTab('students')" id="subTabBtn-students"
           class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-xs cursor-pointer">
           <i data-lucide="users" class="w-4 h-4"></i>
@@ -3669,8 +3744,8 @@
       <!-- SUB-TAB 1: STUDENTS & PAYMENTS -->
       <div id="managerSection-students" class="space-y-4">
         <!-- Clean Admin Search & Filter Control Hub -->
-        <div class="expressive-card border border-slate-200/90 rounded-2xl p-4 space-y-3.5 shadow-sm">
-          <!-- Top Row: Search & Status Selector Pills -->
+        <div class="expressive-card border border-slate-200/90 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-sm">
+          <!-- Top Row: Search, Status Pills & Quick Add Student -->
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -3714,6 +3789,13 @@
                 <span>Rejected (<span id="pillCountRejected">0</span>)</span>
               </button>
             </div>
+
+            <!-- Primary Action: Add Student -->
+            <button type="button" onclick="openManualAddModal()"
+              class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition shrink-0 cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Student</span>
+            </button>
           </div>
 
           <!-- Bottom Row: Filters, Separation & Action Toolbars -->
@@ -3721,19 +3803,19 @@
             <!-- Left: Dropdown Filters & Separation Mode -->
             <div class="flex flex-wrap items-center gap-2">
               <select id="dashStatusFilter" onchange="renderDashboard()"
-                class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                class="bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
                 <option value="All">All Verification</option>
                 <option value="Verified">Verified Only</option>
                 <option value="Pending Verification">Pending Verification</option>
               </select>
 
               <select id="dashDeptFilter" onchange="renderDashboard()"
-                class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                class="bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
                 <option value="All">All Departments</option>
               </select>
 
               <select id="dashSortFilter" onchange="renderDashboard()"
-                class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
+                class="bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer"
                 title="Arrange / Sort students">
                 <option value="newest">Arrange: Newest First</option>
                 <option value="name_asc">Arrange: Name (A-Z)</option>
@@ -3764,18 +3846,18 @@
               </div>
             </div>
 
-            <!-- Right: Primary Actions & Utilities Grouped -->
+            <!-- Right: Utilities & Exports Grouped -->
             <div class="flex items-center gap-2 flex-wrap">
               <!-- Utility Tools -->
               <button type="button" onclick="runAutomatedPaymentReconciliation()"
-                class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
                 title="Automated Payment Reconciliation against UTRs">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
                 <span class="hidden sm:inline">Auto-Reconcile</span>
               </button>
 
               <button type="button" onclick="openPaymentAmountsAuditModal()"
-                class="px-2.5 py-1.5 rounded-xl bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200/80 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                class="px-3 py-2 rounded-xl bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200/80 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
                 title="Verify student payment amounts & audit balances">
                 <i data-lucide="calculator" class="w-3.5 h-3.5 text-violet-600"></i>
                 <span class="hidden sm:inline">Audit Amounts</span>
@@ -3784,13 +3866,13 @@
               <!-- WhatsApp Group -->
               <div class="inline-flex items-center rounded-xl overflow-hidden border border-emerald-200 shadow-2xs">
                 <button type="button" onclick="broadcastBalanceAlertsWhatsApp()"
-                  class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
                   title="Broadcast WhatsApp reminder to all students with pending dues">
                   <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
                   <span>Dues Reminder</span>
                 </button>
                 <button type="button" onclick="copyWhatsAppList()"
-                  class="px-2.5 py-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  class="px-3 py-2 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
                   title="Copy formatted WhatsApp phone list">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                   <span class="hidden md:inline">WA List</span>
@@ -3800,37 +3882,30 @@
               <!-- Export Group -->
               <div class="inline-flex items-center rounded-xl overflow-hidden border border-slate-200 shadow-2xs">
                 <button type="button" onclick="exportPaymentsPDF()"
-                  class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
                   title="Download Complete Details of All Students as PDF">
                   <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                   <span>Full PDF</span>
                 </button>
                 <button type="button" onclick="exportStudentsExcel()"
-                  class="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  class="px-3 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
                   title="Download Complete Details of All Students as Excel (.xls)">
                   <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                   <span>Excel</span>
                 </button>
                 <button type="button" onclick="exportStudentsCSV()"
-                  class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
                   title="Export Complete Roster to CSV">
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
                   <span>CSV</span>
                 </button>
                 <button type="button" onclick="openDeptCollectionReportModal()"
-                  class="px-2.5 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
+                  class="px-3 py-2 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs flex items-center gap-1 transition cursor-pointer"
                   title="Department-wise Payment Collection Report">
                   <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
                   <span class="hidden lg:inline">Dept Report</span>
                 </button>
               </div>
-
-              <!-- Primary Action: Add Student -->
-              <button type="button" onclick="openManualAddModal()"
-                class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Add Student</span>
-              </button>
             </div>
           </div>
         </div>
@@ -3850,8 +3925,8 @@
           <!-- Mobile Cards -->
           <div id="mobileCardsContainer" class="space-y-3 block md:hidden"></div>
 
-          <!-- Desktop Table -->
-          <div id="tableScrollWrap" class="overflow-x-auto hidden md:block">
+          <!-- Desktop Table (Sticky Column Header) -->
+          <div id="tableScrollWrap" class="overflow-x-auto max-h-[75vh] overflow-y-auto hidden md:block">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr
@@ -7027,10 +7102,17 @@
 
   <!-- FLOATING SOS PILL (Bottom Left - Responsive) -->
   <button type="button" onclick="openEmergencySosModal()" id="floatingSosBtn"
-    class="fixed bottom-4 left-3.5 sm:bottom-6 sm:left-6 z-40 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] sm:text-xs shadow-xl shadow-rose-400/30 flex items-center gap-1.5 sm:gap-2 animate-pulse transition active:scale-95 touch-manipulation cursor-pointer"
+    class="fixed bottom-4 left-3.5 sm:bottom-6 sm:left-6 z-40 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] sm:text-xs shadow-xl shadow-rose-400/30 flex items-center gap-1.5 sm:gap-2 animate-pulse transition active:scale-95 touch-manipulation cursor-pointer no-print"
     title="Emergency Assistance & SOS Dispatch">
     <i data-lucide="alert-octagon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
     <span class="tracking-wide uppercase font-black">Emergency SOS</span>
+  </button>
+
+  <!-- BACK TO TOP FLOATING BUTTON (Bottom Right) -->
+  <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" id="scrollToTopBtn"
+    class="hidden fixed bottom-4 right-3.5 sm:bottom-6 sm:right-6 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 shadow-lg flex items-center justify-center transition active:scale-95 cursor-pointer no-print"
+    title="Scroll back to top">
+    <i data-lucide="arrow-up" class="w-4 h-4"></i>
   </button>
   <div id="masterReportPreviewModal" class="fixed inset-0 z-50 hidden flex flex-col"
     style="background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);">
@@ -46663,7 +46745,30 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       validateUtrInputRealtime
     });
 
+    // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scrollToTopBtn');
+      if (!btn) return;
+      if (window.scrollY > 360) btn.classList.remove('hidden');
+      else btn.classList.add('hidden');
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const openModals = Array.from(document.querySelectorAll('div[id$="Modal"]:not(.hidden)'));
+      if (openModals.length === 0) return;
+      const topModal = openModals[openModals.length - 1];
+      topModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    });
+
     // Final Application Bootstrap
+    (function syncBuiltInReportsBadge() {
+      const b = document.getElementById('subTabBadgeReports');
+      if (b && typeof MASTER_REPORTS_REGISTRY !== 'undefined') {
+        b.textContent = String(MASTER_REPORTS_REGISTRY.length);
+      }
+    })();
     if (document.readyState === 'loading') {
       window.addEventListener('DOMContentLoaded', initApp);
     } else {
