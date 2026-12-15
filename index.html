@@ -7870,10 +7870,10 @@
               </div>
             </div>
 
-            <!-- Coordinator & UPI strip -->
+            <!-- Payee Receiver & UPI strip -->
             <div
               style="background:rgba(39,39,42,0.6); border-radius:10px; padding:7px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; border:1px solid rgba(63,63,70,0.5);">
-              <span style="font-size:10px; color:#a1a1aa;">Coordinator: <strong id="rcptCoordName"
+              <span style="font-size:10px; color:#a1a1aa;">Receiver: <strong id="rcptCoordName"
                   style="color:#f4f4f5;">-</strong></span>
               <span id="rcptUpiId" style="font-family:monospace; font-size:10px; color:#38bdf8;">-</span>
             </div>
@@ -11319,17 +11319,37 @@
             checked for open access)</p>
         </div>
 
-        <!-- UPI Receiver Info -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Receiver Name *</label>
-            <input type="text" id="newTripReceiverName" required placeholder="e.g., Mohd Shemeem KP"
-              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs text-slate-900 font-medium" />
+        <!-- UPI Payment Receiver Info -->
+        <div class="p-3 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Payment Receiver (UPI Account)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Payment Receiver Name *</label>
+              <input type="text" id="newTripReceiverName" required oninput="forceUppercaseInput(this)" placeholder="e.g., MOHD SHEMEEM KP"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-xs text-slate-900 font-bold uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Payment Receiver UPI ID *</label>
+              <input type="text" id="newTripUpiId" required placeholder="e.g., mohdshemeemkp@oksbi"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-xs font-mono text-slate-900 font-bold" />
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Receiver UPI ID *</label>
-            <input type="text" id="newTripUpiId" required placeholder="e.g., mohdshemeemkp@oksbi"
-              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-mono text-slate-900 font-bold" />
+        </div>
+
+        <!-- Separate Trip In-Charge Info -->
+        <div class="p-3 rounded-2xl bg-purple-50/50 border border-purple-200/80 space-y-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-800">Trip In-Charge / Faculty Lead (Separate from Receiver)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge Name *</label>
+              <input type="text" id="newTripInChargeName" required oninput="forceUppercaseInput(this)" placeholder="e.g., PROF. ANAND KUMAR"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-purple-500 focus:outline-none text-xs text-slate-900 font-bold uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge Phone / WhatsApp</label>
+              <input type="tel" id="newTripInChargePhone" inputmode="numeric" placeholder="e.g., 9876543210"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-purple-500 focus:outline-none text-xs font-mono text-slate-900 font-bold" />
+            </div>
           </div>
         </div>
 
@@ -11531,17 +11551,37 @@
           </div>
         </div>
 
-        <!-- Payment Details -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">UPI ID for Payments *</label>
-            <input type="text" id="editTripUpi" required placeholder="e.g., name@oksbi"
-              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-xs text-slate-900 font-mono font-bold" />
+        <!-- Payment Receiver Details -->
+        <div class="p-3 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Payment Receiver (UPI Account)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">UPI ID for Payments *</label>
+              <input type="text" id="editTripUpi" required placeholder="e.g., name@oksbi"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-xs text-slate-900 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Payment Receiver Name *</label>
+              <input type="text" id="editTripReceiver" required oninput="forceUppercaseInput(this)" placeholder="e.g., MOHD SHEMEEM KP"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-xs text-slate-900 font-bold uppercase" />
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Receiver Name *</label>
-            <input type="text" id="editTripReceiver" required placeholder="e.g., Coordinator Name"
-              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-xs text-slate-900 font-medium" />
+        </div>
+
+        <!-- Separate Trip In-Charge Details -->
+        <div class="p-3 rounded-2xl bg-purple-50/50 border border-purple-200/80 space-y-2.5">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-800">Trip In-Charge / Faculty Lead (Separate from Receiver)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge Name *</label>
+              <input type="text" id="editTripInCharge" required oninput="forceUppercaseInput(this)" placeholder="e.g., PROF. ANAND KUMAR"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-purple-500 focus:outline-none text-xs text-slate-900 font-bold uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge Phone / WhatsApp</label>
+              <input type="tel" id="editTripInChargePhone" inputmode="numeric" placeholder="e.g., 9876543210"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-purple-500 focus:outline-none text-xs text-slate-900 font-mono font-bold" />
+            </div>
           </div>
         </div>
 
@@ -11856,43 +11896,57 @@
             </div>
           </div>
 
-          <!-- SECTION 4: Trip In-Charge & Faculty Coordinator Details (Admin Only) -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-purple-50/70 via-white to-indigo-50/50 border border-purple-200/90 space-y-3.5">
+          <!-- SECTION 4: Trip In-Charge & Payment Receiver (Separate Fields) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-purple-50/70 via-white to-emerald-50/40 border border-purple-200/90 space-y-4">
             <div class="flex items-center justify-between border-b border-purple-100 pb-2">
               <div class="flex items-center gap-2">
                 <i data-lucide="user-check" class="w-4 h-4 text-purple-700"></i>
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-950">
-                  Trip In-Charge &amp; Faculty Lead (Admin Only)
+                  Trip In-Charge &amp; Payment Receiver (Independent)
                 </h4>
               </div>
               <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300">
-                Official In-Charge
+                Separate Roles
               </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge / Coordinator Name *</label>
-                <input type="text" id="setInChargeName" required oninput="forceUppercaseInput(this)" placeholder="e.g. MOHD SHEMEEM KP (FACULTY IN-CHARGE)"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-purple-500 text-sm font-bold text-slate-900 uppercase" />
+            <!-- 4A: Trip In-Charge -->
+            <div class="p-3.5 rounded-xl bg-white border border-purple-200/80 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-800">1. Trip In-Charge / Faculty Coordinator</span>
+                <span class="text-[10px] text-slate-400">Shown on Overview, Boarding Pass &amp; Helpline</span>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge Phone / WhatsApp Helpline *</label>
-                <input type="tel" id="setInChargePhone" placeholder="e.g. 9876543210"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-purple-500 text-sm font-bold text-slate-900" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge / Coordinator Name *</label>
+                  <input type="text" id="setInChargeName" required oninput="forceUppercaseInput(this)" placeholder="e.g. PROF. ANAND KUMAR"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 text-sm font-bold text-slate-900 uppercase" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">In-Charge Phone / WhatsApp Helpline</label>
+                  <input type="tel" id="setInChargePhone" inputmode="numeric" placeholder="e.g. 9876543210"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 text-sm font-mono font-bold text-slate-900" />
+                </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Receiver UPI ID (VPA) for Payments *</label>
-                <input type="text" id="setUpiId" required placeholder="e.g. mohdshemeemkp@oksbi"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-emerald-500 text-sm font-mono font-bold text-slate-900" />
+            <!-- 4B: Payment Receiver -->
+            <div class="p-3.5 rounded-xl bg-white border border-emerald-200/80 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">2. Payment Receiver (UPI Account Holder)</span>
+                <span class="text-[10px] text-slate-400">Shown on QR Code, UPI Pay &amp; Receipt</span>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Receiver Account / Display Name *</label>
-                <input type="text" id="setReceiverName" required oninput="forceUppercaseInput(this)" placeholder="e.g. MOHD SHEMEEM KP"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:bg-white focus:border-emerald-500 text-sm font-medium text-slate-900 uppercase" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Receiver UPI ID (VPA) for Payments *</label>
+                  <input type="text" id="setUpiId" required placeholder="e.g. mohdshemeemkp@oksbi"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-sm font-mono font-bold text-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Payment Receiver Display Name *</label>
+                  <input type="text" id="setReceiverName" required oninput="forceUppercaseInput(this)" placeholder="e.g. MOHD SHEMEEM KP"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 text-sm font-bold text-slate-900 uppercase" />
+                </div>
               </div>
             </div>
           </div>
@@ -13740,6 +13794,8 @@
       advanceAmount: 500,
       upiId: 'mohdshemeemkp@oksbi',
       receiverName: 'Mohd Shemeem KP',
+      inChargeName: 'FACULTY IN-CHARGE',
+      inChargePhone: '',
       customLogoUrl: DEFAULT_LOGO_URL,
       category: 'Industrial Tour',
       createdAt: 0
@@ -13796,6 +13852,8 @@
       allowCustomAmount: true,
       upiId: 'mohdshemeemkp@oksbi',
       receiverName: 'Mohd Shemeem KP',
+      inChargeName: 'FACULTY IN-CHARGE',
+      inChargePhone: '',
       adminEmail: 'admin@trippay.com',
       customLogoUrl: DEFAULT_LOGO_URL,
       departments: ['BCA', 'B.Sc Computer Science', 'B.Com', 'BBA', 'BA English', 'B.Sc Psychology'],
@@ -13939,6 +13997,14 @@
       if (s === 'F' || s === 'FEMALE' || s === 'GIRL' || s === 'GIRLS') return 'Female';
       if (s === 'OTHER' || s === 'O') return 'Other';
       return 'Unspecified';
+    }
+
+    function getTripInChargeName(cfg = tripConfig) {
+      return formatUpperName(cfg?.inChargeName || 'TRIP IN-CHARGE', 'TRIP IN-CHARGE');
+    }
+
+    function getTripReceiverName(cfg = tripConfig) {
+      return formatUpperName(cfg?.receiverName || 'MOHD SHEMEEM KP', 'MOHD SHEMEEM KP');
     }
 
     // UTR Normalizer & Duplicate Detection (Feature 35 & 36)
@@ -14285,6 +14351,8 @@
               advanceAmount: Number(meta.advanceAmount) || tripConfig.advanceAmount,
               upiId: meta.upiId || tripConfig.upiId,
               receiverName: meta.receiverName || tripConfig.receiverName,
+              inChargeName: meta.inChargeName || tripConfig.inChargeName || 'FACULTY IN-CHARGE',
+              inChargePhone: meta.inChargePhone || meta.coordinatorPhone || tripConfig.inChargePhone || '',
               customLogoUrl: meta.customLogoUrl || tripConfig.customLogoUrl,
               maxStudentsLimit: meta.maxStudentsLimit !== undefined ? Number(meta.maxStudentsLimit) : (Number(tripConfig.maxStudentsLimit) || 0)
             };
@@ -14816,7 +14884,8 @@
         }
       }
 
-      const activeInCharge = formatUpperName(tripConfig.inChargeName || tripConfig.receiverName || 'TRIP COORDINATOR', 'TRIP COORDINATOR');
+      const activeInCharge = getTripInChargeName(tripConfig);
+      const activeReceiver = getTripReceiverName(tripConfig);
 
       document.getElementById('heroTripTitle').textContent = tripConfig.tripTitle;
       document.getElementById('heroDestination').textContent = tripConfig.destination;
@@ -14828,12 +14897,12 @@
 
       document.getElementById('headerUpiId').textContent = tripConfig.upiId;
       document.getElementById('cardUpiIdText').textContent = tripConfig.upiId;
-      document.getElementById('qrReceiverName').textContent = activeInCharge;
+      document.getElementById('qrReceiverName').textContent = activeReceiver;
 
       const bpCoord = document.getElementById('bpCoordinatorName');
       if (bpCoord) bpCoord.textContent = activeInCharge;
       const rcptCoord = document.getElementById('rcptCoordName');
-      if (rcptCoord) rcptCoord.textContent = activeInCharge;
+      if (rcptCoord) rcptCoord.textContent = activeReceiver;
 
       // Select default preset (advance) if user hasn't typed a custom amount
       const currentInp = document.getElementById('inpAmount');
@@ -14910,10 +14979,10 @@
         const coordName = document.getElementById('userTripCoordinatorName');
         const coordLinks = document.getElementById('userTripCoordinatorContactLinks');
         if (coordName) {
-          coordName.textContent = tripConfig.inChargeName || tripConfig.receiverName || 'Organizer';
+          coordName.textContent = activeInCharge;
         }
         if (coordLinks) {
-          const phone = tripConfig.inChargePhone || tripConfig.coordinatorPhone || tripConfig.receiverPhone || '';
+          const phone = tripConfig.inChargePhone || tripConfig.coordinatorPhone || '';
           if (phone) {
             coordLinks.innerHTML = `
               <a href="tel:${escapeHtml(phone)}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 flex items-center gap-1 shadow-2xs">
@@ -15406,7 +15475,7 @@
       applyLogoAcrossApp();
 
       document.getElementById('bpTripTitle').textContent = tripConfig.tripTitle;
-      document.getElementById('bpCoordinatorName').textContent = tripConfig.receiverName;
+      document.getElementById('bpCoordinatorName').textContent = getTripInChargeName(tripConfig);
       document.getElementById('bpUpiId').textContent = tripConfig.upiId;
       document.getElementById('bpReceiptCode').textContent = student.receiptCode || 'TRP-000000';
 
@@ -17076,7 +17145,7 @@
         `📍 *Route:* College Campus ➔ ${tripConfig.destination}\n` +
         `🎫 *Ticket:* ${st.receiptCode} | *Trip ID:* ${getStudentTripId(st)}\n` +
         `--------------------------------\n` +
-        `Please report to the trip coordinator (*${tripConfig.receiverName}*) immediately or call +91 ${tripConfig.adminPhone || 'Coordinator'}.\n` +
+        `Please report to the trip in-charge (*${getTripInChargeName(tripConfig)}*) immediately or call +91 ${tripConfig.inChargePhone || tripConfig.adminPhone || 'In-Charge'}.\n` +
         `Have your Digital Boarding Pass ready for QR scan.`;
 
       const phone = normalizePhone(st.phone);
@@ -17167,8 +17236,8 @@
             <strong style="font-size:16px; color:#0c4a6e;">${arrivedCount} / ${totalStudents} (${arrivedPct}%)</strong>
           </div>
           <div style="background:#fffbeb; border:1px solid #fde68a; padding:8px 12px; border-radius:8px;">
-            <span style="color:#92400e; font-weight:700; display:block; font-size:9px;">COORDINATOR</span>
-            <strong style="font-size:13px; color:#78350f;">${escapeHtml(tripConfig.receiverName || 'In-Charge')}</strong>
+            <span style="color:#92400e; font-weight:700; display:block; font-size:9px;">TRIP IN-CHARGE</span>
+            <strong style="font-size:13px; color:#78350f;">${escapeHtml(getTripInChargeName(tripConfig))}</strong>
           </div>
         </div>
 
@@ -18108,7 +18177,7 @@
       const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val ?? '-'; };
 
       set('rcptTripTitle', tripConfig.tripTitle);
-      set('rcptCoordName', tripConfig.receiverName);
+      set('rcptCoordName', getTripReceiverName(tripConfig));
       set('rcptUpiId', tripConfig.upiId);
       set('rcptCode', data.receiptCode);
       set('rcptUtr', data.utr || '-');
@@ -21409,7 +21478,7 @@ Thank you!`;
           
           <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
             <div class="space-y-0.5">
-              <p class="font-bold text-slate-800">Trip Coordinator: ${escapeHtml(tripConfig.receiverName || 'Trip In-Charge')}</p>
+              <p class="font-bold text-slate-800">Trip In-Charge: ${escapeHtml(getTripInChargeName(tripConfig))}</p>
               <p class="text-slate-400 text-[10px]">Official Computer-Generated Account Statement • TripPay Verification</p>
             </div>
             <div class="text-center p-2 rounded-xl border border-indigo-200 bg-indigo-50/60 font-mono text-[10px] text-indigo-900">
@@ -23590,7 +23659,7 @@ Thank you!`;
         </table>
 
         <div style="margin-top: 20px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #64748b;">
-          <p style="margin: 0;">Verified by Trip Management Committee • Coordinator: ${escapeHtml(tripConfig.receiverName || 'Trip Coordinator')}</p>
+          <p style="margin: 0;">Verified by Trip Management Committee • In-Charge: ${escapeHtml(getTripInChargeName(tripConfig))}</p>
           <p style="margin: 0; font-family: monospace;">Total Complete Student Records: ${list.length}</p>
         </div>
       `;
@@ -24451,9 +24520,9 @@ Thank you!`;
       if (bannerInp) bannerInp.value = effectiveBanner;
       previewHeroBannerUrl(effectiveBanner);
 
-      const effectiveInCharge = activeTrip.inChargeName || activeTrip.receiverName || tripConfig.inChargeName || tripConfig.receiverName || '';
+      const effectiveInCharge = activeTrip.inChargeName || tripConfig.inChargeName || '';
       const inChargeInp = document.getElementById('setInChargeName');
-      if (inChargeInp) inChargeInp.value = effectiveInCharge;
+      if (inChargeInp) inChargeInp.value = formatUpperName(effectiveInCharge);
 
       const effectiveInChargePhone = activeTrip.inChargePhone || activeTrip.coordinatorPhone || tripConfig.inChargePhone || tripConfig.coordinatorPhone || '';
       const inChargePhoneInp = document.getElementById('setInChargePhone');
@@ -24626,16 +24695,16 @@ Thank you!`;
       }
       const customLogoInput = (document.getElementById('setCustomLogoUrl')?.value || '').trim();
       const heroBannerInput = (document.getElementById('setHeroBannerUrl')?.value || '').trim();
-      const inChargeNameInput = formatUpperName(document.getElementById('setInChargeName')?.value || document.getElementById('setReceiverName')?.value);
+      const inChargeNameInput = formatUpperName(document.getElementById('setInChargeName')?.value);
       const inChargePhoneInput = (document.getElementById('setInChargePhone')?.value || '').trim();
-      const receiverNameInput = formatUpperName(document.getElementById('setReceiverName')?.value || inChargeNameInput);
+      const receiverNameInput = formatUpperName(document.getElementById('setReceiverName')?.value);
       const setCapVal = (document.getElementById('setSeatCapacity')?.value || '').trim();
       const maxStudentsLimit = (setCapVal && !isNaN(Number(setCapVal)) && Number(setCapVal) > 0) ? Number(setCapVal) : 0;
       const registrationDeadline = (document.getElementById('setRegistrationDeadline')?.value || '').trim();
       const updated = {
         customLogoUrl: customLogoInput || DEFAULT_LOGO_URL,
         heroBannerUrl: heroBannerInput,
-        inChargeName: inChargeNameInput || receiverNameInput,
+        inChargeName: inChargeNameInput || tripConfig.inChargeName || 'FACULTY IN-CHARGE',
         inChargePhone: inChargePhoneInput,
         coordinatorPhone: inChargePhoneInput,
         tripTitle: document.getElementById('setTripTitle').value.trim(),
@@ -24646,7 +24715,7 @@ Thank you!`;
         advanceAmount: Number(document.getElementById('setAdvanceAmount').value) || 500,
         maxStudentsLimit,
         upiId: document.getElementById('setUpiId').value.trim(),
-        receiverName: receiverNameInput || inChargeNameInput,
+        receiverName: receiverNameInput || tripConfig.receiverName || 'MOHD SHEMEEM KP',
         adminEmail: document.getElementById('setAdminEmail').value.trim() || 'admin@trippay.com',
         departments: draftDepartments.length > 0 ? draftDepartments : ['General'],
         expenseCategories: draftExpenseCategories.length > 0 ? draftExpenseCategories : ['Transportation', 'Resort / Stay', 'Food & Snacks', 'Misc / Other'],
@@ -24673,6 +24742,9 @@ Thank you!`;
             maxStudentsLimit,
             upiId: updated.upiId,
             receiverName: updated.receiverName,
+            inChargeName: updated.inChargeName,
+            inChargePhone: updated.inChargePhone,
+            coordinatorPhone: updated.inChargePhone,
             customLogoUrl: updated.customLogoUrl,
             departments: updated.departments,
             updatedAt: Date.now()
@@ -25033,6 +25105,8 @@ Thank you!`;
       const maxStudentsInput = document.getElementById('newTripMaxStudents');
       const upiInput = document.getElementById('newTripUpiId');
       const recInput = document.getElementById('newTripReceiverName');
+      const inChargeInput = document.getElementById('newTripInChargeName');
+      const inChargePhoneInput = document.getElementById('newTripInChargePhone');
 
       if (titleInput) titleInput.value = '';
       if (slugInput) {
@@ -25055,7 +25129,9 @@ Thank you!`;
       if (advInput) advInput.value = '500';
       if (maxStudentsInput) maxStudentsInput.value = '';
       if (upiInput) upiInput.value = tripConfig.upiId || 'mohdshemeemkp@oksbi';
-      if (recInput) recInput.value = tripConfig.receiverName || 'Mohd Shemeem KP';
+      if (recInput) recInput.value = formatUpperName(tripConfig.receiverName || 'MOHD SHEMEEM KP');
+      if (inChargeInput) inChargeInput.value = formatUpperName(tripConfig.inChargeName || '');
+      if (inChargePhoneInput) inChargePhoneInput.value = tripConfig.inChargePhone || tripConfig.coordinatorPhone || '';
 
       // Render Department Checklist for New Trip
       const deptContainer = document.getElementById('newTripAllowedDeptsContainer');
@@ -25141,7 +25217,9 @@ Thank you!`;
       const maxStudentsVal = document.getElementById('newTripMaxStudents')?.value;
       const maxStudentsLimit = (maxStudentsVal && !isNaN(Number(maxStudentsVal)) && Number(maxStudentsVal) > 0) ? Number(maxStudentsVal) : 0;
       const upiId = (document.getElementById('newTripUpiId')?.value || '').trim() || tripConfig.upiId || 'mohdshemeemkp@oksbi';
-      const receiverName = (document.getElementById('newTripReceiverName')?.value || '').trim() || tripConfig.receiverName || 'Mohd Shemeem KP';
+      const receiverName = formatUpperName(document.getElementById('newTripReceiverName')?.value) || formatUpperName(tripConfig.receiverName, 'MOHD SHEMEEM KP');
+      const inChargeName = formatUpperName(document.getElementById('newTripInChargeName')?.value) || formatUpperName(tripConfig.inChargeName, 'FACULTY IN-CHARGE');
+      const inChargePhone = (document.getElementById('newTripInChargePhone')?.value || '').trim();
 
       // Department restrictions
       const checkedDepts = [];
@@ -25221,6 +25299,9 @@ Thank you!`;
           allowedDepartments,
           upiId,
           receiverName,
+          inChargeName,
+          inChargePhone,
+          coordinatorPhone: inChargePhone,
           createdBy: creatorEmail,
           assignedAdmins: assignedAdminEmails,
           customLogoUrl: DEFAULT_LOGO_URL,
@@ -25543,7 +25624,11 @@ Thank you!`;
       if (upiInp) upiInp.value = trip.upiId || tripConfig.upiId || 'mohdshemeemkp@oksbi';
 
       const recInp = document.getElementById('editTripReceiver');
-      if (recInp) recInp.value = trip.receiverName || tripConfig.receiverName || 'Mohd Shemeem KP';
+      if (recInp) recInp.value = formatUpperName(trip.receiverName || tripConfig.receiverName || 'MOHD SHEMEEM KP');
+      const icInp = document.getElementById('editTripInCharge');
+      if (icInp) icInp.value = formatUpperName(trip.inChargeName || tripConfig.inChargeName || 'FACULTY IN-CHARGE');
+      const icPhoneInp = document.getElementById('editTripInChargePhone');
+      if (icPhoneInp) icPhoneInp.value = trip.inChargePhone || trip.coordinatorPhone || tripConfig.inChargePhone || '';
 
       // Archive button state in modal
       const isArchived = trip.status === 'Archived' || trip.isArchived === true;
@@ -25632,7 +25717,9 @@ Thank you!`;
       const maxStudentsVal = document.getElementById('editTripMaxStudents')?.value;
       const maxStudentsLimit = (maxStudentsVal && !isNaN(Number(maxStudentsVal)) && Number(maxStudentsVal) > 0) ? Number(maxStudentsVal) : 0;
       const upiId = (document.getElementById('editTripUpi')?.value || '').trim();
-      const receiverName = (document.getElementById('editTripReceiver')?.value || '').trim();
+      const receiverName = formatUpperName(document.getElementById('editTripReceiver')?.value);
+      const inChargeName = formatUpperName(document.getElementById('editTripInCharge')?.value);
+      const inChargePhone = (document.getElementById('editTripInChargePhone')?.value || '').trim();
 
       // Department restrictions
       const checkedDepts = [];
@@ -25681,6 +25768,9 @@ Thank you!`;
           assignedAdmins: assignedAdminEmails,
           upiId,
           receiverName,
+          inChargeName,
+          inChargePhone,
+          coordinatorPhone: inChargePhone,
           updatedAt: Date.now()
         };
 
@@ -46314,6 +46404,8 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       getStudentTripId,
       getTrainScheduleAndLiveStatus,
       getTripIdFromUrl,
+      getTripInChargeName,
+      getTripReceiverName,
       getTripShareUrl,
       getTripStatusBadge,
       getWaitingListPassengersList,
