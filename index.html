@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -1155,6 +1155,12 @@
                     class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-mono font-semibold text-slate-900" />
                 </div>
               </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Home / Permanent Address *</label>
+                <textarea id="inpAddress" rows="2" required placeholder="House / Flat Name, Place / Street, Post / City, District, PIN"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-medium text-slate-900"></textarea>
+              </div>
             </div>
 
             <!-- 4. Transaction & Confirmation -->
@@ -1723,6 +1729,10 @@
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 col-span-2 sm:col-span-1">
               <span class="text-[10px] font-bold uppercase text-slate-400 block">Alternative Phone</span>
               <span id="pDashProfAltPhone" class="font-mono font-bold text-slate-700 mt-0.5 block truncate">-</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 col-span-2 sm:col-span-3 lg:col-span-5">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Home / Permanent Address</span>
+              <span id="pDashProfAddress" class="font-semibold text-slate-800 mt-0.5 block leading-snug">-</span>
             </div>
           </div>
         </div>
@@ -10726,6 +10736,12 @@
           </div>
         </div>
 
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Home / Permanent Address</label>
+          <textarea id="editAddress" rows="2" placeholder="House / Street, City / Post, District, PIN"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900"></textarea>
+        </div>
+
         <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
           <div class="flex items-center justify-between">
             <label class="block text-xs font-extrabold text-emerald-900">Total Amount Paid (₹) *</label>
@@ -10901,6 +10917,12 @@
           <label class="block font-bold text-slate-700 mb-1">Alternative Phone Number</label>
           <input type="tel" id="profEditAltPhone" inputmode="numeric" placeholder="Optional backup mobile"
             class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono font-semibold text-slate-900" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Home / Permanent Address *</label>
+          <textarea id="profEditAddress" rows="2" required placeholder="House / Flat Name, Street, City / Post, District, PIN"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-900"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -17629,6 +17651,7 @@
       const guardianPhone = rawGuardianPhone ? normalizePhone(rawGuardianPhone) : '';
       const rawAltPhone = (document.getElementById('inpAltPhone')?.value || '').trim();
       const altPhone = rawAltPhone ? normalizePhone(rawAltPhone) : '';
+      const address = (document.getElementById('inpAddress')?.value || '').trim();
       const rawAmtVal = document.getElementById('inpAmount')?.value;
       const amountPaid = (rawAmtVal !== '' && rawAmtVal !== null && !isNaN(Number(rawAmtVal))) ? Math.max(0, Number(rawAmtVal)) : (Number(tripConfig.advanceAmount) || 500);
       const targetTripFee = Number(tripConfig.tripAmount) || 1500;
@@ -17759,6 +17782,7 @@
             ...(guardianName ? { guardianName } : {}),
             ...(guardianPhone ? { guardianPhone } : {}),
             ...(altPhone ? { altPhone } : {}),
+            ...(address ? { address } : {}),
             amountPaid: updatedTotalPaid,
             paymentApp: `${existingRecord.paymentApp || ''} & ${paymentApp}`,
             utr: utr || existingRecord.utr || '',
@@ -17816,6 +17840,7 @@
             guardianName,
             guardianPhone,
             altPhone,
+            address,
             amountPaid,
             paymentApp,
             utr: utr || '',
@@ -18654,6 +18679,7 @@
       setProf('pDashProfGuardianName', loggedInParticipant.guardianName, 'Not set');
       setProf('pDashProfGuardianPhone', loggedInParticipant.guardianPhone, 'Not set');
       setProf('pDashProfAltPhone', loggedInParticipant.altPhone, 'Not set');
+      setProf('pDashProfAddress', loggedInParticipant.address, 'Not set');
 
       lucide.createIcons();
     }
@@ -18672,6 +18698,7 @@
       document.getElementById('profEditGuardianName').value = st.guardianName || '';
       document.getElementById('profEditGuardianPhone').value = st.guardianPhone || '';
       document.getElementById('profEditAltPhone').value = st.altPhone || '';
+      if (document.getElementById('profEditAddress')) document.getElementById('profEditAddress').value = st.address || '';
 
       const modal = document.getElementById('participantProfileModal');
       if (modal) {
@@ -18707,6 +18734,7 @@
         const guardianPhone = rawGPhone ? normalizePhone(rawGPhone) : '';
         const rawAlt = (document.getElementById('profEditAltPhone').value || '').trim();
         const altPhone = rawAlt ? normalizePhone(rawAlt) : '';
+        const address = (document.getElementById('profEditAddress')?.value || '').trim();
 
         if (!studentName) {
           showToast('Full name is required.', 'error');
@@ -18722,6 +18750,7 @@
           guardianName,
           guardianPhone,
           altPhone,
+          address,
           updatedAt: Date.now()
         };
 
@@ -19629,7 +19658,8 @@
           (p.gender || '').toLowerCase().includes(query) ||
           (p.guardianName || '').toLowerCase().includes(query) ||
           (p.guardianPhone || '').includes(query) ||
-          (p.altPhone || '').includes(query);
+          (p.altPhone || '').includes(query) ||
+          (p.address || '').toLowerCase().includes(query);
 
         return matchPill && matchStatus && matchDept && matchSearch;
       });
@@ -19756,6 +19786,12 @@
                   <i data-lucide="shield-check" class="w-3 h-3 text-indigo-500 shrink-0"></i>
                   <span class="font-semibold">${escapeHtml(s.guardianName || 'Guardian')}</span>
                   ${s.guardianPhone ? `<span class="font-mono text-slate-500">(${escapeHtml(s.guardianPhone)})</span>` : ''}
+                </div>
+              ` : ''}
+              ${s.address ? `
+                <div class="text-[10px] text-slate-500 flex items-start gap-1 max-w-[230px]" title="${escapeHtml(s.address)}">
+                  <i data-lucide="map-pin" class="w-3 h-3 text-slate-400 shrink-0 mt-0.5"></i>
+                  <span class="truncate">${escapeHtml(s.address)}</span>
                 </div>
               ` : ''}
             </div>
@@ -19935,6 +19971,10 @@
               <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block">Guardian Details</span>
               <span class="font-bold text-slate-800 truncate block">${escapeHtml(s.guardianName || 'Not set')}</span>
               ${s.guardianPhone ? `<span class="text-[10px] font-mono text-indigo-700 font-bold block">${escapeHtml(s.guardianPhone)}</span>` : ''}
+            </div>
+            <div class="col-span-2 bg-white rounded-xl p-2 border border-slate-200/70">
+              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block">Home / Permanent Address</span>
+              <span class="font-semibold text-slate-700 text-[11px] block break-words">${escapeHtml(s.address || 'Not set')}</span>
             </div>
             <div class="bg-white rounded-xl p-2 border border-slate-200/70">
               <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 block">Pass &amp; Method</span>
@@ -23391,7 +23431,8 @@ Thank you!`;
           (p.gender || '').toLowerCase().includes(query) ||
           (p.guardianName || '').toLowerCase().includes(query) ||
           (p.guardianPhone || '').includes(query) ||
-          (p.altPhone || '').includes(query);
+          (p.altPhone || '').includes(query) ||
+          (p.address || '').toLowerCase().includes(query);
 
         return matchPill && matchStatus && matchDept && matchSearch;
       });
@@ -23530,6 +23571,7 @@ Thank you!`;
                   <td style="padding: 6px 8px; border: 1px solid #e2e8f0; color: #334155;">
                     <div style="font-weight: 600;">${escapeHtml(p.guardianName || '-')}</div>
                     ${p.guardianPhone ? `<div style="font-family: monospace; font-size: 9.5px; color: #4338ca;">${escapeHtml(p.guardianPhone)}</div>` : ''}
+                    ${p.address ? `<div style="font-size: 8.5px; color: #475569; margin-top: 2px;">${escapeHtml(p.address)}</div>` : ''}
                   </td>
                   <td style="padding: 6px 8px; border: 1px solid #e2e8f0; text-align: right;">
                     <div style="font-weight: 700; color: #047857;">${formatINR(summary.netPaid)}</div>
@@ -23635,7 +23677,7 @@ Thank you!`;
 
       const headers = [
         'Sl No', 'Trip ID', 'Receipt Code', 'Full Name', 'Age', 'Gender', 'Class', 'Department',
-        'Phone Number', 'Alternative Phone', 'Blood Group', 'Guardian Name', 'Guardian Phone Number',
+        'Phone Number', 'Alternative Phone', 'Blood Group', 'Guardian Name', 'Guardian Phone Number', 'Address',
         'Total Fee (INR)', 'Net Paid (INR)', 'Balance Due (INR)', 'Refunded (INR)', 'Status',
         'Payment App', 'UTR / Reference', 'Access Code', 'Boarded', 'Boarded Time',
         'Train Onward', 'Train Return', 'Hotel Room', 'Remarks', 'Registered At'
@@ -23665,6 +23707,7 @@ Thank you!`;
           ${textCell(p.bloodGroup || '')}
           ${textCell(p.guardianName || '')}
           ${textCell(p.guardianPhone || '')}
+          ${textCell(p.address || '')}
           ${numCell(sum.totalFee)}
           ${numCell(sum.netPaid)}
           ${numCell(sum.balanceDue)}
@@ -23719,7 +23762,7 @@ Thank you!`;
       const escCsv = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
       const headers = [
         'Sl No', 'Trip ID', 'Receipt Code', 'Full Name', 'Age', 'Gender', 'Class', 'Department',
-        'Phone Number', 'Alternative Phone', 'Blood Group', 'Guardian Name', 'Guardian Phone Number',
+        'Phone Number', 'Alternative Phone', 'Blood Group', 'Guardian Name', 'Guardian Phone Number', 'Address',
         'Total Fee', 'Net Paid', 'Balance Due', 'Refunded', 'Status', 'Payment App', 'UTR',
         'Access Code', 'Boarded', 'Boarded Time', 'Train Onward', 'Train Return', 'Hotel Room', 'Remarks', 'Registered At'
       ];
@@ -23745,6 +23788,7 @@ Thank you!`;
           escCsv(p.bloodGroup || ''),
           escCsv(p.guardianName || ''),
           escCsv(p.guardianPhone || ''),
+          escCsv(p.address || ''),
           sum.totalFee,
           sum.netPaid,
           sum.balanceDue,
@@ -23785,6 +23829,7 @@ Thank you!`;
       if (document.getElementById('editGuardianName')) document.getElementById('editGuardianName').value = '';
       if (document.getElementById('editGuardianPhone')) document.getElementById('editGuardianPhone').value = '';
       if (document.getElementById('editAltPhone')) document.getElementById('editAltPhone').value = '';
+      if (document.getElementById('editAddress')) document.getElementById('editAddress').value = '';
       document.getElementById('editAmountPaid').value = tripConfig.tripAmount;
       document.getElementById('editApp').value = 'Google Pay';
       document.getElementById('editStatus').value = 'Verified';
@@ -23987,6 +24032,13 @@ Thank you!`;
                     ${s.altPhone ? `<button type="button" onclick="copyText('${escapeHtml(s.altPhone)}', 'Alternative phone copied!')" class="text-slate-400 hover:text-slate-700 cursor-pointer" title="Copy Alternative Phone"><i data-lucide="copy" class="w-3 h-3"></i></button>` : ''}
                   </div>
                 </div>
+                <div class="col-span-2">
+                  <span class="text-[10px] text-slate-400 font-bold block">Home / Permanent Address</span>
+                  <div class="flex items-start gap-1.5 justify-between">
+                    <span class="font-semibold text-slate-700 leading-snug break-words">${escapeHtml(s.address || 'Not Provided')}</span>
+                    ${s.address ? `<button type="button" onclick="copyText('${escapeHtml(String(s.address).replace(/[\r\n]+/g, ', ').replace(/\\/g, '\\\\').replace(/'/g, "\\'"))}', 'Address copied!')" class="text-slate-400 hover:text-slate-700 cursor-pointer shrink-0 mt-0.5" title="Copy Address"><i data-lucide="copy" class="w-3 h-3"></i></button>` : ''}
+                  </div>
+                </div>
                 <div class="col-span-2 flex items-center gap-2 pt-1 flex-wrap">
                   <a href="tel:${escapeHtml(normalizePhone(s.phone))}" class="flex-1 min-w-[110px] py-1.5 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-[11px] flex items-center justify-center gap-1 transition">
                     <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-600"></i> Call Student
@@ -24183,6 +24235,7 @@ Thank you!`;
       if (document.getElementById('editGuardianName')) document.getElementById('editGuardianName').value = st.guardianName || '';
       if (document.getElementById('editGuardianPhone')) document.getElementById('editGuardianPhone').value = st.guardianPhone || '';
       if (document.getElementById('editAltPhone')) document.getElementById('editAltPhone').value = st.altPhone || '';
+      if (document.getElementById('editAddress')) document.getElementById('editAddress').value = st.address || '';
       const currentPaid = (sum.netPaid !== undefined && sum.netPaid !== null) ? sum.netPaid : (Number(st.amountPaid) || 0);
       document.getElementById('editAmountPaid').value = currentPaid;
       const editAppSelect = document.getElementById('editApp');
@@ -24260,6 +24313,7 @@ Thank you!`;
       const newGuardianPhone = rawGuardianPhone ? normalizePhone(rawGuardianPhone) : '';
       const rawAltPhone = (document.getElementById('editAltPhone')?.value || '').trim();
       const newAltPhone = rawAltPhone ? normalizePhone(rawAltPhone) : '';
+      const newAddress = (document.getElementById('editAddress')?.value || '').trim();
       const newDue = Math.max(0, totalFee - newAmount);
       const now = Date.now();
       const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -24320,6 +24374,7 @@ Thank you!`;
         guardianName: newGuardianName,
         guardianPhone: newGuardianPhone,
         altPhone: newAltPhone,
+        address: newAddress,
         amountPaid: newAmount,
         balanceDue: newDue,
         paymentApp: newApp,
@@ -37814,7 +37869,7 @@ Guidelines:
         color: 'teal',
         hasDeptSelector: true,
         hasGenderSelector: true,
-        desc: 'Pure personal safety directory: Name, Age, Class, Gender, Contact & Alt Phone, Blood Group, and Guardian details with zero fee or cash columns.',
+        desc: 'Pure personal safety directory: Name, Age, Class, Gender, Contact & Alt Phone, Blood Group, Guardian details, and Address with zero fee or cash columns.',
         getStatsText: (students) => {
           const withBlood = students.filter(p => (p.bloodGroup || '').trim()).length;
           const withGuard = students.filter(p => (p.guardianName || p.guardianPhone || '').trim()).length;
@@ -39144,7 +39199,8 @@ Guidelines:
           'Contact Phone',
           'Alternative Phone',
           'Guardian Name',
-          'Guardian Phone'
+          'Guardian Phone',
+          'Address'
         ];
         const rows = filtered.map((p, idx) => {
           const gLabel = normalizeStudentGender(p.gender);
@@ -39161,7 +39217,8 @@ Guidelines:
             p.phone || 'N/A',
             p.altPhone || '-',
             formatUpperName(p.guardianName, '-'),
-            p.guardianPhone || '-'
+            p.guardianPhone || '-',
+            p.address || '-'
           ];
         });
 
@@ -46780,4 +46837,4 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
   </script>
 </body>
 
-</html>
+</html> 
