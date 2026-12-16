@@ -3151,6 +3151,46 @@
           </div>
         </div>
 
+        <!-- PROFILE COMPLETION ANALYTICS & QUICK FILTER CARDS -->
+        <div class="expressive-card border border-purple-200/80 bg-white rounded-3xl p-5 space-y-3.5 shadow-2xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-display font-extrabold text-slate-900 text-base">Personal Profile Completion Breakdown</h3>
+                <span id="kpiAnalyticsProfileAvgBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-800 border border-purple-200">0% Avg</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Click any tier below to open Students filtered by that completion level</p>
+            </div>
+            <button type="button" onclick="jumpToStudentsProfileFilter('incomplete')"
+              class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer self-start sm:self-auto">
+              <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+              <span>View Incomplete Profiles</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div onclick="jumpToStudentsProfileFilter('complete')" class="rounded-2xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 p-3.5 cursor-pointer transition">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">100% Complete</p>
+              <p id="kpiAnalyticsProfileComplete" class="font-display text-2xl font-extrabold text-emerald-950 mt-0.5">0</p>
+              <p class="text-[10px] text-emerald-700 font-semibold">Click to filter</p>
+            </div>
+            <div onclick="jumpToStudentsProfileFilter('almost')" class="rounded-2xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 p-3.5 cursor-pointer transition">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">Almost Done (75%–99%)</p>
+              <p id="kpiAnalyticsProfileAlmost" class="font-display text-2xl font-extrabold text-indigo-950 mt-0.5">0</p>
+              <p class="text-[10px] text-indigo-700 font-semibold">Click to filter</p>
+            </div>
+            <div onclick="jumpToStudentsProfileFilter('partial')" class="rounded-2xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100/70 p-3.5 cursor-pointer transition">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Partial (45%–74%)</p>
+              <p id="kpiAnalyticsProfilePartial" class="font-display text-2xl font-extrabold text-amber-950 mt-0.5">0</p>
+              <p class="text-[10px] text-amber-700 font-semibold">Click to filter</p>
+            </div>
+            <div onclick="jumpToStudentsProfileFilter('needs_info')" class="rounded-2xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/70 p-3.5 cursor-pointer transition">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-800">Needs Info (&lt;45%)</p>
+              <p id="kpiAnalyticsProfileNeedsInfo" class="font-display text-2xl font-extrabold text-rose-950 mt-0.5">0</p>
+              <p class="text-[10px] text-rose-700 font-semibold">Click to filter</p>
+            </div>
+          </div>
+        </div>
+
         <!-- SECTION 1: EXECUTIVE KPI SUMMARY CARDS (Features 110-120) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
           <!-- Card 1: Total Registered Students (Feature 110) -->
@@ -4123,6 +4163,11 @@
                   title="Group by Attendance / Boarding">
                   Boarding
                 </button>
+                <button type="button" id="btnSep-profile" onclick="setStudentSeparationMode('profile')"
+                  class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 font-bold cursor-pointer"
+                  title="Group by Profile Completion Tier">
+                  Profile
+                </button>
               </div>
             </div>
 
@@ -4221,7 +4266,14 @@
                 No Address (<span id="profPillCountNoAddress">0</span>)
               </button>
             </div>
-            <span id="profFilterActiveBadge" class="hidden text-[10px] font-extrabold text-purple-800 bg-purple-100 border border-purple-200 px-2.5 py-1 rounded-lg"></span>
+            <div class="flex items-center gap-1.5">
+              <span id="profFilterActiveBadge" class="hidden text-[10px] font-extrabold text-purple-800 bg-purple-100 border border-purple-200 px-2.5 py-1 rounded-lg"></span>
+              <button type="button" id="profFilterClearBtn" onclick="setProfileFilterPill('All')"
+                class="hidden px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-extrabold transition cursor-pointer"
+                title="Reset Profile Completion Filter">
+                Clear
+              </button>
+            </div>
           </div>
         </div>
 
@@ -4487,6 +4539,24 @@
                 <option value="all">All Students</option>
                 <option value="present">Present Only ✅</option>
                 <option value="absent">Absent / Missing ⚠️</option>
+              </select>
+            </div>
+
+            <!-- Profile Completion Filter -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label for="attendanceProfileFilter" class="font-bold text-purple-700 text-[11px] shrink-0">Profile:</label>
+              <select id="attendanceProfileFilter" onchange="renderCheckinRoster()"
+                class="px-3 py-2 rounded-xl bg-purple-50/70 border border-purple-200 text-xs font-bold text-purple-900 focus:outline-none">
+                <option value="All">All Profiles</option>
+                <option value="complete">100% Complete</option>
+                <option value="incomplete">Incomplete (&lt;100%)</option>
+                <option value="almost">Almost Done (75%–99%)</option>
+                <option value="partial">Partial (45%–74%)</option>
+                <option value="needs_info">Needs Info (&lt;45%)</option>
+                <option value="missing_blood">Missing Blood Group</option>
+                <option value="missing_guardian">Missing Guardian Details</option>
+                <option value="missing_address">Missing Address</option>
+                <option value="missing_class">Missing Class</option>
               </select>
             </div>
           </div>
@@ -6672,6 +6742,22 @@
                   <option value="Verified">Verified Only</option>
                   <option value="Pending Verification">Pending Verification</option>
                   <option value="due">With Pending Due</option>
+                </select>
+
+                <!-- Profile Completion Filter Dropdown -->
+                <select id="bossPaymentProfileFilter" onchange="renderBossGlobalPayments()"
+                  class="px-3 py-2 rounded-xl bg-purple-50/70 border border-purple-200 text-xs font-bold text-purple-900 focus:outline-none focus:border-purple-500"
+                  title="Filter by Personal Profile Completion">
+                  <option value="All">All Profiles</option>
+                  <option value="complete">Profile: 100% Complete</option>
+                  <option value="incomplete">Profile: Incomplete (&lt;100%)</option>
+                  <option value="almost">Almost Done (75%–99%)</option>
+                  <option value="partial">Partial (45%–74%)</option>
+                  <option value="needs_info">Needs Info (&lt;45%)</option>
+                  <option value="missing_blood">Missing Blood Group</option>
+                  <option value="missing_guardian">Missing Guardian Details</option>
+                  <option value="missing_address">Missing Address</option>
+                  <option value="missing_class">Missing Class</option>
                 </select>
 
                 <button type="button" onclick="exportBossMasterPaymentsPDF()"
@@ -17498,6 +17584,7 @@
       const q = (searchInput?.value || '').toLowerCase().trim();
       const coachF = document.getElementById('attendanceCoachFilter')?.value || 'all';
       const statusF = document.getElementById('attendanceStatusFilter')?.value || 'all';
+      const profileF = document.getElementById('attendanceProfileFilter')?.value || 'All';
       const sessionView = window.activeAttendanceSessionView || 'boarding';
 
       return payments.filter(p => {
@@ -17509,6 +17596,9 @@
         const isPresent = (sessionView === 'arrival') ? Boolean(p.arrived) : Boolean(p.boarded);
         if (statusF === 'present' && !isPresent) return false;
         if (statusF === 'absent' && isPresent) return false;
+
+        // Profile completion filter
+        if (!matchesProfileCompletionFilter(p, profileF)) return false;
 
         // Search query
         if (q) {
@@ -17667,6 +17757,7 @@
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-bold text-slate-900 text-sm">${escapeHtml(p.studentName)}</span>
                     <span class="font-mono text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-50 border border-indigo-200 text-indigo-700">${escapeHtml(stTripId)}</span>
+                    ${(() => { const c = getStudentProfileCompletion(p); return `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded border ${c.badgeClass}">${c.pct}% Profile</span>`; })()}
                     ${isDeactivated ? '<span class="bg-rose-100 text-rose-700 font-extrabold text-[9px] px-1.5 py-0.2 rounded">⛔ Suspended</span>' : ''}
                   </div>
                   <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.department)} • +91 ${escapeHtml(p.phone)}</p>
@@ -20506,12 +20597,15 @@
         btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${isActive ? pillStyles[key].active : pillStyles[key].idle}`;
       });
       const badge = document.getElementById('profFilterActiveBadge');
+      const clearBtn = document.getElementById('profFilterClearBtn');
       if (badge) {
         if (m && m !== 'All') {
           badge.classList.remove('hidden');
           badge.textContent = `Showing: ${getProfileCompletionFilterLabel(m)}`;
+          if (clearBtn) clearBtn.classList.remove('hidden');
         } else {
           badge.classList.add('hidden');
+          if (clearBtn) clearBtn.classList.add('hidden');
         }
       }
     }
@@ -20523,6 +20617,11 @@
       if (sel) sel.value = next;
       syncProfileFilterPillsUI(next);
       renderDashboard();
+    }
+
+    function jumpToStudentsProfileFilter(mode) {
+      if (typeof switchManagerSubTab === 'function') switchManagerSubTab('students');
+      setProfileFilterPill(mode || 'All');
     }
 
     function filterByIncompleteProfiles() {
@@ -20699,7 +20798,7 @@
 
     function setStudentSeparationMode(mode) {
       activeStudentSeparationMode = mode;
-      ['none', 'status', 'dept', 'boarding'].forEach(m => {
+      ['none', 'status', 'dept', 'boarding', 'profile'].forEach(m => {
         const btn = document.getElementById(`btnSep-${m}`);
         if (btn) {
           if (m === mode) {
@@ -21133,6 +21232,18 @@
           { key: 'arrived', title: '📍 Safe Arrival at Resort', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300', students: arrived },
           { key: 'waiting', title: '⏳ Verified - Awaiting Boarding', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300', students: waiting },
           { key: 'other', title: '📋 Unverified / Pending Attendance', badgeClass: 'bg-slate-100 text-slate-800 border-slate-300', students: pendingBoarding }
+        ].filter(g => g.students.length > 0);
+      } else if (activeStudentSeparationMode === 'profile') {
+        const complete = filtered.filter(s => getStudentProfileCompletion(s).pct >= 100);
+        const almost = filtered.filter(s => { const p = getStudentProfileCompletion(s).pct; return p >= 75 && p < 100; });
+        const partial = filtered.filter(s => { const p = getStudentProfileCompletion(s).pct; return p >= 45 && p < 75; });
+        const needsInfo = filtered.filter(s => getStudentProfileCompletion(s).pct < 45);
+
+        groups = [
+          { key: 'prof_complete', title: '🟢 100% Complete Profiles', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300', students: complete },
+          { key: 'prof_almost', title: '🔵 Almost Done Profiles (75%–99%)', badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-300', students: almost },
+          { key: 'prof_partial', title: '🟡 Partial Profiles (45%–74%)', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300', students: partial },
+          { key: 'prof_needs', title: '🔴 Needs Info Profiles (<45%)', badgeClass: 'bg-rose-100 text-rose-800 border-rose-300', students: needsInfo }
         ].filter(g => g.students.length > 0);
       }
 
@@ -28298,6 +28409,7 @@ Thank you!`;
 
       const tripFilterEl = document.getElementById('bossPaymentTripFilter');
       const statusFilterEl = document.getElementById('bossPaymentStatusFilter');
+      const profileFilterEl = document.getElementById('bossPaymentProfileFilter');
       const searchEl = document.getElementById('bossPaymentSearchInput');
 
       // Populate trip filter options if not yet populated or if trip count changed
@@ -28318,6 +28430,7 @@ Thank you!`;
 
       const tripFilter = tripFilterEl?.value || 'all';
       const statusFilter = statusFilterEl?.value || 'all';
+      const profileFilter = profileFilterEl?.value || 'All';
       const query = (searchEl?.value || '').toLowerCase().trim();
 
       // Trip Title lookup map
@@ -28329,6 +28442,7 @@ Thank you!`;
         const pTripId = p.tripId || 'default';
         const matchTrip = tripFilter === 'all' || pTripId === tripFilter;
         const matchStatus = statusFilter === 'all' || p.status === statusFilter;
+        const matchProfile = matchesProfileCompletionFilter(p, profileFilter);
 
         const pTripTitle = (tripTitleMap.get(pTripId) || '').toLowerCase();
         const matchQuery = !query ||
@@ -28343,7 +28457,7 @@ Thank you!`;
           pTripTitle.includes(query) ||
           pTripId.toLowerCase().includes(query);
 
-        return matchTrip && matchStatus && matchQuery;
+        return matchTrip && matchStatus && matchProfile && matchQuery;
       });
 
       filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -28370,7 +28484,10 @@ Thank you!`;
           <tr class="hover:bg-purple-50/20 transition-colors">
             <td class="py-3 px-3.5 font-mono text-xs text-slate-400 font-semibold">${idx + 1}</td>
             <td class="py-3 px-3.5">
-              <div class="font-bold text-slate-900">${escapeHtml(p.studentName || 'Student')}</div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-900">${escapeHtml(p.studentName || 'Student')}</span>
+                ${(() => { const c = getStudentProfileCompletion(p); return `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded border ${c.badgeClass}">${c.pct}% Profile</span>`; })()}
+              </div>
               <div class="text-[11px] text-slate-400 font-mono">${escapeHtml(p.rollNumber || 'No Roll')} • ${escapeHtml(p.department || 'N/A')}</div>
             </td>
             <td class="py-3 px-3.5">
@@ -28453,6 +28570,7 @@ Thank you!`;
       }
       const tripFilterEl = document.getElementById('bossPaymentTripFilter');
       const statusFilterEl = document.getElementById('bossPaymentStatusFilter');
+      const profileFilterEl = document.getElementById('bossPaymentProfileFilter');
       const searchEl = document.getElementById('bossPaymentSearchInput');
 
       const tripFilter = tripFilterEl?.value || 'all';
@@ -37600,6 +37718,16 @@ Guidelines:
       const elOtherGSub = document.getElementById('kpiAnalyticsOtherGenderSubtext');
       if (elOtherGSub) elOtherGSub.textContent = otherGenderCount > 0 ? 'Profile gender pending or Other' : 'All students specified Boy/Girl';
 
+      // Profile Completion Analytics Breakdown (dept-filtered scope)
+      const profComps = studentList.map(p => getStudentProfileCompletion(p).pct);
+      const profAvgPct = profComps.length > 0 ? Math.round(profComps.reduce((a, b) => a + b, 0) / profComps.length) : 0;
+      const setAna = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setAna('kpiAnalyticsProfileAvgBadge', `${profAvgPct}% Avg`);
+      setAna('kpiAnalyticsProfileComplete', profComps.filter(pct => pct >= 100).length);
+      setAna('kpiAnalyticsProfileAlmost', profComps.filter(pct => pct >= 75 && pct < 100).length);
+      setAna('kpiAnalyticsProfilePartial', profComps.filter(pct => pct >= 45 && pct < 75).length);
+      setAna('kpiAnalyticsProfileNeedsInfo', profComps.filter(pct => pct < 45).length);
+
       // Feature 111: Total Trips
       const totalTripsCount = allTrips.length;
       const activeTripsCount = allTrips.filter(t => (t.status || 'Active') === 'Active' && !t.isArchived).length;
@@ -38857,6 +38985,7 @@ Guidelines:
         icon: 'layers',
         color: 'emerald',
         hasDeptSelector: true,
+        hasProfileCompletionSelector: true,
         desc: 'Generate full student roster and fee summary grouped by department or filtered to a single academic department.',
         getStatsText: (students) => {
           const depts = new Set(students.map(p => (p.department || 'General').trim()));
@@ -38871,6 +39000,7 @@ Guidelines:
         icon: 'user-check',
         color: 'pink',
         hasGenderSelector: true,
+        hasProfileCompletionSelector: true,
         desc: 'Separated Boys and Girls student directory with department, guardian contact, payment clearance, and boarding status.',
         getStatsText: (students) => {
           const boys = students.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
@@ -38887,6 +39017,7 @@ Guidelines:
         color: 'purple',
         hasDeptSelector: true,
         hasGenderSelector: true,
+        hasProfileCompletionSelector: true,
         desc: 'Cross-tabulated Department × Gender summary matrix plus separated Boys & Girls student lists per department.',
         getStatsText: (students) => {
           const depts = new Set(students.map(p => (p.department || 'General').trim())).size;
@@ -39890,17 +40021,24 @@ Guidelines:
       // 11. Feature 135: Department-Wise Student Roster Report
       if (reportType === 'dept_wise') {
         const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_dept_wise')?.value || 'all';
-        const deptNames = Array.from(new Set(studentList.map(p => (p.department || 'General').trim()))).sort();
+        const profileChoice = customOpts.profile || document.getElementById('reportSelectProfile_dept_wise')?.value || 'All';
+        const deptBaseList = (profileChoice && profileChoice !== 'All' && profileChoice !== 'all')
+          ? studentList.filter(p => matchesProfileCompletionFilter(p, profileChoice))
+          : studentList;
+        const profSuffix = (profileChoice && profileChoice !== 'All' && profileChoice !== 'all')
+          ? ` • Profile: ${getProfileCompletionFilterLabel(profileChoice)}`
+          : '';
+        const deptNames = Array.from(new Set(deptBaseList.map(p => (p.department || 'General').trim()))).sort();
 
         if (deptChoice !== 'all') {
-          const filtered = studentList.filter(p => (p.department || 'General').trim() === deptChoice);
+          const filtered = deptBaseList.filter(p => (p.department || 'General').trim() === deptChoice);
           const boys = filtered.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
           const girls = filtered.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
           const totalColl = filtered.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
           return {
             id: 'dept_wise',
             title: `DEPARTMENT-WISE REPORT — ${deptChoice.toUpperCase()}`,
-            subtitle: `Complete Student Roster & Payment Audit for ${deptChoice}`,
+            subtitle: `Complete Student Roster & Payment Audit for ${deptChoice}${profSuffix}`,
             meta: baseMeta,
             kpis: [
               { label: 'Department Students', value: filtered.length },
@@ -39913,11 +40051,11 @@ Guidelines:
           };
         }
 
-        const totalColl = studentList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
-        const totalDues = studentList.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+        const totalColl = deptBaseList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const totalDues = deptBaseList.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
         const summaryHeaders = ['Sl No', 'Department', 'Total Students', 'Boys', 'Girls', 'Other/N/A', 'Verified', 'Collected (₹)', 'Dues (₹)', 'Boarded'];
         const summaryRows = deptNames.map((dName, idx) => {
-          const list = studentList.filter(p => (p.department || 'General').trim() === dName);
+          const list = deptBaseList.filter(p => (p.department || 'General').trim() === dName);
           const boys = list.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
           const girls = list.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
           const other = list.length - boys - girls;
@@ -39929,13 +40067,13 @@ Guidelines:
         });
 
         const deptSections = deptNames.map(dName => {
-          const list = studentList.filter(p => (p.department || 'General').trim() === dName);
+          const list = deptBaseList.filter(p => (p.department || 'General').trim() === dName);
           const boys = list.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
           const girls = list.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
           const coll = list.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
           return {
             title: `DEPARTMENT: ${dName.toUpperCase()}`,
-            subtitle: `${list.length} Students (${boys} Boys, ${girls} Girls)`,
+            subtitle: `${list.length} Students (${boys} Boys, ${girls} Girls)${profSuffix}`,
             badge: dName.toUpperCase(),
             badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
             kpis: [
@@ -39952,11 +40090,11 @@ Guidelines:
         return {
           id: 'dept_wise',
           title: 'DEPARTMENT-WISE CONSOLIDATED STUDENT REPORT',
-          subtitle: 'Department Summary & Segmented Academic Department Rosters',
+          subtitle: `Department Summary & Segmented Academic Department Rosters${profSuffix}`,
           meta: baseMeta,
           kpis: [
             { label: 'Departments', value: deptNames.length },
-            { label: 'Total Students', value: studentList.length },
+            { label: 'Total Students', value: deptBaseList.length },
             { label: 'Total Collected', value: formatINR(totalColl) },
             { label: 'Pending Dues', value: formatINR(totalDues) }
           ],
@@ -39977,9 +40115,13 @@ Guidelines:
       // 12. Feature 136: Gender-Wise Student Report (Boys & Girls)
       if (reportType === 'gender_wise') {
         const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_gender_wise')?.value || 'both';
-        const boysList = studentList.filter(p => normalizeStudentGender(p.gender) === 'Male');
-        const girlsList = studentList.filter(p => normalizeStudentGender(p.gender) === 'Female');
-        const otherList = studentList.filter(p => {
+        const profileChoice = customOpts.profile || document.getElementById('reportSelectProfile_gender_wise')?.value || 'All';
+        const genderBaseList = (profileChoice && profileChoice !== 'All' && profileChoice !== 'all')
+          ? studentList.filter(p => matchesProfileCompletionFilter(p, profileChoice))
+          : studentList;
+        const boysList = genderBaseList.filter(p => normalizeStudentGender(p.gender) === 'Male');
+        const girlsList = genderBaseList.filter(p => normalizeStudentGender(p.gender) === 'Female');
+        const otherList = genderBaseList.filter(p => {
           const g = normalizeStudentGender(p.gender);
           return g !== 'Male' && g !== 'Female';
         });
@@ -39993,7 +40135,7 @@ Guidelines:
           return {
             id: 'gender_wise',
             title: `GENDER-WISE STUDENT REPORT — ${label}`,
-            subtitle: `Filtered Student Directory & Clearance Ledger for ${label}`,
+            subtitle: `Filtered Student Directory & Clearance Ledger for ${label}${profileChoice && profileChoice !== 'All' ? ' • Profile: ' + getProfileCompletionFilterLabel(profileChoice) : ''}`,
             meta: baseMeta,
             kpis: [
               { label: `Total ${genderChoice === 'Male' ? 'Boys' : (genderChoice === 'Female' ? 'Girls' : 'Other')}`, value: targetList.length },
@@ -40006,7 +40148,7 @@ Guidelines:
           };
         }
 
-        const totalColl = studentList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const totalColl = genderBaseList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
         const boysColl = boysList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
         const boysDues = boysList.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
         const girlsColl = girlsList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
@@ -40070,10 +40212,10 @@ Guidelines:
         return {
           id: 'gender_wise',
           title: 'GENDER-WISE STUDENT REPORT (BOYS & GIRLS)',
-          subtitle: 'Separated Enrollment, Payment & Guardian Manifest by Gender',
+          subtitle: `Separated Enrollment, Payment & Guardian Manifest by Gender${profileChoice && profileChoice !== 'All' && profileChoice !== 'all' ? ' • Profile: ' + getProfileCompletionFilterLabel(profileChoice) : ''}`,
           meta: baseMeta,
           kpis: [
-            { label: 'Total Enrolled', value: studentList.length },
+            { label: 'Total Enrolled', value: genderBaseList.length },
             { label: 'Total Boys', value: boysList.length },
             { label: 'Total Girls', value: girlsList.length },
             { label: 'Total Collected', value: formatINR(totalColl) }
@@ -40086,17 +40228,22 @@ Guidelines:
       if (reportType === 'dept_gender_both') {
         const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_dept_gender_both')?.value || 'all';
         const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_dept_gender_both')?.value || 'both';
+        const profileChoice = customOpts.profile || document.getElementById('reportSelectProfile_dept_gender_both')?.value || 'All';
 
         const deptScoped = deptChoice === 'all'
           ? studentList
           : studentList.filter(p => (p.department || 'General').trim() === deptChoice);
 
-        const finalFiltered = genderChoice === 'both'
+        const genderScoped = genderChoice === 'both'
           ? deptScoped
           : deptScoped.filter(p => {
             const g = normalizeStudentGender(p.gender);
             return genderChoice === 'Other' ? (g !== 'Male' && g !== 'Female') : g === genderChoice;
           });
+
+        const finalFiltered = (profileChoice && profileChoice !== 'All' && profileChoice !== 'all')
+          ? genderScoped.filter(p => matchesProfileCompletionFilter(p, profileChoice))
+          : genderScoped;
 
         const totalBoys = finalFiltered.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
         const totalGirls = finalFiltered.filter(p => normalizeStudentGender(p.gender) === 'Female').length;
@@ -40191,7 +40338,7 @@ Guidelines:
         return {
           id: 'dept_gender_both',
           title: 'DEPARTMENT & GENDER COMBINED REPORT',
-          subtitle: `Filter: ${deptChoice === 'all' ? 'All Departments' : deptChoice} • ${genderChoice === 'both' ? 'Boys & Girls Separated' : genderChoice}`,
+          subtitle: `Filter: ${deptChoice === 'all' ? 'All Departments' : deptChoice} • ${genderChoice === 'both' ? 'Boys & Girls Separated' : genderChoice}${profileChoice && profileChoice !== 'All' && profileChoice !== 'all' ? ' • Profile: ' + getProfileCompletionFilterLabel(profileChoice) : ''}`,
           meta: baseMeta,
           kpis: [
             { label: 'Filtered Students', value: finalFiltered.length },
@@ -47845,6 +47992,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       filterByIncompleteProfiles,
       getProfileCompletionFilterLabel,
       getStudentProfileCompletion,
+      jumpToStudentsProfileFilter,
       matchesProfileCompletionFilter,
       setProfileFilterPill,
       updateAdminUIState,
