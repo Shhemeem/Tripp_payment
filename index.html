@@ -1454,10 +1454,17 @@
                   alt="TripPay Logo" class="w-full h-full object-cover rounded-[14px]" />
               </div>
               <div>
-                <span
-                  class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-0.5">
-                  Verified Trip Participant
-                </span>
+                <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                  <span
+                    class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    Verified Trip Participant
+                  </span>
+                  <button type="button" onclick="openParticipantProfileModal()" id="pDashHeaderCompletionBadge"
+                    class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/40 transition cursor-pointer"
+                    title="Click to view or complete your personal profile">
+                    Profile: 0%
+                  </button>
+                </div>
                 <h3 id="pDashName" class="font-display font-extrabold text-xl sm:text-2xl">-</h3>
                 <p class="text-xs text-slate-300">
                   <span id="pDashDept">-</span> • Phone: <span id="pDashPhone" class="font-mono font-bold">-</span>
@@ -1502,7 +1509,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-indigo-800/40">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-6 pt-5 border-t border-indigo-800/40">
             <div class="bg-black/25 rounded-2xl p-3 border border-white/5">
               <p class="text-[10px] font-extrabold uppercase text-slate-400">Total Trip Fee</p>
               <p id="pDashTotalFee" class="font-display text-lg sm:text-xl font-extrabold text-white">₹0</p>
@@ -1518,6 +1525,16 @@
             <div class="bg-black/25 rounded-2xl p-3 border border-white/5">
               <p class="text-[10px] font-extrabold uppercase text-sky-400">Booking Status</p>
               <p id="pDashStatus" class="font-display text-sm sm:text-base font-extrabold text-white mt-1">-</p>
+            </div>
+            <div onclick="openParticipantProfileModal()" class="col-span-2 sm:col-span-1 bg-purple-500/15 hover:bg-purple-500/25 rounded-2xl p-3 border border-purple-400/25 transition cursor-pointer" title="Click to update your personal profile">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-[10px] font-extrabold uppercase text-purple-300">Profile Completion</p>
+                <span id="pDashHeroCompletionFrac" class="font-mono text-[10px] font-bold text-purple-200">0/9</span>
+              </div>
+              <p id="pDashHeroCompletionPct" class="font-display text-lg sm:text-xl font-extrabold text-white mt-0.5">0%</p>
+              <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden mt-1.5">
+                <div id="pDashHeroCompletionBar" class="h-full rounded-full bg-purple-400 transition-all duration-300" style="width: 0%;"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1978,7 +1995,7 @@
         </div>
 
         <!-- KPI Metrics Grid -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6 pt-5 border-t border-emerald-800/40">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 mt-6 pt-5 border-t border-emerald-800/40">
           <div
             class="bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10 transition shadow-inner">
             <div class="flex items-center justify-between">
@@ -2023,6 +2040,19 @@
             <p id="statNetTripBalance" class="font-display text-xl sm:text-2xl font-black text-sky-300 mt-1">₹0</p>
             <p id="statNetBalanceDesc" class="text-[10px] text-sky-200/80 font-medium mt-0.5">Collection minus expense
             </p>
+          </div>
+          <div onclick="filterByIncompleteProfiles()" class="col-span-2 lg:col-span-1 bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-purple-400/25 transition shadow-inner cursor-pointer" title="Click to toggle filter for incomplete student profiles">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-300">Profile Completion</span>
+              <div class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+            <p id="statProfileCompletionAvg" class="font-display text-xl sm:text-2xl font-black text-purple-200 mt-1">0%</p>
+            <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden mt-1.5">
+              <div id="statProfileCompletionBar" class="h-full rounded-full bg-purple-400 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="statProfileCompletionDetail" class="text-[10px] text-purple-200/85 font-medium mt-1">0/0 full (100%)</p>
           </div>
         </div>
       </div>
@@ -4042,12 +4072,29 @@
                 <option value="All">All Departments</option>
               </select>
 
+              <select id="dashProfileFilter" onchange="setProfileFilterPill(this.value)"
+                class="bg-purple-50/70 border border-purple-200/90 rounded-xl px-3 py-2 text-xs font-bold text-purple-800 cursor-pointer"
+                title="Filter by Personal Profile Completion">
+                <option value="All">All Profiles</option>
+                <option value="complete">Profile: 100% Complete</option>
+                <option value="incomplete">Profile: Incomplete (&lt;100%)</option>
+                <option value="almost">Almost Done (75%–99%)</option>
+                <option value="partial">Partial (45%–74%)</option>
+                <option value="needs_info">Needs Info (&lt;45%)</option>
+                <option value="missing_blood">Missing Blood Group</option>
+                <option value="missing_guardian">Missing Guardian Details</option>
+                <option value="missing_address">Missing Home Address</option>
+                <option value="missing_class">Missing Class / Year</option>
+              </select>
+
               <select id="dashSortFilter" onchange="renderDashboard()"
                 class="bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer"
                 title="Arrange / Sort students">
                 <option value="newest">Arrange: Newest First</option>
                 <option value="name_asc">Arrange: Name (A-Z)</option>
                 <option value="dept_asc">Arrange: Department</option>
+                <option value="profile_desc">Arrange: Profile % (High-Low)</option>
+                <option value="profile_asc">Arrange: Profile % (Low-High)</option>
                 <option value="dues_desc">Arrange: Balance Due (High-Low)</option>
                 <option value="paid_desc">Arrange: Net Paid (High-Low)</option>
                 <option value="status">Arrange: Verification Status</option>
@@ -4140,6 +4187,41 @@
                 </button>
               </div>
             </div>
+          </div>
+
+          <!-- Profile Completion Quick Filter Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 flex items-center gap-1 mr-1">
+                <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                <span>Profile Filter:</span>
+              </span>
+              <button type="button" id="profPill-All" onclick="setProfileFilterPill('All')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-purple-600 text-white shadow-2xs transition cursor-pointer">
+                All (<span id="profPillCountAll">0</span>)
+              </button>
+              <button type="button" id="profPill-complete" onclick="setProfileFilterPill('complete')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+                100% Complete (<span id="profPillCountComplete">0</span>)
+              </button>
+              <button type="button" id="profPill-incomplete" onclick="setProfileFilterPill('incomplete')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+                Incomplete &lt;100% (<span id="profPillCountIncomplete">0</span>)
+              </button>
+              <button type="button" id="profPill-needs_info" onclick="setProfileFilterPill('needs_info')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+                Needs Info &lt;45% (<span id="profPillCountNeedsInfo">0</span>)
+              </button>
+              <button type="button" id="profPill-missing_blood" onclick="setProfileFilterPill('missing_blood')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                No Blood Grp (<span id="profPillCountNoBlood">0</span>)
+              </button>
+              <button type="button" id="profPill-missing_address" onclick="setProfileFilterPill('missing_address')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
+                No Address (<span id="profPillCountNoAddress">0</span>)
+              </button>
+            </div>
+            <span id="profFilterActiveBadge" class="hidden text-[10px] font-extrabold text-purple-800 bg-purple-100 border border-purple-200 px-2.5 py-1 rounded-lg"></span>
           </div>
         </div>
 
@@ -14582,6 +14664,42 @@
       return { pct, filled, total, missing, statusLabel, badgeClass, barClass, textClass };
     }
 
+    const PROFILE_COMPLETION_FILTER_OPTIONS = [
+      { value: 'All', label: 'All Profiles' },
+      { value: 'complete', label: '100% Complete' },
+      { value: 'incomplete', label: 'Incomplete (<100%)' },
+      { value: 'almost', label: 'Almost Done (75%–99%)' },
+      { value: 'partial', label: 'Partial (45%–74%)' },
+      { value: 'needs_info', label: 'Needs Info (<45%)' },
+      { value: 'missing_blood', label: 'Missing Blood Group' },
+      { value: 'missing_guardian', label: 'Missing Guardian Details' },
+      { value: 'missing_address', label: 'Missing Home Address' },
+      { value: 'missing_class', label: 'Missing Class / Year' }
+    ];
+
+    function getProfileCompletionFilterLabel(mode) {
+      const m = String(mode || 'All');
+      const found = PROFILE_COMPLETION_FILTER_OPTIONS.find(o => o.value.toLowerCase() === m.toLowerCase());
+      return found ? found.label : 'All Profiles';
+    }
+
+    function matchesProfileCompletionFilter(s, mode) {
+      const m = String(mode || 'All').trim();
+      if (!m || m === 'All' || m === 'all') return true;
+      const obj = s || {};
+      const comp = getStudentProfileCompletion(obj);
+      if (m === 'complete') return comp.pct >= 100;
+      if (m === 'incomplete') return comp.pct < 100;
+      if (m === 'almost') return comp.pct >= 75 && comp.pct < 100;
+      if (m === 'partial') return comp.pct >= 45 && comp.pct < 75;
+      if (m === 'needs_info') return comp.pct < 45;
+      if (m === 'missing_blood') return !String(obj.bloodGroup ?? '').trim();
+      if (m === 'missing_guardian') return !String(obj.guardianName ?? '').trim() || !String(obj.guardianPhone ?? '').trim();
+      if (m === 'missing_address') return !String(obj.address ?? '').trim();
+      if (m === 'missing_class') return !String(obj.studentClass ?? '').trim();
+      return true;
+    }
+
     function applyCompletionMeterToDom(comp, ids) {
       if (!comp || !ids) return;
       const bar = ids.bar ? document.getElementById(ids.bar) : null;
@@ -19445,6 +19563,25 @@
         hint: 'pDashProfCompletionHint'
       });
 
+      const hdrBadge = document.getElementById('pDashHeaderCompletionBadge');
+      if (hdrBadge) {
+        hdrBadge.textContent = dashComp.pct >= 100
+          ? `Profile: 100% Complete`
+          : `Profile: ${dashComp.pct}% • Complete Now`;
+        hdrBadge.className = dashComp.pct >= 100
+          ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/40 transition cursor-pointer'
+          : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40 hover:bg-amber-500/40 transition cursor-pointer';
+      }
+      const heroPct = document.getElementById('pDashHeroCompletionPct');
+      if (heroPct) heroPct.textContent = `${dashComp.pct}%`;
+      const heroFrac = document.getElementById('pDashHeroCompletionFrac');
+      if (heroFrac) heroFrac.textContent = `${dashComp.filled}/${dashComp.total}`;
+      const heroBar = document.getElementById('pDashHeroCompletionBar');
+      if (heroBar) {
+        heroBar.style.width = `${dashComp.pct}%`;
+        heroBar.className = `h-full rounded-full transition-all duration-300 ${dashComp.pct >= 100 ? 'bg-emerald-400' : (dashComp.pct >= 75 ? 'bg-purple-400' : 'bg-amber-400')}`;
+      }
+
       lucide.createIcons();
     }
 
@@ -20322,6 +20459,76 @@
       document.getElementById('pillCountFull').textContent = fullCount;
       if (document.getElementById('pillCountDues')) document.getElementById('pillCountDues').textContent = duesCount;
       if (document.getElementById('pillCountRejected')) document.getElementById('pillCountRejected').textContent = rejectedCount;
+
+      const compList = payments.map(p => getStudentProfileCompletion(p));
+      const avgComp = compList.length > 0
+        ? Math.round(compList.reduce((sum, c) => sum + c.pct, 0) / compList.length)
+        : 0;
+      const fullCompCount = compList.filter(c => c.pct >= 100).length;
+      const incompleteCompCount = compList.filter(c => c.pct < 100).length;
+      const needsInfoCompCount = compList.filter(c => c.pct < 45).length;
+      const noBloodCount = payments.filter(p => matchesProfileCompletionFilter(p, 'missing_blood')).length;
+      const noAddressCount = payments.filter(p => matchesProfileCompletionFilter(p, 'missing_address')).length;
+
+      const setCount = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+      setCount('profPillCountAll', payments.length);
+      setCount('profPillCountComplete', fullCompCount);
+      setCount('profPillCountIncomplete', incompleteCompCount);
+      setCount('profPillCountNeedsInfo', needsInfoCompCount);
+      setCount('profPillCountNoBlood', noBloodCount);
+      setCount('profPillCountNoAddress', noAddressCount);
+
+      const statAvg = document.getElementById('statProfileCompletionAvg');
+      if (statAvg) statAvg.textContent = `${avgComp}%`;
+      const statBar = document.getElementById('statProfileCompletionBar');
+      if (statBar) {
+        statBar.style.width = `${avgComp}%`;
+        statBar.className = `h-full rounded-full transition-all duration-300 ${avgComp >= 100 ? 'bg-emerald-400' : (avgComp >= 75 ? 'bg-purple-400' : 'bg-amber-400')}`;
+      }
+      const statDetail = document.getElementById('statProfileCompletionDetail');
+      if (statDetail) statDetail.textContent = `${fullCompCount}/${payments.length} full (100%)`;
+    }
+
+    function syncProfileFilterPillsUI(mode) {
+      const m = String(mode || 'All');
+      const pillStyles = {
+        All: { active: 'bg-purple-600 text-white shadow-2xs', idle: 'bg-slate-100 text-slate-700 hover:bg-slate-200' },
+        complete: { active: 'bg-emerald-600 text-white shadow-2xs', idle: 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' },
+        incomplete: { active: 'bg-amber-600 text-white shadow-2xs', idle: 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100' },
+        needs_info: { active: 'bg-rose-600 text-white shadow-2xs', idle: 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100' },
+        missing_blood: { active: 'bg-indigo-600 text-white shadow-2xs', idle: 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100' },
+        missing_address: { active: 'bg-indigo-600 text-white shadow-2xs', idle: 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100' }
+      };
+      Object.keys(pillStyles).forEach(key => {
+        const btn = document.getElementById(`profPill-${key}`);
+        if (!btn) return;
+        const isActive = (key === m);
+        btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${isActive ? pillStyles[key].active : pillStyles[key].idle}`;
+      });
+      const badge = document.getElementById('profFilterActiveBadge');
+      if (badge) {
+        if (m && m !== 'All') {
+          badge.classList.remove('hidden');
+          badge.textContent = `Showing: ${getProfileCompletionFilterLabel(m)}`;
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+    }
+
+    function setProfileFilterPill(mode) {
+      const next = mode || 'All';
+      window.activeProfileFilter = next;
+      const sel = document.getElementById('dashProfileFilter');
+      if (sel) sel.value = next;
+      syncProfileFilterPillsUI(next);
+      renderDashboard();
+    }
+
+    function filterByIncompleteProfiles() {
+      if (typeof switchManagerSubTab === 'function') switchManagerSubTab('students');
+      const cur = window.activeProfileFilter || document.getElementById('dashProfileFilter')?.value || 'All';
+      setProfileFilterPill(cur === 'incomplete' ? 'All' : 'incomplete');
     }
 
     // Search & Filter state variables to keep options live
@@ -20382,6 +20589,11 @@
       const deptF = deptSelect?.value || window.activeDeptFilter || 'All';
       window.activeDeptFilter = deptF;
 
+      const profileSelect = document.getElementById('dashProfileFilter');
+      const profileF = profileSelect?.value || window.activeProfileFilter || 'All';
+      window.activeProfileFilter = profileF;
+      syncProfileFilterPillsUI(profileF);
+
       const sortSelect = document.getElementById('dashSortFilter');
       const sortF = sortSelect?.value || window.activeSortFilter || 'newest';
       window.activeSortFilter = sortF;
@@ -20408,6 +20620,7 @@
 
         const matchStatus = statusF === 'All' || p.status === statusF;
         const matchDept = deptF === 'All' || p.department === deptF;
+        const matchProfile = matchesProfileCompletionFilter(p, profileF);
         const matchSearch =
           !query ||
           (p.studentName || '').toLowerCase().includes(query) ||
@@ -20426,7 +20639,7 @@
           (p.altPhone || '').includes(query) ||
           (p.address || '').toLowerCase().includes(query);
 
-        return matchPill && matchStatus && matchDept && matchSearch;
+        return matchPill && matchStatus && matchDept && matchProfile && matchSearch;
       });
 
       // Arrange / Sort filtered students according to selected arrangement mode
@@ -20437,6 +20650,12 @@
         if (sortF === 'dept_asc') {
           const dCmp = (a.department || 'General').localeCompare(b.department || 'General', undefined, { sensitivity: 'base' });
           return dCmp !== 0 ? dCmp : (a.studentName || '').localeCompare(b.studentName || '', undefined, { sensitivity: 'base' });
+        }
+        if (sortF === 'profile_desc') {
+          return getStudentProfileCompletion(b).pct - getStudentProfileCompletion(a).pct;
+        }
+        if (sortF === 'profile_asc') {
+          return getStudentProfileCompletion(a).pct - getStudentProfileCompletion(b).pct;
         }
         if (sortF === 'dues_desc') {
           return getBalanceDue(b) - getBalanceDue(a);
@@ -20530,6 +20749,12 @@
                   ${(s.age || s.gender) ? `<span class="text-slate-300">•</span><span>${[s.age ? s.age + 'y' : '', s.gender || ''].filter(Boolean).map(escapeHtml).join('/')}</span>` : ''}
                   ${s.bloodGroup ? `<span class="px-1.5 py-0.2 rounded bg-rose-50 text-rose-700 border border-rose-200 font-extrabold">${escapeHtml(s.bloodGroup)}</span>` : ''}
                   ${s.createdDateStr ? `<span class="text-slate-300">•</span><span>${escapeHtml(s.createdDateStr)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2 pt-0.5" title="${comp.missing.length ? 'Missing: ' + escapeHtml(comp.missing.join(', ')) : 'All personal details complete'}">
+                  <div class="w-24 h-1.5 rounded-full bg-slate-200 overflow-hidden shrink-0">
+                    <div class="h-full rounded-full ${comp.barClass}" style="width: ${comp.pct}%;"></div>
+                  </div>
+                  <span class="text-[10px] font-bold ${comp.textClass}">${comp.filled}/${comp.total} (${comp.pct}%)</span>
                 </div>
               </div>
             </div>
@@ -38679,6 +38904,7 @@ Guidelines:
         color: 'teal',
         hasDeptSelector: true,
         hasGenderSelector: true,
+        hasProfileCompletionSelector: true,
         desc: 'Pure personal safety directory: Name, Age, Class, Gender, Contact & Alt Phone, Blood Group, Guardian details, Address & Profile Completion % with zero cash columns.',
         getStatsText: (students) => {
           const avgPct = students.length > 0 ? Math.round(students.reduce((s, p) => s + getStudentProfileCompletion(p).pct, 0) / students.length) : 0;
@@ -38773,7 +38999,7 @@ Guidelines:
               </select>
             </div>
           `;
-        } else if (r.hasDeptSelector || r.hasGenderSelector) {
+        } else if (r.hasDeptSelector || r.hasGenderSelector || r.hasProfileCompletionSelector) {
           const deptSelHtml = r.hasDeptSelector ? `
             <div class="flex items-center gap-2 flex-1 min-w-[140px]">
               <label class="text-[11px] font-bold text-slate-600 shrink-0">Dept:</label>
@@ -38794,10 +39020,19 @@ Guidelines:
               </select>
             </div>
           ` : '';
+          const profSelHtml = r.hasProfileCompletionSelector ? `
+            <div class="flex items-center gap-2 flex-1 min-w-[160px]">
+              <label class="text-[11px] font-bold text-purple-700 shrink-0">Profile:</label>
+              <select id="reportSelectProfile_${r.id}" class="w-full text-xs py-1 px-2 rounded-lg bg-purple-50/70 border border-purple-200 font-semibold text-purple-900 focus:outline-none">
+                ${PROFILE_COMPLETION_FILTER_OPTIONS.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('')}
+              </select>
+            </div>
+          ` : '';
           extraControls = `
             <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2">
               ${deptSelHtml}
               ${genderSelHtml}
+              ${profSelHtml}
             </div>
           `;
         }
@@ -39982,6 +40217,7 @@ Guidelines:
       if (reportType === 'personal_profiles') {
         const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_personal_profiles')?.value || 'all';
         const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_personal_profiles')?.value || 'both';
+        const profileChoice = customOpts.profile || document.getElementById('reportSelectProfile_personal_profiles')?.value || 'All';
 
         let filtered = studentList;
         if (deptChoice !== 'all') {
@@ -39992,6 +40228,9 @@ Guidelines:
             const g = normalizeStudentGender(p.gender);
             return genderChoice === 'Other' ? (g !== 'Male' && g !== 'Female') : g === genderChoice;
           });
+        }
+        if (profileChoice && profileChoice !== 'All' && profileChoice !== 'all') {
+          filtered = filtered.filter(p => matchesProfileCompletionFilter(p, profileChoice));
         }
 
         const totalBoys = filtered.filter(p => normalizeStudentGender(p.gender) === 'Male').length;
@@ -40043,6 +40282,9 @@ Guidelines:
         const subtitleParts = [];
         if (deptChoice !== 'all') subtitleParts.push(`Department: ${deptChoice}`);
         if (genderChoice !== 'both') subtitleParts.push(`Gender: ${genderChoice}`);
+        if (profileChoice && profileChoice !== 'All' && profileChoice !== 'all') {
+          subtitleParts.push(`Profile: ${getProfileCompletionFilterLabel(profileChoice)}`);
+        }
         const filterSubtitle = subtitleParts.length > 0 ? subtitleParts.join(' • ') : 'All Registered Participants';
 
         return {
@@ -47600,7 +47842,11 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       updateAdminModalBalanceText,
       updatePayFormProfileCompletion,
       updateProfModalProfileCompletion,
+      filterByIncompleteProfiles,
+      getProfileCompletionFilterLabel,
       getStudentProfileCompletion,
+      matchesProfileCompletionFilter,
+      setProfileFilterPill,
       updateAdminUIState,
       updateAdminVisibilityPills,
       updateAiModelBadge,
