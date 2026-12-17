@@ -1188,6 +1188,35 @@
                     oninput="updatePayFormProfileCompletion()" placeholder="10-digit mobile number"
                     class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-mono font-semibold text-slate-900" />
                 </div>
+
+                <div class="sm:col-span-2 pt-1">
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Your Profile Photo (Optional)</label>
+                  <div class="flex flex-wrap items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200">
+                    <div id="inpPhotoPreviewWrap"
+                      class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                      <img id="inpPhotoPreviewImg" src="" alt="Preview" class="hidden w-full h-full object-cover" />
+                      <i id="inpPhotoPlaceholder" data-lucide="camera" class="w-5 h-5 text-slate-400"></i>
+                    </div>
+                    <div class="flex-1 min-w-[180px] space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label for="inpPhotoFile"
+                          class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] flex items-center gap-1.5 cursor-pointer transition shadow-xs">
+                          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                          <span>Upload / Take Photo</span>
+                        </label>
+                        <input type="file" id="inpPhotoFile" accept="image/*" class="hidden"
+                          onchange="handleRegPhotoFileUpload(event)" />
+                        <button type="button" id="btnClearRegPhoto" onclick="clearRegPhoto()"
+                          class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer transition">
+                          Remove
+                        </button>
+                      </div>
+                      <input type="url" id="inpPhotoUrl" oninput="previewRegPhotoUrl(this.value)"
+                        placeholder="Or paste photo URL (optional)"
+                        class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-[11px] text-slate-700" />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1491,7 +1520,12 @@
             <div class="relative">
               <i data-lucide="key" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input type="password" id="portalLoginCode" required maxlength="8" placeholder="e.g. 748291"
-                class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 text-sm font-mono tracking-widest font-bold text-slate-900" />
+                class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 text-sm font-mono tracking-widest font-bold text-slate-900" />
+              <button type="button" onclick="togglePasswordFieldVisibility('portalLoginCode', this)"
+                aria-label="Show password" title="Show password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 transition cursor-pointer">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
             </div>
           </div>
 
@@ -1533,10 +1567,19 @@
           class="bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-5 sm:p-7 shadow-lg border border-indigo-800/40">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-white p-0.5 shadow-md shrink-0 overflow-hidden">
-                <img id="pDashLogoImg"
-                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFi3ISGVLtcfjKcyZ1e0JtiIJHb4P1OTjldSIj3H5zNg&s=10"
-                  alt="TripPay Logo" class="w-full h-full object-cover rounded-[14px]" />
+              <div class="relative shrink-0" id="pDashUserAvatarContainer">
+                <div id="pDashUserAvatarWrap"
+                  class="w-13 h-13 rounded-full bg-white/10 p-0.5 ring-2 ring-emerald-400/60 shadow-md overflow-hidden flex items-center justify-center">
+                  <img id="pDashLogoImg"
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFi3ISGVLtcfjKcyZ1e0JtiIJHb4P1OTjldSIj3H5zNg&s=10"
+                    alt="TripPay Logo" class="w-full h-full object-cover rounded-full" />
+                </div>
+                <label for="pDashHeroPhotoInput" title="Upload or change your profile photo"
+                  class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white border-2 border-slate-900 flex items-center justify-center shadow-md cursor-pointer transition">
+                  <i data-lucide="camera" class="w-3 h-3"></i>
+                </label>
+                <input type="file" id="pDashHeroPhotoInput" accept="image/*" class="hidden"
+                  onchange="handleDirectPortalPhotoUpload(event)" />
               </div>
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
@@ -1889,8 +1932,10 @@
           class="expressive-card border border-purple-200/90 rounded-3xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-                <i data-lucide="id-card" class="w-5 h-5"></i>
+              <div id="pDashProfAvatarWrap" class="shrink-0">
+                <div class="w-11 h-11 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="id-card" class="w-5 h-5"></i>
+                </div>
               </div>
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
@@ -1900,14 +1945,23 @@
                     class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">0%
                     Complete</span>
                 </div>
-                <p class="text-[11px] text-slate-500">Class, blood group, address &amp; guardian contact information</p>
+                <p class="text-[11px] text-slate-500">Photo, class, blood group, address &amp; guardian contact information</p>
               </div>
             </div>
-            <button type="button" onclick="openParticipantProfileModal()"
-              class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer">
-              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-              <span>Edit My Details</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="pDashCardPhotoInput"
+                class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span>Change Photo</span>
+              </label>
+              <input type="file" id="pDashCardPhotoInput" accept="image/*" class="hidden"
+                onchange="handleDirectPortalPhotoUpload(event)" />
+              <button type="button" onclick="openParticipantProfileModal()"
+                class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <span>Edit My Details</span>
+              </button>
+            </div>
           </div>
 
           <!-- Profile Completion Progress -->
@@ -7182,8 +7236,15 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <input type="email" id="bossDirectResetEmail" placeholder="Target user email..."
                   class="text-xs p-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" />
-                <input type="password" id="bossDirectResetPass" placeholder="Enter new password (min 6 chars)..."
-                  class="text-xs p-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" />
+                <div class="relative">
+                  <input type="password" id="bossDirectResetPass" placeholder="Enter new password (min 6 chars)..."
+                    class="w-full text-xs p-2 pr-9 rounded-xl bg-slate-50 border border-slate-200 font-bold" />
+                  <button type="button" onclick="togglePasswordFieldVisibility('bossDirectResetPass', this)"
+                    data-icon-class="w-3.5 h-3.5" aria-label="Show password" title="Show password"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 transition cursor-pointer">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
                 <button type="button" onclick="executeBossDirectPasswordReset()"
                   class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">
                   Override Password
@@ -9738,8 +9799,15 @@
               Forgot Password?
             </button>
           </div>
-          <input type="password" id="inpAdminPassword" required placeholder="Enter password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-medium text-slate-900" />
+          <div class="relative">
+            <input type="password" id="inpAdminPassword" required placeholder="Enter password"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-sm font-medium text-slate-900" />
+            <button type="button" onclick="togglePasswordFieldVisibility('inpAdminPassword', this)"
+              aria-label="Show password" title="Show password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
 
         </div>
 
@@ -9816,8 +9884,15 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Create Password * (min 6 characters)</label>
-          <input type="password" id="regAdminPassword" required minlength="6" placeholder="Choose a strong password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none text-sm text-slate-900 font-medium" />
+          <div class="relative">
+            <input type="password" id="regAdminPassword" required minlength="6" placeholder="Choose a strong password"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none text-sm text-slate-900 font-medium" />
+            <button type="button" onclick="togglePasswordFieldVisibility('regAdminPassword', this)"
+              aria-label="Show password" title="Show password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
 
         <div>
@@ -9997,9 +10072,16 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
-          <input type="password" id="bossNewAdminPassword" required minlength="6"
-            placeholder="Temporary or permanent password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 focus:outline-none text-sm font-medium text-slate-900" />
+          <div class="relative">
+            <input type="password" id="bossNewAdminPassword" required minlength="6"
+              placeholder="Temporary or permanent password"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 focus:outline-none text-sm font-medium text-slate-900" />
+            <button type="button" onclick="togglePasswordFieldVisibility('bossNewAdminPassword', this)"
+              aria-label="Show password" title="Show password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-600 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
 
         <div>
@@ -10062,8 +10144,15 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">New Boss Password * (min 6 characters)</label>
-          <input type="password" id="editBossPassword" required minlength="6" placeholder="Enter new master password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 focus:outline-none text-sm font-medium text-slate-900" />
+          <div class="relative">
+            <input type="password" id="editBossPassword" required minlength="6" placeholder="Enter new master password"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 focus:outline-none text-sm font-medium text-slate-900" />
+            <button type="button" onclick="togglePasswordFieldVisibility('editBossPassword', this)"
+              aria-label="Show password" title="Show password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-600 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
 
         <div>
@@ -10138,8 +10227,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Reset Password</label>
-            <input type="password" id="bossEditAdminPassword" placeholder="Leave blank to keep current"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-sm font-medium text-slate-900" />
+            <div class="relative">
+              <input type="password" id="bossEditAdminPassword" placeholder="Leave blank to keep current"
+                class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-sm font-medium text-slate-900" />
+              <button type="button" onclick="togglePasswordFieldVisibility('bossEditAdminPassword', this)"
+                aria-label="Show password" title="Show password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-600 transition cursor-pointer">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Account Status *</label>
@@ -11044,8 +11140,15 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bearer Token / Auth Key</label>
-              <input type="password" id="cfgWhatsAppToken" placeholder="Meta permanent system user token"
-                class="w-full px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs text-slate-800" />
+              <div class="relative">
+                <input type="password" id="cfgWhatsAppToken" placeholder="Meta permanent system user token"
+                  class="w-full pl-3 pr-9 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs text-slate-800" />
+                <button type="button" onclick="togglePasswordFieldVisibility('cfgWhatsAppToken', this)"
+                  data-icon-class="w-3.5 h-3.5" aria-label="Show password" title="Show password"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600 transition cursor-pointer">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -11095,8 +11198,15 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">API Key</label>
-              <input type="password" id="cfgEmailApiKey" placeholder="re_123456789..."
-                class="w-full px-3 py-1.5 rounded-xl bg-white border border-sky-200 text-xs text-slate-800" />
+              <div class="relative">
+                <input type="password" id="cfgEmailApiKey" placeholder="re_123456789..."
+                  class="w-full pl-3 pr-9 py-1.5 rounded-xl bg-white border border-sky-200 text-xs text-slate-800" />
+                <button type="button" onclick="togglePasswordFieldVisibility('cfgEmailApiKey', this)"
+                  data-icon-class="w-3.5 h-3.5" aria-label="Show password" title="Show password"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-600 transition cursor-pointer">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -11638,6 +11748,31 @@
               style="width: 0%;"></div>
           </div>
           <p id="profModalCompletionHint" class="text-[10px] text-slate-600 leading-tight"></p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <label class="block font-bold text-slate-700">My Profile Photo</label>
+          <div class="flex flex-wrap items-center gap-3">
+            <div id="profEditPhotoPreviewWrap" class="shrink-0"></div>
+            <div class="flex-1 min-w-[180px] space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="profEditPhotoFile"
+                  class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] flex items-center gap-1.5 cursor-pointer transition shadow-xs">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Upload / Take Photo</span>
+                </label>
+                <input type="file" id="profEditPhotoFile" accept="image/*" class="hidden"
+                  onchange="handleParticipantPhotoFileUpload(event)" />
+                <button type="button" id="btnClearProfModalPhoto" onclick="clearParticipantModalPhoto()"
+                  class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer transition">
+                  Remove Photo
+                </button>
+              </div>
+              <input type="url" id="profEditPhotoUrl" oninput="previewParticipantModalPhotoUrl(this.value)"
+                placeholder="Or paste photo URL (optional)"
+                class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-800" />
+            </div>
+          </div>
         </div>
 
         <div>
@@ -12967,8 +13102,15 @@
         <div>
           <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">RapidAPI Key
             (X-RapidAPI-Key)</label>
-          <input type="password" id="rapidApiKeyInput" placeholder="Paste RapidAPI IRCTC API Key"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <div class="relative">
+            <input type="password" id="rapidApiKeyInput" placeholder="Paste RapidAPI IRCTC API Key"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="button" onclick="togglePasswordFieldVisibility('rapidApiKeyInput', this)"
+              aria-label="Show password" title="Show password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-600 transition cursor-pointer">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
         <div>
           <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">RapidAPI Host
@@ -18778,6 +18920,7 @@
       const rawAltPhone = (document.getElementById('inpAltPhone')?.value || '').trim();
       const altPhone = rawAltPhone ? normalizePhone(rawAltPhone) : '';
       const address = (document.getElementById('inpAddress')?.value || '').trim();
+      const photoUrl = (document.getElementById('inpPhotoUrl')?.value || '').trim();
       const rawAmtVal = document.getElementById('inpAmount')?.value;
       const amountPaid = (rawAmtVal !== '' && rawAmtVal !== null && !isNaN(Number(rawAmtVal))) ? Math.max(0, Number(rawAmtVal)) : (Number(tripConfig.advanceAmount) || 500);
       const targetTripFee = Number(tripConfig.tripAmount) || 1500;
@@ -18909,6 +19052,7 @@
             ...(guardianPhone ? { guardianPhone } : {}),
             ...(altPhone ? { altPhone } : {}),
             ...(address ? { address } : {}),
+            ...(photoUrl ? { photoUrl } : {}),
             amountPaid: updatedTotalPaid,
             paymentApp: `${existingRecord.paymentApp || ''} & ${paymentApp}`,
             utr: utr || existingRecord.utr || '',
@@ -18967,6 +19111,7 @@
             guardianPhone,
             altPhone,
             address,
+            photoUrl: photoUrl || '',
             amountPaid,
             paymentApp,
             utr: utr || '',
@@ -19020,6 +19165,7 @@
         }
 
         document.getElementById('studentPayForm').reset();
+        clearRegPhoto();
         renderDepartmentDropdowns();
         selectPaymentPreset('advance');
         updatePayFormProfileCompletion();
@@ -19754,6 +19900,25 @@
 
       applyLogoAcrossApp();
 
+      const heroAvatarWrap = document.getElementById('pDashUserAvatarWrap');
+      if (heroAvatarWrap) {
+        heroAvatarWrap.innerHTML = getStudentAvatarHtml(
+          loggedInParticipant.studentName,
+          loggedInParticipant.department,
+          48,
+          loggedInParticipant.photoUrl || ''
+        );
+      }
+      const profAvatarWrap = document.getElementById('pDashProfAvatarWrap');
+      if (profAvatarWrap) {
+        profAvatarWrap.innerHTML = getStudentAvatarHtml(
+          loggedInParticipant.studentName,
+          loggedInParticipant.department,
+          44,
+          loggedInParticipant.photoUrl || ''
+        );
+      }
+
       document.getElementById('pDashName').textContent = loggedInParticipant.studentName;
       document.getElementById('pDashDept').textContent = loggedInParticipant.department;
       document.getElementById('pDashPhone').textContent = loggedInParticipant.phone;
@@ -19842,6 +20007,149 @@
       lucide.createIcons();
     }
 
+    function compressProfilePhotoFile(file, callback) {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (PNG, JPG, WEBP).', 'error');
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        showToast('Image too large (max 12MB). Please pick a smaller image.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 320;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.8);
+          callback(compressed);
+        };
+        img.onerror = () => showToast('Failed to read image file.', 'error');
+        img.src = reader.result;
+      };
+      reader.onerror = () => showToast('Failed to load image file.', 'error');
+      reader.readAsDataURL(file);
+    }
+
+    function setRegPhotoPreview(url) {
+      const img = document.getElementById('inpPhotoPreviewImg');
+      const ph = document.getElementById('inpPhotoPlaceholder');
+      const clearBtn = document.getElementById('btnClearRegPhoto');
+      const clean = (url || '').trim();
+      if (img && ph) {
+        if (clean) {
+          img.src = clean;
+          img.classList.remove('hidden');
+          ph.classList.add('hidden');
+          if (clearBtn) clearBtn.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          ph.classList.remove('hidden');
+          if (clearBtn) clearBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function handleRegPhotoFileUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      compressProfilePhotoFile(file, (dataUrl) => {
+        const urlInput = document.getElementById('inpPhotoUrl');
+        if (urlInput) urlInput.value = dataUrl;
+        setRegPhotoPreview(dataUrl);
+        showToast('Photo ready! It will be saved with your registration.', 'success');
+      });
+    }
+
+    function previewRegPhotoUrl(val) {
+      setRegPhotoPreview(val);
+    }
+
+    function clearRegPhoto() {
+      const fileEl = document.getElementById('inpPhotoFile');
+      const urlEl = document.getElementById('inpPhotoUrl');
+      if (fileEl) fileEl.value = '';
+      if (urlEl) urlEl.value = '';
+      setRegPhotoPreview('');
+    }
+
+    function renderParticipantModalPhotoPreview(url, name, dept) {
+      const wrap = document.getElementById('profEditPhotoPreviewWrap');
+      const clearBtn = document.getElementById('btnClearProfModalPhoto');
+      if (wrap) {
+        const stName = name || document.getElementById('profEditName')?.value || (loggedInParticipant?.studentName) || 'Student';
+        const stDept = dept || loggedInParticipant?.department || '';
+        wrap.innerHTML = getStudentAvatarHtml(stName, stDept, 56, (url || '').trim());
+      }
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !(url || '').trim());
+      }
+    }
+
+    function handleParticipantPhotoFileUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      compressProfilePhotoFile(file, (dataUrl) => {
+        const urlInput = document.getElementById('profEditPhotoUrl');
+        if (urlInput) urlInput.value = dataUrl;
+        renderParticipantModalPhotoPreview(dataUrl);
+        showToast('Photo uploaded! Click "Save My Profile" to save.', 'success');
+      });
+    }
+
+    function previewParticipantModalPhotoUrl(val) {
+      renderParticipantModalPhotoPreview(val);
+    }
+
+    function clearParticipantModalPhoto() {
+      const fileEl = document.getElementById('profEditPhotoFile');
+      const urlEl = document.getElementById('profEditPhotoUrl');
+      if (fileEl) fileEl.value = '';
+      if (urlEl) urlEl.value = '';
+      renderParticipantModalPhotoPreview('');
+    }
+
+    async function handleDirectPortalPhotoUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (!loggedInParticipant || !loggedInParticipant.id) {
+        showToast('Please log in first to update your profile photo.', 'warning');
+        return;
+      }
+      compressProfilePhotoFile(file, async (dataUrl) => {
+        try {
+          const updatedFields = { photoUrl: dataUrl, updatedAt: Date.now() };
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', loggedInParticipant.id), updatedFields);
+          loggedInParticipant = { ...loggedInParticipant, ...updatedFields };
+          refreshAllApplicationViewsAfterPaymentChange(loggedInParticipant.id, updatedFields);
+          updateParticipantDashboardUI();
+          const modalUrl = document.getElementById('profEditPhotoUrl');
+          if (modalUrl) {
+            modalUrl.value = dataUrl;
+            renderParticipantModalPhotoPreview(dataUrl, loggedInParticipant.studentName, loggedInParticipant.department);
+          }
+          if (event.target) event.target.value = '';
+          showToast('Profile photo updated!', 'success');
+        } catch (err) {
+          console.error('Direct photo update error:', err);
+          showToast('Failed to update photo: ' + err.message, 'error');
+        }
+      });
+    }
+
     function openParticipantProfileModal() {
       if (!loggedInParticipant) {
         showToast('Please log in to edit your profile.', 'warning');
@@ -19857,6 +20165,9 @@
       document.getElementById('profEditGuardianPhone').value = st.guardianPhone || '';
       document.getElementById('profEditAltPhone').value = st.altPhone || '';
       if (document.getElementById('profEditAddress')) document.getElementById('profEditAddress').value = st.address || '';
+      if (document.getElementById('profEditPhotoUrl')) document.getElementById('profEditPhotoUrl').value = st.photoUrl || '';
+      if (document.getElementById('profEditPhotoFile')) document.getElementById('profEditPhotoFile').value = '';
+      renderParticipantModalPhotoPreview(st.photoUrl || '', st.studentName, st.department);
       updateProfModalProfileCompletion();
 
       const modal = document.getElementById('participantProfileModal');
@@ -19894,6 +20205,7 @@
         const rawAlt = (document.getElementById('profEditAltPhone').value || '').trim();
         const altPhone = rawAlt ? normalizePhone(rawAlt) : '';
         const address = (document.getElementById('profEditAddress')?.value || '').trim();
+        const photoUrl = (document.getElementById('profEditPhotoUrl')?.value || '').trim();
 
         if (!studentName) {
           showToast('Full name is required.', 'error');
@@ -19910,6 +20222,7 @@
           guardianPhone,
           altPhone,
           address,
+          photoUrl,
           updatedAt: Date.now()
         };
 
@@ -37164,6 +37477,20 @@ Thank you!`;
       }
     }
 
+    function togglePasswordFieldVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (btnEl) {
+        const iconCls = btnEl.dataset.iconClass || 'w-4 h-4';
+        btnEl.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        btnEl.title = isHidden ? 'Hide password' : 'Show password';
+        btnEl.innerHTML = `<i data-lucide="${isHidden ? 'eye-off' : 'eye'}" class="${iconCls}"></i>`;
+      }
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
     function toggleAiApiKeyVisibility() {
       const input = document.getElementById('aiApiKeyInput');
       const icon = document.getElementById('aiApiKeyEyeIcon');
@@ -48196,6 +48523,13 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       openParticipantProfileModal,
       closeParticipantProfileModal,
       handleParticipantProfileSave,
+      handleRegPhotoFileUpload,
+      previewRegPhotoUrl,
+      clearRegPhoto,
+      handleParticipantPhotoFileUpload,
+      previewParticipantModalPhotoUrl,
+      clearParticipantModalPhoto,
+      handleDirectPortalPhotoUpload,
       openAdminForgotPasswordModal,
       openAdminRegisterModal,
       openAiApiConfigModal,
@@ -48526,6 +48860,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       toggleMockPNRModeUI,
       togglePassActivation,
       togglePassActivationFromModal,
+      togglePasswordFieldVisibility,
       toggleRoomCheckInStatus,
       toggleStudentFeatureVisibility,
       toggleStudentLocationConsent,
