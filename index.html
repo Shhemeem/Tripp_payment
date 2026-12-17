@@ -2137,6 +2137,12 @@
               <i data-lucide="compass" class="w-4 h-4"></i>
               <span>Manage Trips</span>
             </button>
+            <button id="bannerCreateTripBtn" type="button" onclick="openCreateTripModal()"
+              class="hidden px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer"
+              title="Create a New Trip">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Create Trip</span>
+            </button>
             <button onclick="openShareTripModal()"
               class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md transition"
               title="Get Shareable Payment & Login Links">
@@ -2238,7 +2244,7 @@
         </div>
         <h4 class="font-display font-extrabold text-lg text-amber-950">No Trips Assigned to Your Account Yet</h4>
         <p class="text-xs sm:text-sm text-amber-900/80 max-w-md mx-auto leading-relaxed">
-          Your admin account is approved, and currently has <strong>0 assigned trips</strong>. New admins are not automatically added to existing trips — please ask the <strong>Boss Admin</strong> to assign your trip(s), or create a new trip if authorized.
+          Your admin account is approved, and currently has <strong>0 assigned trips</strong>. New admins are not automatically added to existing trips — please ask the <strong>Boss Admin</strong> to assign at least one trip to you (once assigned, you can also create new trips).
         </p>
         <div class="flex items-center justify-center gap-2.5 flex-wrap pt-2">
           <button type="button" onclick="openTripManagerModal()"
@@ -3854,8 +3860,8 @@
               <p class="text-xs text-slate-500 mt-0.5">High-level comparison across all college trips managed on the
                 platform</p>
             </div>
-            <button type="button" onclick="openCreateTripModal()"
-              class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition flex items-center gap-1.5 self-start sm:self-auto shadow-xs">
+            <button id="analyticsCreateTripBtn" type="button" onclick="openCreateTripModal()"
+              class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition flex items-center gap-1.5 self-start sm:self-auto shadow-xs cursor-pointer">
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
               <span>Create New Trip</span>
             </button>
@@ -11908,8 +11914,8 @@
         <div class="flex items-center justify-between gap-2">
           <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500">Available Trips (<span
               id="tripsCountText">1</span>)</h4>
-          <button type="button" onclick="openCreateTripModal()"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition">
+          <button id="tripManagerCreateBtn" type="button" onclick="openCreateTripModal()"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition cursor-pointer">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Create New Trip</span>
           </button>
@@ -20762,6 +20768,17 @@
       return Boolean(isAdminLoggedIn && (currentAdminRole === 'boss' || currentAdminRole === 'super_admin'));
     }
 
+    function canCurrentAdminCreateTrip() {
+      if (!isAdminLoggedIn || !currentAdminUser) return false;
+      if (isBossRole() || currentAdminUser.isLegacyDefaultConfigAdmin) return true;
+      const assigned = Array.isArray(currentAdminUser.assignedTrips) ? currentAdminUser.assignedTrips.filter(Boolean) : [];
+      if (assigned.length > 0) return true;
+      const emailLower = (currentAdminUser.email || '').trim().toLowerCase();
+      return Boolean(emailLower && (Array.isArray(allTrips) ? allTrips : []).some(t =>
+        t && Array.isArray(t.assignedAdmins) && t.assignedAdmins.some(e => (e || '').trim().toLowerCase() === emailLower)
+      ));
+    }
+
     function updateAdminUIState() {
       const nav = document.getElementById('adminNavTabs');
       const heroBtn = document.getElementById('heroAdminEditBtn');
@@ -20814,6 +20831,12 @@
           activeTripPill.textContent = `Trip: #${currentTripId}`;
         }
 
+        const allowCreateTrip = canCurrentAdminCreateTrip();
+        ['bannerCreateTripBtn', 'tripManagerCreateBtn', 'analyticsCreateTripBtn'].forEach(btnId => {
+          const btnEl = document.getElementById(btnId);
+          if (btnEl) btnEl.classList.toggle('hidden', !allowCreateTrip);
+        });
+
         // Enforce strict trip access & handle 0-assigned-trip admins cleanly
         const noTripsBanner = document.getElementById('adminNoAssignedTripsBanner');
         const kpiGrid = document.getElementById('adminBannerKpiGrid');
@@ -20853,6 +20876,10 @@
         if (subTabAdmins) subTabAdmins.classList.add('hidden');
         const bannerBossCredBtn = document.getElementById('bannerBossCredBtn');
         if (bannerBossCredBtn) bannerBossCredBtn.classList.add('hidden');
+        ['bannerCreateTripBtn', 'tripManagerCreateBtn', 'analyticsCreateTripBtn'].forEach(btnId => {
+          const btnEl = document.getElementById(btnId);
+          if (btnEl) btnEl.classList.add('hidden');
+        });
       }
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
@@ -26607,11 +26634,14 @@ Thank you!`;
       if (countBadge) countBadge.textContent = tripsToDisplay.length;
 
       if (tripsToDisplay.length === 0) {
+        const canCreateHere = canCurrentAdminCreateTrip();
         container.innerHTML = `
           <div class="p-6 text-center text-slate-400 text-xs bg-slate-50 border border-slate-200 rounded-2xl">
             <i data-lucide="compass" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
             <p class="font-bold text-slate-600">No matching trips found.</p>
-            <p class="text-[11px] mt-0.5">Click "Create New Trip" above to launch a new trip or change filters.</p>
+            <p class="text-[11px] mt-0.5">${canCreateHere
+              ? 'Click "Create New Trip" above to launch a new trip or change filters.'
+              : 'Ask Boss Admin to assign at least one trip to unlock trip management and creation.'}</p>
           </div>
         `;
         if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
@@ -26712,6 +26742,8 @@ Thank you!`;
 
     function openTripManagerModal() {
       updateActiveTripUI();
+      const mgrCreateBtn = document.getElementById('tripManagerCreateBtn');
+      if (mgrCreateBtn) mgrCreateBtn.classList.toggle('hidden', !canCurrentAdminCreateTrip());
       renderTripsListInModal();
       const modal = document.getElementById('tripManagerModal');
       if (modal) modal.classList.remove('hidden');
@@ -26748,6 +26780,10 @@ Thank you!`;
     }
 
     function openCreateTripModal() {
+      if (!canCurrentAdminCreateTrip()) {
+        showToast('At least one trip must be assigned by Boss Admin before you can create a new trip.', 'warning');
+        return;
+      }
       const titleInput = document.getElementById('newTripTitle');
       const slugInput = document.getElementById('newTripSlug');
       const destInput = document.getElementById('newTripDestination');
@@ -26859,6 +26895,10 @@ Thank you!`;
 
     async function handleCreateTripSubmit(e) {
       if (e && e.preventDefault) e.preventDefault();
+      if (!canCurrentAdminCreateTrip()) {
+        showToast('At least one trip must be assigned by Boss Admin before you can create a new trip.', 'warning');
+        return;
+      }
 
       const title = (document.getElementById('newTripTitle')?.value || '').trim();
       let slug = (document.getElementById('newTripSlug')?.value || '').trim().toLowerCase();
@@ -26981,6 +27021,21 @@ Thank you!`;
               console.warn('Could not auto-assign new trip to admin:', eAssigned);
             }
           }
+        }
+
+        // Sync currentAdminUser session immediately so switching to the created trip works right away
+        if (currentAdminRole === 'admin' && currentAdminUser) {
+          const curAssigned = Array.isArray(currentAdminUser.assignedTrips) ? [...currentAdminUser.assignedTrips] : [];
+          if (!curAssigned.includes(slug)) curAssigned.push(slug);
+          currentAdminUser.assignedTrips = curAssigned;
+          try {
+            localStorage.setItem('trippay_admin_session', JSON.stringify({
+              email: currentAdminUser.email || '',
+              role: currentAdminRole,
+              user: currentAdminUser,
+              ts: Date.now()
+            }));
+          } catch (eSess) { }
         }
 
         // Add to local allTrips cache immediately
@@ -48549,6 +48604,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       openCoordinatorIncidentModal,
       openCreateAnnouncementModal,
       openCreateTripModal,
+      canCurrentAdminCreateTrip,
       openDeleteDialog,
       openDeptCollectionReportModal,
       openDigitalTripWallet,
