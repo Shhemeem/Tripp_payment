@@ -2077,7 +2077,7 @@
         </div>
 
         <!-- KPI Metrics Grid -->
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 mt-6 pt-5 border-t border-emerald-800/40">
+        <div id="adminBannerKpiGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 mt-6 pt-5 border-t border-emerald-800/40">
           <div
             class="bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10 transition shadow-inner">
             <div class="flex items-center justify-between">
@@ -2139,8 +2139,32 @@
         </div>
       </div>
 
+      <!-- Notice Banner when Approved Admin has 0 Assigned Trips -->
+      <div id="adminNoAssignedTripsBanner"
+        class="hidden expressive-card border-2 border-amber-300 bg-amber-50/90 rounded-3xl p-6 sm:p-8 text-center space-y-3 shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center mx-auto">
+          <i data-lucide="compass" class="w-7 h-7"></i>
+        </div>
+        <h4 class="font-display font-extrabold text-lg text-amber-950">No Trips Assigned to Your Account Yet</h4>
+        <p class="text-xs sm:text-sm text-amber-900/80 max-w-md mx-auto leading-relaxed">
+          Your admin account is approved, and currently has <strong>0 assigned trips</strong>. New admins are not automatically added to existing trips — please ask the <strong>Boss Admin</strong> to assign your trip(s), or create a new trip if authorized.
+        </p>
+        <div class="flex items-center justify-center gap-2.5 flex-wrap pt-2">
+          <button type="button" onclick="openTripManagerModal()"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>Open Trip Switcher</span>
+          </button>
+          <button type="button" onclick="logoutAdmin()"
+            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Quick Student Visibility Bar for Admins -->
-      <div
+      <div id="adminVisibilityBar"
         class="bg-indigo-50/70 backdrop-blur-sm border border-indigo-200/70 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs">
         <div class="flex items-center gap-2">
           <div class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
@@ -15526,6 +15550,7 @@
         applyTripConfigToUI();
         syncPaymentCapacityUI();
         renderTripsListInModal();
+        if (isAdminLoggedIn && typeof updateAdminUIState === 'function') updateAdminUIState();
         if (typeof updateBossGlobalKPIs === 'function') updateBossGlobalKPIs();
         if (typeof renderBossTripsHub === 'function') renderBossTripsHub();
         if (typeof renderBossGlobalPayments === 'function') renderBossGlobalPayments();
@@ -15596,10 +15621,11 @@
         renderAuditLogs();
       }, (err) => console.error(err));
 
-      // 8. Admin Users Listener (Boss Admin approvals & multi-admin management)
+      // 8. Admin Users Listener (Boss Admin approvals, live suspension lockout & multi-admin management)
       const adminUsersCol = collection(db, 'artifacts', appId, 'public', 'data', 'admin_users');
       unsubAdminUsers = onSnapshot(adminUsersCol, (snap) => {
         allAdminUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        hasLoadedAdminUsersSnapshot = true;
         const pendingCount = allAdminUsers.filter(u => u.status === 'Pending Approval').length;
         const pendingBadge = document.getElementById('subTabBadgePendingAdmins');
         if (pendingBadge) {
@@ -15611,6 +15637,9 @@
           }
         }
         renderBossAdminsList();
+        if (typeof enforceLiveAdminSessionAccess === 'function') {
+          enforceLiveAdminSessionAccess();
+        }
       }, (err) => console.error('Admin users listener error:', err));
 
       // 9. Railway PNR Records Listener
@@ -20229,16 +20258,23 @@
           currentAdminRole = match.role || 'admin';
           currentAdminUser = match;
         } else {
-          // Default trip admin if approved
-          isAdminLoggedIn = true;
-          currentAdminRole = 'admin';
-          currentAdminUser = {
-            name: mail.split('@')[0],
-            email: mail,
-            role: 'admin',
-            status: 'Approved',
-            assignedTrips: ['*']
-          };
+          const confMail = (tripConfig.adminEmail || 'admin@trippay.com').trim().toLowerCase();
+          if (mail === confMail) {
+            isAdminLoggedIn = true;
+            currentAdminRole = 'admin';
+            currentAdminUser = {
+              name: mail.split('@')[0],
+              email: mail,
+              role: 'admin',
+              status: 'Approved',
+              assignedTrips: ['*'],
+              isLegacyDefaultConfigAdmin: true
+            };
+          } else {
+            showToast('Admin account is revoked, suspended, or not registered. Contact Boss Admin.', 'error');
+            try { await signOut(auth); await signInAnonymously(auth); } catch (e) { }
+            return;
+          }
         }
       }
 
@@ -20254,6 +20290,90 @@
         switchTab('manager');
         logSecurityEvent('ADMIN_LOGIN_FIREBASE', mail, `Authenticated securely via Firebase Auth as ${currentAdminRole.toUpperCase()}`);
         showToast(currentAdminRole === 'boss' ? 'Welcome Boss Admin! Supreme Control unlocked 👑' : `Welcome, ${currentAdminUser?.name || 'Trip Manager'}!`);
+      }
+    }
+
+    let hasLoadedAdminUsersSnapshot = false;
+    let forceLogoutInProgress = false;
+
+    function getAdminAccessibleTripIds(adminObj) {
+      if (!adminObj || isBossRole() || adminObj.isLegacyDefaultConfigAdmin) return null;
+      const assigned = Array.isArray(adminObj.assignedTrips) ? adminObj.assignedTrips : [];
+      if (assigned.includes('*')) return null;
+      const emailLower = (adminObj.email || '').trim().toLowerCase();
+      const ids = new Set(assigned.filter(Boolean));
+      (Array.isArray(allTrips) ? allTrips : []).forEach(t => {
+        if (!t || !t.id) return;
+        const createdMatch = emailLower && (t.createdBy || '').trim().toLowerCase() === emailLower;
+        const adminArrMatch = emailLower && Array.isArray(t.assignedAdmins) && t.assignedAdmins.some(e => (e || '').trim().toLowerCase() === emailLower);
+        if (createdMatch || adminArrMatch) ids.add(t.id);
+      });
+      return Array.from(ids);
+    }
+
+    async function forceLogoutSuspendedAdmin(reasonLabel = 'Suspended') {
+      if (!isAdminLoggedIn || forceLogoutInProgress) return;
+      forceLogoutInProgress = true;
+      const revokedEmail = currentAdminUser?.email || 'admin';
+      try {
+        isAdminLoggedIn = false;
+        currentAdminRole = 'admin';
+        currentAdminUser = null;
+        localStorage.removeItem('trippay_admin_session');
+        localStorage.removeItem('trippay_active_tab');
+
+        // Close any open admin/manager modals so no stale controls remain visible
+        document.querySelectorAll('div[id$="Modal"]').forEach(m => m.classList.add('hidden'));
+        document.body.style.overflow = '';
+
+        updateAdminUIState();
+        switchTab('pay');
+        try {
+          await signOut(auth);
+          await signInAnonymously(auth);
+        } catch (e) { }
+        logSecurityEvent('ADMIN_FORCE_LOGOUT_REALTIME', revokedEmail, `Auto logged out immediately (${reasonLabel} by Boss Admin)`);
+        showToast(`⛔ Your Admin account was ${reasonLabel} by Boss Admin. You have been logged out automatically.`, 'error');
+      } finally {
+        forceLogoutInProgress = false;
+      }
+    }
+
+    function enforceLiveAdminSessionAccess() {
+      if (!isAdminLoggedIn || isBossRole() || !currentAdminUser) return;
+      const curId = currentAdminUser.id || '';
+      const curEmail = (currentAdminUser.email || '').trim().toLowerCase();
+      const liveMatch = allAdminUsers.find(u =>
+        (curId && u.id === curId) ||
+        (curEmail && (u.email || '').trim().toLowerCase() === curEmail)
+      );
+
+      if (liveMatch) {
+        const liveStatus = String(liveMatch.status || '').trim();
+        if (liveStatus !== 'Approved') {
+          forceLogoutSuspendedAdmin(liveStatus || 'Suspended');
+          return;
+        }
+        const prevTripsJson = JSON.stringify(currentAdminUser.assignedTrips || []);
+        const nextTripsJson = JSON.stringify(liveMatch.assignedTrips || []);
+        const tripsOrRoleChanged = prevTripsJson !== nextTripsJson || currentAdminUser.role !== liveMatch.role || currentAdminUser.name !== liveMatch.name;
+
+        currentAdminUser = { ...currentAdminUser, ...liveMatch };
+        try {
+          localStorage.setItem('trippay_admin_session', JSON.stringify({
+            email: currentAdminUser.email || curEmail,
+            role: currentAdminRole,
+            user: currentAdminUser,
+            ts: Date.now()
+          }));
+        } catch (e) { }
+        if (tripsOrRoleChanged) {
+          updateAdminUIState();
+          if (typeof renderTripsListInModal === 'function') renderTripsListInModal();
+        }
+      } else if (hasLoadedAdminUsersSnapshot && !currentAdminUser.isLegacyDefaultConfigAdmin) {
+        // Account removed from admin_users by Boss Admin
+        forceLogoutSuspendedAdmin('Removed');
       }
     }
 
@@ -20328,11 +20448,32 @@
           activeTripPill.textContent = `Trip: #${currentTripId}`;
         }
 
-        // If normal admin is on a trip they don't have access to, auto-switch to their first assigned trip
-        if (currentAdminRole === 'admin' && currentAdminUser && Array.isArray(currentAdminUser.assignedTrips) && !currentAdminUser.assignedTrips.includes('*')) {
-          if (!currentAdminUser.assignedTrips.includes(currentTripId)) {
-            const firstAllowed = currentAdminUser.assignedTrips[0] || 'default';
-            if (firstAllowed !== currentTripId) {
+        // Enforce strict trip access & handle 0-assigned-trip admins cleanly
+        const noTripsBanner = document.getElementById('adminNoAssignedTripsBanner');
+        const kpiGrid = document.getElementById('adminBannerKpiGrid');
+        const visBar = document.getElementById('adminVisibilityBar');
+        const subTabsBar = document.getElementById('adminSubTabs');
+
+        const allowedTripIds = isBossRole() ? null : getAdminAccessibleTripIds(currentAdminUser);
+        if (allowedTripIds !== null && allowedTripIds.length === 0) {
+          if (activeTripPill) activeTripPill.textContent = '0 Trips Assigned';
+          if (noTripsBanner) noTripsBanner.classList.remove('hidden');
+          if (kpiGrid) kpiGrid.classList.add('hidden');
+          if (visBar) visBar.classList.add('hidden');
+          if (subTabsBar) subTabsBar.classList.add('hidden');
+          document.querySelectorAll('[id^="managerSection-"]').forEach(el => el.classList.add('hidden'));
+        } else {
+          if (noTripsBanner) noTripsBanner.classList.add('hidden');
+          if (kpiGrid) kpiGrid.classList.remove('hidden');
+          if (visBar) visBar.classList.remove('hidden');
+          if (subTabsBar) subTabsBar.classList.remove('hidden');
+          const anySubSectionVisible = Array.from(document.querySelectorAll('[id^="managerSection-"]')).some(el => !el.classList.contains('hidden'));
+          if (!anySubSectionVisible && typeof switchManagerSubTab === 'function') {
+            switchManagerSubTab('students');
+          }
+          if (allowedTripIds !== null && !allowedTripIds.includes(currentTripId)) {
+            const firstAllowed = allowedTripIds[0];
+            if (firstAllowed && firstAllowed !== currentTripId) {
               switchActiveTrip(firstAllowed);
             }
           }
@@ -26058,12 +26199,13 @@ Thank you!`;
         });
       }
 
-      // Trip Isolation: Normal admins only see trips assigned to them or created by them
+      // Trip Isolation: Normal admins only see trips assigned to them or created by them (never auto-show #default unless assigned)
       if (isAdminLoggedIn && currentAdminRole === 'admin' && currentAdminUser && Array.isArray(currentAdminUser.assignedTrips) && !currentAdminUser.assignedTrips.includes('*')) {
+        const emailLower = (currentAdminUser.email || '').trim().toLowerCase();
         tripsToDisplay = tripsToDisplay.filter(t =>
           currentAdminUser.assignedTrips.includes(t.id) ||
-          t.createdBy === currentAdminUser.email ||
-          (Array.isArray(t.assignedAdmins) && t.assignedAdmins.includes(currentAdminUser.email))
+          (emailLower && (t.createdBy || '').trim().toLowerCase() === emailLower) ||
+          (emailLower && Array.isArray(t.assignedAdmins) && t.assignedAdmins.some(e => (e || '').trim().toLowerCase() === emailLower))
         );
       }
 
@@ -28894,14 +29036,14 @@ Thank you!`;
             (t.destination || '').toLowerCase().includes(reqTripLower) ||
             (t.id || '').toLowerCase() === reqTripLower
           );
-          const isChecked = isGlobal || assigned.includes(t.id) || matchesRequested;
+          const isChecked = isGlobal || assigned.includes(t.id);
           html += `
             <label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:bg-slate-50">
               <input type="checkbox" name="bossTripAssignmentOption" value="${escapeHtml(t.id)}" class="w-4 h-4 text-purple-600 rounded" ${isChecked ? 'checked' : ''} />
               <div class="text-xs">
                 <span class="font-bold text-slate-900">${escapeHtml(t.tripTitle || 'Trip')}</span>
                 <span class="font-mono text-[10px] text-slate-500 ml-1">#${escapeHtml(t.id)}</span>
-                ${matchesRequested ? '<span class="ml-1.5 px-1.5 py-0.2 rounded text-[9px] bg-amber-100 text-amber-800 font-extrabold">Proposed</span>' : ''}
+                ${matchesRequested ? '<span class="ml-1.5 px-1.5 py-0.2 rounded text-[9px] bg-amber-100 text-amber-800 font-extrabold">Requested</span>' : ''}
               </div>
             </label>
           `;
@@ -28929,18 +29071,8 @@ Thank you!`;
       const admin = allAdminUsers.find(u => u.id === adminId);
       if (!admin) return;
 
-      let targetTripId = currentTripId || 'default';
-      if (admin.requestedTrip) {
-        const reqLower = admin.requestedTrip.toLowerCase().trim();
-        const matched = allTrips.find(t =>
-          (t.tripTitle || '').toLowerCase().includes(reqLower) ||
-          (t.destination || '').toLowerCase().includes(reqLower) ||
-          (t.id || '').toLowerCase() === reqLower
-        );
-        if (matched) targetTripId = matched.id;
-      }
-
-      const assignedTrips = [targetTripId];
+      // Do not auto-assign trips to newly approved admins; Boss explicitly assigns trips later
+      const assignedTrips = Array.isArray(admin.assignedTrips) ? [...admin.assignedTrips] : [];
       admin.status = 'Approved';
       admin.assignedTrips = assignedTrips;
       admin.approvedAt = Date.now();
@@ -28952,13 +29084,14 @@ Thank you!`;
         await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_users', adminId), {
           status: 'Approved',
           assignedTrips: assignedTrips,
-          approvedAt: admin.approvedAt
+          approvedAt: admin.approvedAt,
+          statusUpdatedAt: Date.now()
         });
 
         await syncTripAdminsBidirectional(admin.email, assignedTrips);
 
-        logSecurityEvent('ADMIN_QUICK_APPROVE', admin.email, `Boss quick-approved admin with trip ${targetTripId}`);
-        showToast(`Admin ${admin.name} approved & assigned to trip! ✅`, 'success');
+        logSecurityEvent('ADMIN_QUICK_APPROVE', admin.email, `Boss approved admin with ${assignedTrips.length} assigned trips (no auto-assign)`);
+        showToast(`Admin ${admin.name} approved! Assign trips manually whenever ready. ✅`, 'success');
         if (typeof renderBossTripsHub === 'function') renderBossTripsHub();
       } catch (err) {
         console.error('Quick approve error:', err);
@@ -28987,11 +29120,13 @@ Thank you!`;
       try {
         await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_users', adminId), {
           status: 'Rejected',
-          rejectedAt: admin.rejectedAt
+          rejectedAt: admin.rejectedAt,
+          statusUpdatedAt: Date.now()
         });
 
         logSecurityEvent('ADMIN_REJECT', admin.email, `Boss rejected admin application for ${admin.name}`);
         showToast(`Application for ${admin.name} declined.`, 'info');
+        enforceLiveAdminSessionAccess();
       } catch (err) {
         console.error('Reject admin error:', err);
         showToast('Failed to reject admin.', 'error');
@@ -29068,10 +29203,12 @@ Thank you!`;
 
       try {
         await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_users', adminId), {
-          status: newStatus
+          status: newStatus,
+          statusUpdatedAt: Date.now()
         });
         logSecurityEvent('ADMIN_STATUS_CHANGE', admin.email, `Changed status to ${newStatus}`);
         showToast(`Admin ${admin.name} is now ${newStatus}. ✅`, 'info');
+        enforceLiveAdminSessionAccess();
       } catch (err) {
         showToast('Failed to change admin status.', 'error');
       }
@@ -29131,7 +29268,7 @@ Thank you!`;
 
         container.innerHTML = Array.from(uniqueTrips.values()).map(t => `
           <label class="flex items-center gap-2 p-1.5 rounded-lg bg-white border border-slate-200 cursor-pointer text-xs">
-            <input type="checkbox" name="bossNewAdminTripOption" value="${escapeHtml(t.id)}" class="w-3.5 h-3.5 text-purple-600 rounded" checked />
+            <input type="checkbox" name="bossNewAdminTripOption" value="${escapeHtml(t.id)}" class="w-3.5 h-3.5 text-purple-600 rounded" />
             <span class="font-bold text-slate-800">${escapeHtml(t.tripTitle || t.id)}</span>
             <span class="font-mono text-[10px] text-slate-400">#${escapeHtml(t.id)}</span>
           </label>
@@ -29196,7 +29333,7 @@ Thank you!`;
           phone,
           role: 'admin',
           status: 'Approved',
-          assignedTrips: selectedTrips.length > 0 ? selectedTrips : ['default'],
+          assignedTrips: selectedTrips,
           securityAnswer: 'boss_created',
           authProvider: 'firebase',
           approvedAt: Date.now(),
@@ -29667,11 +29804,12 @@ Thank you!`;
         await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_users', adminId), updatePayload);
         await syncTripAdminsBidirectional(email, selectedTrips);
 
-        // If editing self
-        if (currentAdminUser && currentAdminUser.id === adminId) {
+        // If editing self or suspending active session
+        if (currentAdminUser && (currentAdminUser.id === adminId || (currentAdminUser.email || '').toLowerCase() === email)) {
           currentAdminUser = { ...currentAdminUser, ...updatePayload };
           updateAdminUIState();
         }
+        enforceLiveAdminSessionAccess();
 
         logSecurityEvent('ADMIN_UPDATE', email, `Boss Admin updated admin details for ${name}`);
         closeBossEditAdminModal();
@@ -47680,6 +47818,9 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       initApp,
       initCommandCenterFeed,
       initFirebaseAndListeners,
+      enforceLiveAdminSessionAccess,
+      forceLogoutSuspendedAdmin,
+      getAdminAccessibleTripIds,
       initManagerGpsMap,
       initPWAServiceWorker,
       initiateBalancePaymentFromPortal,
