@@ -39,10 +39,8 @@
   <!-- html5-qrcode CDN for Admin Boarding Pass QR Scanner -->
   <script src="https://unpkg.com/html5-qrcode"></script>
   <!-- Leaflet CSS & JS for Interactive Live GPS Maps -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
   <!-- Three.js 3D Virtual Engine for Interactive Train Seating Representation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
@@ -228,6 +226,11 @@
     canvas,
     video {
       max-width: 100%;
+    }
+
+    .leaflet-container {
+      z-index: 0 !important;
+      font-family: 'Inter', sans-serif !important;
     }
 
     /* Universal scrollable modal safety for short mobile/landscape viewports */
@@ -598,8 +601,8 @@
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-sm no-print">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-sm no-print pt-[env(safe-area-inset-top)]">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-4 pb-3.5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3.5 sm:gap-3">
       <!-- Brand Logo with Added Official Image -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div
@@ -640,7 +643,7 @@
 
 
       <!-- Navigation & Controls -->
-      <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+      <div class="flex items-center gap-2.5 sm:gap-2 w-full sm:w-auto justify-end flex-wrap pt-0.5 sm:pt-0">
         <!-- Public Student Tabs -->
         <nav id="userNavTabs"
           class="flex items-center gap-1 bg-slate-100/90 p-1 sm:p-1.5 rounded-2xl border border-slate-200/80 overflow-x-auto max-w-full flex-nowrap scrollbar-none">
@@ -715,7 +718,7 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 no-print">
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-6 sm:pt-7 no-print">
     <!-- ACTIVE EMERGENCY ALERT BROADCAST BANNER (Feature 105) -->
     <div id="emergencyAlertBanner"
       class="hidden mb-4 rounded-3xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 text-white p-4 sm:p-5 shadow-lg border border-red-500/50 animate-pulse">
@@ -1845,6 +1848,40 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <!-- Participant Live Route & Location Map (Leaflet OpenStreetMap) -->
+        <div id="userGpsMapCard" class="expressive-card border border-emerald-200/90 rounded-3xl p-4 sm:p-6 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-display font-extrabold text-sm sm:text-base text-slate-900">Live Location &amp; Route Map</h4>
+                <p id="userGpsCoordsText" class="text-[11px] font-mono text-slate-500">Center: 11.2500, 75.7800 (OpenStreetMap)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="locateParticipantNow()"
+                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                <span>My Location</span>
+              </button>
+              <button type="button" onclick="centerUserMapOnVehicle()"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="bus" class="w-3.5 h-3.5 text-emerald-700"></i>
+                <span>Trip Bus</span>
+              </button>
+              <button type="button" onclick="openGoogleMapsLiveNav()"
+                class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold text-xs flex items-center gap-1 transition cursor-pointer">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Google Maps</span>
+              </button>
+            </div>
+          </div>
+          <div id="userGpsMap" style="height:400px"
+            class="w-full rounded-2xl border border-emerald-200/80 overflow-hidden bg-slate-100 relative shadow-inner z-0"></div>
         </div>
 
         <!-- Personal, Medical & Guardian Profile Card -->
@@ -6553,18 +6590,25 @@
 
           <!-- Interactive Map View -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                 <i data-lucide="map" class="w-4 h-4 text-emerald-600"></i>
                 <span>Interactive Live Route Map</span>
               </span>
-              <span id="gpsCoordinatesBadge"
-                class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200">
-                Lat: --, Lng: --
-              </span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="locateManagerNow()"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="crosshair" class="w-3 h-3"></i>
+                  <span>Use My Location</span>
+                </button>
+                <span id="gpsCoordinatesBadge"
+                  class="text-[11px] font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                  Lat: 11.2500, Lng: 75.7800
+                </span>
+              </div>
             </div>
-            <div id="managerGpsMapContainer"
-              class="w-full h-80 sm:h-96 rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 relative shadow-inner z-0">
+            <div id="map" style="height:400px"
+              class="w-full rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 relative shadow-inner z-0">
               <!-- Leaflet Map Injected Here -->
             </div>
           </div>
@@ -15400,6 +15444,7 @@
       if (typeof renderUserHotelsModal === 'function') renderUserHotelsModal();
       if (typeof renderLostFoundHub === 'function') renderLostFoundHub();
       if (typeof renderUserLostFoundModal === 'function') renderUserLostFoundModal();
+      if (typeof renderConsentingStudentsGps === 'function') renderConsentingStudentsGps();
 
       // Cloud sync notifications collection
       notifications = rawNotifList.filter(n => (n.tripId || 'default') === currentTripId);
@@ -19767,6 +19812,14 @@
         hint: 'pDashProfCompletionHint'
       });
 
+      const chkLocConsent = document.getElementById('chkUserLocationConsent');
+      if (chkLocConsent) chkLocConsent.checked = Boolean(loggedInParticipant.locationSharingConsent);
+      if (typeof initUserGpsMap === 'function') {
+        const uLat = loggedInParticipant.lastLocation?.lat || activeGpsTelemetry.lat || 11.25;
+        const uLng = loggedInParticipant.lastLocation?.lng || activeGpsTelemetry.lng || 75.78;
+        initUserGpsMap(uLat, uLng);
+      }
+
       const hdrBadge = document.getElementById('pDashHeaderCompletionBadge');
       if (hdrBadge) {
         hdrBadge.textContent = dashComp.pct >= 100
@@ -20510,6 +20563,9 @@
         if (tab === t) sec.classList.remove('hidden');
         else sec.classList.add('hidden');
       });
+      if (t === 'participant' && loggedInParticipant) {
+        setTimeout(() => { try { leafletUserMap?.invalidateSize(); } catch (e) { } }, 180);
+      }
 
       ['pay', 'itinerary', 'contacts', 'portal'].forEach(sub => {
         const btn = document.getElementById(`userTabBtn-${sub}`);
@@ -20662,6 +20718,11 @@
       }
       if (sub === 'lostfound') renderLostFoundHub();
       if (sub === 'checkin') renderCheckinRoster();
+      if (sub === 'gps') {
+        initManagerGpsMap(activeGpsTelemetry.lat || 11.25, activeGpsTelemetry.lng || 75.78);
+        if (typeof renderConsentingStudentsGps === 'function') renderConsentingStudentsGps();
+        setTimeout(() => { if (leafletManagerMap) leafletManagerMap.invalidateSize(); }, 180);
+      }
       if (sub === 'access-codes') renderAccessCodesSuite();
       if (sub === 'audit-logs') renderAuditLogs();
       if (sub === 'railway') renderRailwayManagerUI();
@@ -42821,12 +42882,12 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     let isVehicleGpsBroadcasting = false;
     let gpsWatchId = null;
     let activeGpsTelemetry = {
-      lat: 10.0889,
-      lng: 77.0595,
+      lat: 11.25,
+      lng: 75.78,
       speedKmh: 0,
       heading: 0,
       routeOrigin: 'College Main Campus',
-      nextStop: 'Munnar Hill Station',
+      nextStop: tripConfig?.destination || 'Trip Destination',
       etaText: '45 mins',
       distanceKm: 140,
       isActive: false,
@@ -42834,38 +42895,286 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     };
     let leafletManagerMap = null;
     let vehicleMarker = null;
+    let studentLocationMarkers = {};
+    let leafletUserMap = null;
+    let userVehicleMarker = null;
+    let userSelfMarker = null;
     let unsubGpsTelemetry = null;
 
-    function initManagerGpsMap(lat = 10.0889, lng = 77.0595) {
-      const container = document.getElementById('managerGpsMapContainer');
+    function createLeafletOsmMap(elementId, lat = 11.25, lng = 75.78, zoom = 10) {
+      const container = document.getElementById(elementId);
+      if (!container || typeof L === 'undefined') return null;
+      const map = L.map(elementId).setView([lat, lng], zoom);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+      return map;
+    }
+
+    function initManagerGpsMap(lat = 11.25, lng = 75.78) {
+      const container = document.getElementById('map');
       if (!container || typeof L === 'undefined') return;
+
+      const safeLat = Number(lat) || 11.25;
+      const safeLng = Number(lng) || 75.78;
+      const zoomLevel = activeGpsTelemetry.isActive ? 13 : 10;
 
       try {
         if (!leafletManagerMap) {
-          leafletManagerMap = L.map('managerGpsMapContainer').setView([lat, lng], 13);
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '© OpenStreetMap contributors'
-          }).addTo(leafletManagerMap);
+          leafletManagerMap = createLeafletOsmMap('map', safeLat, safeLng, zoomLevel);
+          if (!leafletManagerMap) return;
 
           const busIcon = L.divIcon({
-            html: '<div style="background:#059669;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 6px -1px rgba(0,0,0,0.3);border:2px solid white;font-size:16px;">🚌</div>',
+            html: '<div style="background:#059669;color:white;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.3);border:2.5px solid white;font-size:17px;">🚌</div>',
             className: 'custom-bus-icon',
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+          });
+
+          vehicleMarker = L.marker([safeLat, safeLng], { icon: busIcon }).addTo(leafletManagerMap);
+        }
+
+        const speedLabel = activeGpsTelemetry.speedKmh || 0;
+        const stopLabel = escapeHtml(activeGpsTelemetry.nextStop || tripConfig?.destination || 'Next Stop');
+        const updLabel = activeGpsTelemetry.updatedAt ? new Date(activeGpsTelemetry.updatedAt).toLocaleTimeString('en-IN') : 'Standby';
+        if (vehicleMarker) {
+          vehicleMarker.setLatLng([safeLat, safeLng]);
+          vehicleMarker.bindPopup(
+            `<div style="font-size:12px;line-height:1.4;">
+              <b>🚌 Trip Vehicle Location</b><br/>
+              <strong>Next Stop:</strong> ${stopLabel}<br/>
+              <strong>Speed:</strong> ${speedLabel} km/h • <strong>ETA:</strong> ${escapeHtml(activeGpsTelemetry.etaText || '--')}<br/>
+              <span style="font-family:monospace;font-size:10px;color:#475569;">${safeLat.toFixed(4)}, ${safeLng.toFixed(4)} (${updLabel})</span>
+            </div>`
+          );
+          if (activeGpsTelemetry.isActive) vehicleMarker.openPopup();
+        }
+        leafletManagerMap.panTo([safeLat, safeLng]);
+        setTimeout(() => { try { leafletManagerMap?.invalidateSize(); } catch (e) { } }, 160);
+        renderConsentingStudentsGps();
+      } catch (err) {
+        console.warn('Leaflet map initialization notice:', err);
+      }
+    }
+
+    function renderConsentingStudentsGps() {
+      const listEl = document.getElementById('gpsConsentingStudentsList');
+      const countEl = document.getElementById('gpsConsentingStudentsCount');
+      const sharedStudents = (Array.isArray(payments) ? payments : []).filter(p =>
+        p.locationSharingConsent && p.lastLocation && Number.isFinite(Number(p.lastLocation.lat)) && Number.isFinite(Number(p.lastLocation.lng))
+      );
+
+      if (countEl) {
+        countEl.textContent = `${sharedStudents.length} ${sharedStudents.length === 1 ? 'Participant' : 'Participants'} Sharing`;
+      }
+
+      if (leafletManagerMap && typeof L !== 'undefined') {
+        Object.values(studentLocationMarkers).forEach(m => { try { leafletManagerMap.removeLayer(m); } catch (e) { } });
+        studentLocationMarkers = {};
+
+        sharedStudents.forEach(s => {
+          const sLat = Number(s.lastLocation.lat);
+          const sLng = Number(s.lastLocation.lng);
+          const initials = escapeHtml(getStudentInitials(s.studentName || 'S'));
+          const pinIcon = L.divIcon({
+            html: `<div style="background:#4f46e5;color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.28);border:2px solid white;font-size:10px;font-weight:800;">${initials}</div>`,
+            className: 'custom-student-gps-icon',
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+          });
+          const marker = L.marker([sLat, sLng], { icon: pinIcon }).addTo(leafletManagerMap);
+          const ts = s.lastLocation.timestamp ? new Date(s.lastLocation.timestamp).toLocaleTimeString('en-IN') : '';
+          marker.bindPopup(
+            `<div style="font-size:11px;line-height:1.4;">
+              <b>${escapeHtml(s.studentName || 'Student')}</b><br/>
+              ${s.studentClass ? escapeHtml(s.studentClass) + ' • ' : ''}${escapeHtml(s.phone || '')}<br/>
+              <span style="font-family:monospace;color:#475569;">${sLat.toFixed(4)}, ${sLng.toFixed(4)}</span>
+              ${ts ? `<br/><span style="color:#64748b;">Updated: ${escapeHtml(ts)}</span>` : ''}
+            </div>`
+          );
+          studentLocationMarkers[s.id] = marker;
+        });
+      }
+
+      if (!listEl) return;
+      if (sharedStudents.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 py-3 col-span-full text-center">No participants currently sharing live location.</p>';
+        return;
+      }
+
+      listEl.innerHTML = sharedStudents.map(s => {
+        const sLat = Number(s.lastLocation.lat);
+        const sLng = Number(s.lastLocation.lng);
+        const tsStr = s.lastLocation.timestamp ? new Date(s.lastLocation.timestamp).toLocaleTimeString('en-IN') : 'Recent';
+        return `
+          <div class="p-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 shadow-2xs flex flex-col justify-between gap-2 transition">
+            <div>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-bold text-xs text-slate-900 truncate">${escapeHtml(s.studentName || 'Student')}</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">LIVE</span>
+              </div>
+              <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(s.studentClass || s.department || 'Participant')} • ${escapeHtml(tsStr)}</p>
+              <p class="font-mono text-[10px] text-indigo-700 font-bold mt-1">Lat: ${sLat.toFixed(4)}, Lng: ${sLng.toFixed(4)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1.5 border-t border-slate-100">
+              <button type="button" onclick="focusStudentOnGpsMap('${s.id}')"
+                class="flex-1 py-1 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[10px] transition cursor-pointer">
+                Locate on Map
+              </button>
+              <a href="https://www.google.com/maps?q=${sLat},${sLng}" target="_blank"
+                class="py-1 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px] transition">
+                Maps
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function focusStudentOnGpsMap(studentId) {
+      const s = payments.find(p => p.id === studentId);
+      if (!s || !s.lastLocation) return;
+      const lat = Number(s.lastLocation.lat);
+      const lng = Number(s.lastLocation.lng);
+      if (!leafletManagerMap) initManagerGpsMap(lat, lng);
+      if (leafletManagerMap) {
+        leafletManagerMap.setView([lat, lng], 15, { animate: true });
+        if (studentLocationMarkers[studentId]) studentLocationMarkers[studentId].openPopup();
+      }
+    }
+
+    function locateManagerNow() {
+      if (!navigator.geolocation) {
+        showToast('Geolocation is not supported on this device/browser.', 'error');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        activeGpsTelemetry = {
+          ...activeGpsTelemetry,
+          lat,
+          lng,
+          speedKmh: pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : activeGpsTelemetry.speedKmh,
+          updatedAt: Date.now()
+        };
+        updateGpsUIState(activeGpsTelemetry);
+        if (leafletManagerMap) {
+          leafletManagerMap.setView([lat, lng], 15, { animate: true });
+          if (vehicleMarker) vehicleMarker.openPopup();
+        }
+        try {
+          if (isAdminLoggedIn && currentTripId) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_gps_telemetry', currentTripId), activeGpsTelemetry, { merge: true });
+          }
+        } catch (e) { }
+        showToast(`Map centered on your live coordinates (${lat.toFixed(4)}, ${lng.toFixed(4)}) 📍`, 'success');
+      }, () => {
+        showToast('Location permission denied or unavailable.', 'error');
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    function initUserGpsMap(lat = 11.25, lng = 75.78) {
+      const container = document.getElementById('userGpsMap');
+      if (!container || typeof L === 'undefined') return;
+
+      const busLat = Number(activeGpsTelemetry.lat) || Number(lat) || 11.25;
+      const busLng = Number(activeGpsTelemetry.lng) || Number(lng) || 75.78;
+      const zoomLevel = activeGpsTelemetry.isActive ? 13 : 10;
+
+      try {
+        if (!leafletUserMap) {
+          leafletUserMap = createLeafletOsmMap('userGpsMap', busLat, busLng, zoomLevel);
+          if (!leafletUserMap) return;
+
+          const busIcon = L.divIcon({
+            html: '<div style="background:#059669;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(0,0,0,0.28);border:2px solid white;font-size:16px;">🚌</div>',
+            className: 'custom-user-bus-icon',
             iconSize: [32, 32],
             iconAnchor: [16, 16]
           });
+          userVehicleMarker = L.marker([busLat, busLng], { icon: busIcon }).addTo(leafletUserMap);
+        }
 
-          vehicleMarker = L.marker([lat, lng], { icon: busIcon }).addTo(leafletManagerMap);
-          vehicleMarker.bindPopup('<b>Trip Vehicle Live Location</b><br>Speed: 0 km/h').openPopup();
-        } else {
-          leafletManagerMap.invalidateSize();
-          if (vehicleMarker) {
-            vehicleMarker.setLatLng([lat, lng]);
-            leafletManagerMap.panTo([lat, lng]);
+        if (userVehicleMarker) {
+          userVehicleMarker.setLatLng([busLat, busLng]);
+          userVehicleMarker.bindPopup(
+            `<div style="font-size:12px;">
+              <b>🚌 Trip Vehicle</b><br/>
+              Next: ${escapeHtml(activeGpsTelemetry.nextStop || tripConfig?.destination || 'Destination')}<br/>
+              Speed: ${activeGpsTelemetry.speedKmh || 0} km/h • ETA: ${escapeHtml(activeGpsTelemetry.etaText || '--')}
+            </div>`
+          );
+        }
+
+        const myLoc = loggedInParticipant?.lastLocation;
+        if (myLoc && Number.isFinite(Number(myLoc.lat)) && Number.isFinite(Number(myLoc.lng))) {
+          const myLat = Number(myLoc.lat);
+          const myLng = Number(myLoc.lng);
+          if (!userSelfMarker) {
+            const selfIcon = L.divIcon({
+              html: '<div style="background:#4f46e5;color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.28);border:2px solid white;font-size:13px;">📍</div>',
+              className: 'custom-user-self-icon',
+              iconSize: [28, 28],
+              iconAnchor: [14, 14]
+            });
+            userSelfMarker = L.marker([myLat, myLng], { icon: selfIcon }).addTo(leafletUserMap);
+          } else {
+            userSelfMarker.setLatLng([myLat, myLng]);
+          }
+          userSelfMarker.bindPopup(`<b>Your Shared Location</b><br/><span style="font-family:monospace;">${myLat.toFixed(4)}, ${myLng.toFixed(4)}</span>`);
+        }
+
+        const coordsEl = document.getElementById('userGpsCoordsText');
+        if (coordsEl) {
+          coordsEl.textContent = `Vehicle: ${busLat.toFixed(4)}, ${busLng.toFixed(4)} • Stop: ${activeGpsTelemetry.nextStop || tripConfig?.destination || 'OpenStreetMap'}`;
+        }
+
+        setTimeout(() => { try { leafletUserMap?.invalidateSize(); } catch (e) { } }, 180);
+      } catch (err) {
+        console.warn('Participant Leaflet map notice:', err);
+      }
+    }
+
+    function locateParticipantNow() {
+      if (!navigator.geolocation) {
+        showToast('Geolocation is not supported on this device/browser.', 'error');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        if (loggedInParticipant) {
+          loggedInParticipant.lastLocation = { lat, lng, timestamp: Date.now() };
+          if (loggedInParticipant.locationSharingConsent) {
+            try {
+              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', loggedInParticipant.id), {
+                lastLocation: loggedInParticipant.lastLocation
+              }, { merge: true });
+            } catch (e) { }
           }
         }
-      } catch (err) {
-        console.warn('Leaflet map initialization notice:', err);
+        initUserGpsMap(lat, lng);
+        if (leafletUserMap) {
+          leafletUserMap.setView([lat, lng], 15, { animate: true });
+          if (userSelfMarker) userSelfMarker.openPopup();
+        }
+        const coordsEl = document.getElementById('userGpsCoordsText');
+        if (coordsEl) coordsEl.textContent = `Your Location: ${lat.toFixed(4)}, ${lng.toFixed(4)} (Accuracy ±${Math.round(pos.coords.accuracy || 0)}m)`;
+        showToast(`Centered map on your location (${lat.toFixed(4)}, ${lng.toFixed(4)}) 📍`, 'success');
+      }, () => {
+        showToast('Location permission denied or unavailable.', 'error');
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    function centerUserMapOnVehicle() {
+      const lat = Number(activeGpsTelemetry.lat) || 11.25;
+      const lng = Number(activeGpsTelemetry.lng) || 75.78;
+      initUserGpsMap(lat, lng);
+      if (leafletUserMap) {
+        leafletUserMap.setView([lat, lng], activeGpsTelemetry.isActive ? 14 : 10, { animate: true });
+        if (userVehicleMarker) userVehicleMarker.openPopup();
       }
     }
 
@@ -42999,13 +43308,16 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
       }
 
       if (speedEl) speedEl.textContent = `${telemetry.speedKmh || 0} km/h`;
-      if (nextStopEl) nextStopEl.textContent = telemetry.nextStop || 'Munnar Hill Station';
+      if (nextStopEl) nextStopEl.textContent = telemetry.nextStop || tripConfig?.destination || 'Trip Destination';
       if (etaEl) etaEl.textContent = telemetry.etaText || '-- mins';
-      if (coordsBadge && telemetry.lat && telemetry.lng) {
-        coordsBadge.textContent = `Lat: ${Number(telemetry.lat).toFixed(4)}, Lng: ${Number(telemetry.lng).toFixed(4)}`;
+      if (coordsBadge) {
+        const cLat = Number(telemetry.lat) || 11.25;
+        const cLng = Number(telemetry.lng) || 75.78;
+        coordsBadge.textContent = `Lat: ${cLat.toFixed(4)}, Lng: ${cLng.toFixed(4)}`;
       }
 
-      initManagerGpsMap(telemetry.lat || 10.0889, telemetry.lng || 77.0595);
+      initManagerGpsMap(telemetry.lat || 11.25, telemetry.lng || 75.78);
+      initUserGpsMap(telemetry.lat || 11.25, telemetry.lng || 75.78);
     }
 
     function openGpsRouteConfigModal() {
@@ -43053,9 +43365,9 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
     }
 
     function openGoogleMapsLiveNav() {
-      const lat = activeGpsTelemetry.lat || 10.0889;
-      const lng = activeGpsTelemetry.lng || 77.0595;
-      const destination = activeGpsTelemetry.nextStop || tripConfig.destination || 'Munnar';
+      const lat = activeGpsTelemetry.lat || 11.25;
+      const lng = activeGpsTelemetry.lng || 75.78;
+      const destination = activeGpsTelemetry.nextStop || tripConfig.destination || 'Kozhikode';
       const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&origin=${lat},${lng}`;
       window.open(url, '_blank');
     }
@@ -43075,19 +43387,27 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
         navigator.geolocation.getCurrentPosition(async (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
+          const locObj = { lat, lng, timestamp: Date.now() };
+          loggedInParticipant.locationSharingConsent = true;
+          loggedInParticipant.lastLocation = locObj;
+          initUserGpsMap(lat, lng);
+          if (leafletUserMap) leafletUserMap.setView([lat, lng], 14, { animate: true });
           try {
             await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', loggedInParticipant.id), {
               locationSharingConsent: true,
-              lastLocation: { lat, lng, timestamp: Date.now() }
+              lastLocation: locObj
             }, { merge: true });
             showToast('Location sharing with trip coordinators is active! ✓', 'success');
           } catch (e) {
             showToast('Location consent recorded.', 'success');
           }
-        }, (err) => {
+        }, () => {
+          const chk = document.getElementById('chkUserLocationConsent');
+          if (chk) chk.checked = false;
           showToast('Location permission denied.', 'error');
-        });
+        }, { enableHighAccuracy: true, timeout: 10000 });
       } else {
+        loggedInParticipant.locationSharingConsent = false;
         try {
           await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', loggedInParticipant.id), {
             locationSharingConsent: false
@@ -47821,7 +48141,13 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       enforceLiveAdminSessionAccess,
       forceLogoutSuspendedAdmin,
       getAdminAccessibleTripIds,
+      centerUserMapOnVehicle,
+      focusStudentOnGpsMap,
       initManagerGpsMap,
+      initUserGpsMap,
+      locateManagerNow,
+      locateParticipantNow,
+      renderConsentingStudentsGps,
       initPWAServiceWorker,
       initiateBalancePaymentFromPortal,
       isCustomBossSecurityActive,
