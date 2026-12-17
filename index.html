@@ -328,11 +328,28 @@
       scrollbar-width: none !important;
     }
 
-    #userNavTabs,
-    #adminBannerActions,
-    #adminSubTabs,
-    #nextGenSuiteNavButtons {
+    #userNavTabs {
       -webkit-overflow-scrolling: touch;
+    }
+
+    .admin-scroll-controls {
+      overflow-x: auto !important;
+      flex-wrap: nowrap !important;
+      min-width: 0;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      scroll-behavior: smooth;
+    }
+
+    .admin-scroll-controls::-webkit-scrollbar {
+      display: none !important;
+    }
+
+    .admin-scroll-controls > * {
+      flex-shrink: 0 !important;
+      white-space: nowrap;
     }
 
     /* USER ONLY: Train Track Animation Styles (Strictly not in admin panels) */
@@ -2134,7 +2151,7 @@
             </div>
           </div>
           <div id="adminBannerActions"
-            class="flex items-center gap-2 overflow-x-auto flex-nowrap no-scrollbar scroll-smooth w-full xl:w-auto max-w-full min-w-0 pb-0.5">
+            class="admin-scroll-controls flex items-center gap-2 w-full xl:w-auto pb-0.5">
             <button onclick="openTripManagerModal()"
               class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md transition shrink-0 whitespace-nowrap cursor-pointer"
               title="Switch or Manage Multiple Trips">
@@ -2276,7 +2293,7 @@
             <span class="text-[11px] text-indigo-800/80">Toggle schedule & helpline tabs on participant devices</span>
           </div>
         </div>
-        <div class="flex items-center gap-2 overflow-x-auto flex-nowrap no-scrollbar scroll-smooth max-w-full">
+        <div class="admin-scroll-controls flex items-center gap-2">
           <button type="button" id="quickToggleItineraryBtn" onclick="toggleStudentFeatureVisibility('itinerary')"
             class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-2xs border cursor-pointer shrink-0 whitespace-nowrap">
             <i data-lucide="map" class="w-3 h-3"></i>
@@ -2292,7 +2309,7 @@
 
       <!-- Manager Sub-Tabs (Always single horizontal scrollable control bar, not stacked list) -->
       <div id="adminSubTabs"
-        class="bg-white/95 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-1 overflow-x-auto flex-nowrap w-full max-w-full no-scrollbar scroll-smooth">
+        class="admin-scroll-controls bg-white/95 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-1 w-full">
         <button onclick="switchManagerSubTab('students')" id="subTabBtn-students"
           class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-xs cursor-pointer">
           <i data-lucide="users" class="w-4 h-4"></i>
@@ -2447,7 +2464,7 @@
             <span>Back to Standard View</span>
           </button>
         </div>
-        <div id="nextGenSuiteNavButtons" class="flex items-center gap-2 overflow-x-auto flex-nowrap no-scrollbar scroll-smooth pb-1 max-w-full">
+        <div id="nextGenSuiteNavButtons" class="admin-scroll-controls flex items-center gap-2 pb-1">
           <button type="button" onclick="switchManagerSubTab('command-center')" id="nextGenPill-command-center"
             class="px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition shrink-0 bg-emerald-600 text-white shadow-xs">
             <i data-lucide="bot" class="w-3.5 h-3.5"></i>
@@ -3305,7 +3322,7 @@
           </div>
 
           <!-- Quick Department Filter Pills -->
-          <div id="analyticsDeptPillsBar" class="flex items-center gap-1.5 flex-wrap"></div>
+          <div id="analyticsDeptPillsBar" class="admin-scroll-controls flex items-center gap-1.5"></div>
 
           <!-- Gender KPI Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -3994,7 +4011,7 @@
             </div>
 
             <!-- Quick Batch Exports & Scope Switcher -->
-            <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <div class="admin-scroll-controls flex items-center gap-2">
               <div class="inline-flex p-1 bg-white/10 rounded-xl border border-white/15 backdrop-blur-sm">
                 <button type="button" id="reportsScopeBtn-active" onclick="setReportsScope('active')"
                   class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-600 text-white shadow-xs transition">
@@ -4114,7 +4131,7 @@
                 <p class="text-xs text-slate-300">Assign verified students to hotel rooms, track occupancy rates,
                   transfer occupants, and monitor check-in/check-out status.</p>
               </div>
-              <div class="flex items-center gap-2 flex-wrap">
+              <div class="admin-scroll-controls flex items-center gap-2">
                 <button type="button" onclick="openAddRoomModal()"
                   class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
                   <i data-lucide="plus" class="w-4 h-4"></i>
@@ -4183,7 +4200,7 @@
                     placeholder="Search room #, floor, room type, or student name..."
                     class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-teal-500" />
                 </div>
-                <div class="flex items-center gap-1.5 flex-wrap">
+                <div class="admin-scroll-controls flex items-center gap-1.5">
                   <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mr-1">Filter:</span>
                   <button type="button" id="btnRoomFilterAll" onclick="setRoomFilter('all')"
                     class="px-2.5 py-1 rounded-lg border border-teal-500 bg-teal-50 text-[11px] font-extrabold text-teal-800 transition cursor-pointer shadow-2xs">All</button>
@@ -4306,7 +4323,7 @@
           <!-- Bottom Row: Filters, Separation & Action Toolbars -->
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-slate-100">
             <!-- Left: Dropdown Filters & Separation Mode -->
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="admin-scroll-controls flex items-center gap-2 pb-0.5">
               <select id="dashStatusFilter" onchange="renderDashboard()"
                 class="bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
                 <option value="All">All Verification</option>
@@ -4379,7 +4396,7 @@
             </div>
 
             <!-- Right: Utilities & Exports Grouped -->
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="admin-scroll-controls flex items-center gap-2 pb-0.5">
               <!-- Utility Tools -->
               <button type="button" onclick="runAutomatedPaymentReconciliation()"
                 class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
@@ -4442,8 +4459,8 @@
           </div>
 
           <!-- Profile Completion Quick Filter Strip -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-            <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+            <div class="admin-scroll-controls flex items-center gap-1.5 flex-1">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 flex items-center gap-1 mr-1">
                 <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
                 <span>Profile Filter:</span>
@@ -4559,7 +4576,7 @@
               </p>
             </div>
             <!-- Actions Ribbon (Features 75, 78, 85) -->
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="admin-scroll-controls flex items-center gap-2">
               <button type="button" onclick="openQrScannerModal()"
                 class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-xs flex items-center gap-2 shadow-md transition">
                 <i data-lucide="camera" class="w-4 h-4"></i>
@@ -5889,7 +5906,7 @@
                 Plan stops, assembly times, meal halts, and tourist spots.
               </p>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="admin-scroll-controls flex items-center gap-2">
               <button type="button" onclick="toggleAdaptiveItineraryDrawer()" id="btnToggleAdaptiveItin"
                 class="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center gap-1.5 transition shadow-sm"><i
                   data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i><span id="btnToggleAdaptiveItinText">AI
@@ -5947,7 +5964,7 @@
                 Quick contact cards for Drivers, Staff Leads, Bus in-charges & Emergency Helplines.
               </p>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="admin-scroll-controls flex items-center gap-2">
               <button type="button" onclick="toggleStudentFeatureVisibility('contacts')" id="contactsHeaderToggleBtn"
                 class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
                 <i data-lucide="eye" class="w-3.5 h-3.5 text-indigo-600"></i>
@@ -5992,7 +6009,7 @@
                 WhatsApp & Email.
               </p>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="admin-scroll-controls flex items-center gap-2">
               <button onclick="openCreateAnnouncementModal()"
                 class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
                 <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
@@ -6209,7 +6226,7 @@
             </div>
 
             <!-- Controls: Mock Toggle & API Settings -->
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="admin-scroll-controls flex items-center gap-2">
               <div
                 class="flex items-center gap-2 bg-white/90 border border-slate-200 px-3 py-1.5 rounded-xl shadow-2xs">
                 <span class="text-xs font-extrabold text-slate-600">Mode:</span>
@@ -6254,7 +6271,7 @@
             </div>
 
             <!-- Quick Sample PNR Chips -->
-            <div class="flex flex-wrap items-center gap-2 text-xs pt-1">
+            <div class="admin-scroll-controls flex items-center gap-2 text-xs pt-1">
               <span class="text-slate-500 font-bold">Quick Test PNRs:</span>
               <button type="button" onclick="fillSamplePNR('4447386706')"
                 class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-mono font-bold hover:bg-emerald-500 shadow-2xs transition">
@@ -6318,7 +6335,7 @@
             </div>
 
             <!-- Global Actions: PDF & Excel Coach Export -->
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="admin-scroll-controls flex items-center gap-2">
               <!-- Feature 46 & 47: Manual Train & PNR Management -->
               <button type="button" onclick="openManualPnrModal()"
                 class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition"
@@ -6356,7 +6373,7 @@
           </div>
 
           <!-- View Mode Switcher Toolbar -->
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="admin-scroll-controls flex items-center justify-between gap-3 pt-1">
             <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold border border-slate-200">
               <button type="button" id="railViewTab_batches" onclick="setRailwayViewMode('batches')"
                 class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs font-extrabold transition flex items-center gap-1.5">
@@ -6376,7 +6393,7 @@
             </div>
 
             <!-- Filter Toolbar: Journey, Status, Coach, and Multi-field Search -->
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-nowrap items-center gap-2 shrink-0">
               <!-- Journey Filter -->
               <div
                 class="inline-flex items-center bg-slate-100 p-0.5 rounded-xl text-xs font-bold border border-slate-200">
@@ -6729,7 +6746,7 @@
             </div>
 
             <!-- Header Quick Actions -->
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="admin-scroll-controls flex items-center gap-2">
               <button type="button" onclick="openBossCredentialsModal()"
                 class="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200/90 font-extrabold text-xs flex items-center gap-1.5 shadow-2xs transition"
                 title="Edit Boss Login Email, Password & Recovery PIN">
@@ -6792,9 +6809,9 @@
             </div>
           </div>
 
-          <!-- Boss Section Navigation Tabs (Scrolls on mobile only; wraps cleanly on laptops & PCs) -->
-          <div
-            class="bg-white/80 backdrop-blur-md p-1.5 rounded-2xl border border-purple-200/80 shadow-xs flex items-center gap-1 overflow-x-auto flex-nowrap md:overflow-x-visible md:flex-wrap no-scrollbar mb-5">
+          <!-- Boss Section Navigation Tabs (Single horizontal scrollable bar) -->
+          <div id="bossSubTabsBar"
+            class="admin-scroll-controls bg-white/80 backdrop-blur-md p-1.5 rounded-2xl border border-purple-200/80 shadow-xs flex items-center gap-1 mb-5">
             <button type="button" onclick="switchBossDashboardTab('admins')" id="bossSubTabBtn-admins"
               class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 shrink-0 bg-purple-600 text-white shadow-xs cursor-pointer">
               <i data-lucide="users" class="w-4 h-4"></i>
@@ -6901,7 +6918,7 @@
                   class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs text-slate-900 font-medium" />
               </div>
 
-              <div class="flex items-center gap-2 flex-wrap">
+              <div class="admin-scroll-controls flex items-center gap-2">
                 <div class="flex items-center bg-slate-100 p-0.5 rounded-xl text-xs font-bold shrink-0">
                   <button type="button" id="bossTripStatusBtn_all" onclick="setBossTripStatusFilter('all')"
                     class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs font-extrabold text-[11px]">All</button>
@@ -6941,7 +6958,7 @@
                   class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-xs text-slate-900 font-medium" />
               </div>
 
-              <div class="flex items-center gap-2 flex-wrap">
+              <div class="admin-scroll-controls flex items-center gap-2">
                 <!-- Trip Filter Dropdown -->
                 <select id="bossPaymentTripFilter" onchange="renderBossGlobalPayments()"
                   class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
@@ -11866,7 +11883,7 @@
             class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">
             Cancel
           </button>
-          <button type="submit"
+          <button type="submit" id="btnSaveParticipantProfile"
             class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold shadow-sm cursor-pointer">
             Save My Profile
           </button>
@@ -48999,9 +49016,9 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       if (typeof updatePayFormProfileCompletion === 'function') updatePayFormProfileCompletion();
     })();
     (function enableHorizontalAdminWheelScroll() {
-      ['adminBannerActions', 'adminSubTabs', 'nextGenSuiteNavButtons'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
+      document.querySelectorAll('.admin-scroll-controls').forEach((el) => {
+        if (!el || el.dataset.wheelScrollBound === '1') return;
+        el.dataset.wheelScrollBound = '1';
         el.addEventListener('wheel', (ev) => {
           if (el.scrollWidth <= el.clientWidth) return;
           if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && ev.deltaY !== 0) {
