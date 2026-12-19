@@ -839,9 +839,9 @@
         </div>
 
         <!-- Per Student Fee Card -->
-        <div
+        <div id="heroPerStudentFeeCard"
           class="flex items-center justify-between lg:justify-start gap-4 bg-white border-2 border-emerald-200 px-4 sm:px-5 py-3 rounded-2xl shadow-sm">
-          <div>
+          <div id="heroPerStudentFeeWrap">
             <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Total Trip Fee</p>
             <p class="font-display text-2xl font-extrabold text-emerald-600">
               <span id="heroTripAmount">₹1,500</span>
@@ -942,7 +942,7 @@
                   id="userTripDestText">Munnar & Vagamon</span></span>
               <span>• <i data-lucide="calendar" class="w-3.5 h-3.5 inline text-indigo-500"></i> <span
                   id="userTripDatesText">Nov 15 – Nov 18, 2026</span></span>
-              <span>• 💰 Total Fee: <span id="userTripTotalFeeText"
+              <span id="userTripTotalFeeMeta">• 💰 Total Fee: <span id="userTripTotalFeeText"
                   class="font-bold text-slate-800">₹2,500</span></span>
             </p>
 
@@ -2100,6 +2100,42 @@
               <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
               <span>Share on WhatsApp</span>
             </button>
+          </div>
+        </div>
+        <div id="userItineraryAttachmentsBox" class="hidden space-y-4 mb-5">
+          <div id="userItineraryPdfCard" class="hidden rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-emerald-50 border border-indigo-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0 shadow-xs">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">Attached Official Itinerary PDF</span>
+                <p id="userItinPdfTitle" class="font-display font-bold text-sm text-slate-900 truncate mt-0.5">Official Trip Itinerary.pdf</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <button type="button" onclick="viewAttachedItineraryPdf()"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>View PDF</span>
+              </button>
+              <button type="button" onclick="downloadAttachedItineraryPdf()"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Download</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="userItineraryPhotosWrap" class="hidden rounded-2xl bg-slate-50/90 border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-display font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <i data-lucide="images" class="w-4 h-4 text-emerald-600"></i>
+                <span>Trip Itinerary Photos &amp; Route Visuals</span>
+              </h4>
+              <span id="userItinPhotosCount" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">0 Photos</span>
+            </div>
+            <div id="userItineraryPhotosGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
           </div>
         </div>
         <div id="userItineraryListContainer" class="space-y-3"></div>
@@ -6130,6 +6166,96 @@
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span>Add Activity</span>
               </button>
+            </div>
+          </div>
+
+          <!-- Official Itinerary PDF & Photos Attachment Manager -->
+          <div id="adminItineraryAttachmentsCard" class="mb-5 rounded-2xl bg-gradient-to-br from-slate-50 via-indigo-50/40 to-emerald-50/40 border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+              <div>
+                <h4 class="font-display font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                  <i data-lucide="paperclip" class="w-4 h-4 text-indigo-600"></i>
+                  <span>Attached Itinerary PDF &amp; Photos (Visible on Trip Day-to-Day Itinerary)</span>
+                </h4>
+                <p class="text-[11px] text-slate-500">Attach an official brochure/schedule PDF and route or sightseeing photos for students &amp; faculty.</p>
+              </div>
+              <span id="adminItinAttachSummaryBadge" class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-700 shrink-0 self-start sm:self-center">No attachments</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Official Itinerary PDF Panel -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4 text-rose-600"></i>
+                    <span>Official Itinerary PDF</span>
+                  </span>
+                  <label class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] flex items-center gap-1.5 cursor-pointer transition shadow-xs">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <span>Upload PDF</span>
+                    <input type="file" id="itinPdfFileInput" accept="application/pdf,.pdf" class="hidden" onchange="handleItineraryPdfUpload(event)" />
+                  </label>
+                </div>
+
+                <div class="space-y-2">
+                  <input type="text" id="itinPdfNameInput" placeholder="PDF Display Name (e.g. Official Munnar Itinerary)"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                  <div class="flex items-center gap-2">
+                    <input type="url" id="itinPdfUrlInput" placeholder="Or paste PDF link / Google Drive share URL..."
+                      class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                    <button type="button" onclick="saveItineraryPdfUrl()"
+                      class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0 transition cursor-pointer">
+                      Save Link
+                    </button>
+                  </div>
+                  <p class="text-[10px] text-slate-400">Direct upload supports PDFs up to 650 KB. For larger PDFs, paste a shareable PDF / Google Drive link.</p>
+                </div>
+
+                <div id="adminAttachedPdfStatus" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                    <span id="adminAttachedPdfName" class="text-xs font-bold text-emerald-900 truncate">Official Itinerary.pdf</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="viewAttachedItineraryPdf()"
+                      class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-[11px] font-bold transition cursor-pointer">View</button>
+                    <button type="button" onclick="downloadAttachedItineraryPdf()"
+                      class="px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-[11px] font-bold transition cursor-pointer">Download</button>
+                    <button type="button" onclick="removeItineraryPdf()"
+                      class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-bold transition cursor-pointer">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Trip Itinerary Photos Panel -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                    <i data-lucide="images" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Itinerary Photos</span>
+                    <span id="adminItineraryPhotosCount" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
+                  </span>
+                  <label class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1.5 cursor-pointer transition shadow-xs">
+                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                    <span>Upload Photos</span>
+                    <input type="file" id="itinPhotosFileInput" accept="image/*" multiple class="hidden" onchange="handleItineraryPhotosUpload(event)" />
+                  </label>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <input type="url" id="itinPhotoUrlInput" placeholder="Paste photo image URL..."
+                    class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  <input type="text" id="itinPhotoCaptionInput" placeholder="Caption (optional)"
+                    class="sm:w-36 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  <button type="button" onclick="addItineraryPhotoByUrl()"
+                    class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0 transition cursor-pointer">
+                    + Add
+                  </button>
+                </div>
+
+                <div id="adminItineraryPhotosGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 empty:hidden"></div>
+                <p id="adminItineraryPhotosEmpty" class="text-[11px] text-slate-400 italic">No itinerary photos added yet. Upload multiple images or add photo URLs.</p>
+              </div>
             </div>
           </div>
 
@@ -15522,7 +15648,10 @@
       consentLetterOrg: '',
       consentLetterTo: '',
       consentLetterSubject: '',
-      consentLetterTemplate: ''
+      consentLetterTemplate: '',
+      itineraryPdfUrl: '',
+      itineraryPdfName: '',
+      itineraryPhotos: []
     };
 
     // Raw unfiltered collections from Firestore
@@ -16178,7 +16307,14 @@
       unsubConfig = onSnapshot(configDocRef, (snap) => {
         if (snap.exists()) {
           const d = snap.data();
-          tripConfig = { ...tripConfig, ...d };
+          tripConfig = {
+            ...tripConfig,
+            itineraryPdfUrl: '',
+            itineraryPdfName: '',
+            itineraryPhotos: [],
+            ...d,
+            itineraryPhotos: Array.isArray(d.itineraryPhotos) ? d.itineraryPhotos : []
+          };
           // Sync RapidAPI and AI Assistant settings from cloud across devices
           if (d.rapidApiConfig) {
             if (d.rapidApiConfig.key) localStorage.setItem('trippay_rapidapi_key', d.rapidApiConfig.key);
@@ -16220,7 +16356,10 @@
               consentLetterOrg: meta.consentLetterOrg || '',
               consentLetterTo: meta.consentLetterTo || '',
               consentLetterSubject: meta.consentLetterSubject || '',
-              consentLetterTemplate: meta.consentLetterTemplate || ''
+              consentLetterTemplate: meta.consentLetterTemplate || '',
+              itineraryPdfUrl: meta.itineraryPdfUrl || '',
+              itineraryPdfName: meta.itineraryPdfName || '',
+              itineraryPhotos: Array.isArray(meta.itineraryPhotos) ? meta.itineraryPhotos : []
             };
             applyTripConfigToUI();
             syncPaymentCapacityUI();
@@ -16767,6 +16906,8 @@
       document.getElementById('heroAdvanceAmount').textContent = formatINR(tripConfig.advanceAmount || 500);
       document.getElementById('presetFullText').textContent = formatINR(tripConfig.tripAmount);
       document.getElementById('presetAdvanceText').textContent = formatINR(tripConfig.advanceAmount || 500);
+      if (typeof syncFeeVisibilityForParticipant === 'function') syncFeeVisibilityForParticipant();
+      if (typeof renderItineraryAttachments === 'function') renderItineraryAttachments();
 
       document.getElementById('headerUpiId').textContent = tripConfig.upiId;
       document.getElementById('cardUpiIdText').textContent = tripConfig.upiId;
@@ -20623,10 +20764,22 @@
       }
     }
 
+    function syncFeeVisibilityForParticipant() {
+      const isFeeExemptFaculty = !!loggedInParticipant && isTeacherRecord(loggedInParticipant) && !isTeacherPaymentEnabled(loggedInParticipant);
+      const feeWrap = document.getElementById('heroPerStudentFeeWrap');
+      const feeCard = document.getElementById('heroPerStudentFeeCard');
+      const overviewFeeMeta = document.getElementById('userTripTotalFeeMeta');
+      if (feeWrap) feeWrap.classList.toggle('hidden', isFeeExemptFaculty);
+      if (feeCard) feeCard.classList.toggle('hidden', isFeeExemptFaculty && !isAdminLoggedIn);
+      if (overviewFeeMeta) overviewFeeMeta.classList.toggle('hidden', isFeeExemptFaculty);
+    }
+
     function updateParticipantDashboardUI() {
       const authBox = document.getElementById('participantAuthPrompt');
       const dashBox = document.getElementById('participantDashboard');
       const navText = document.getElementById('portalNavText');
+
+      syncFeeVisibilityForParticipant();
 
       if (!loggedInParticipant) {
         authBox.classList.remove('hidden');
@@ -21647,6 +21800,7 @@
           if (btnEl) btnEl.classList.add('hidden');
         });
       }
+      if (typeof syncFeeVisibilityForParticipant === 'function') syncFeeVisibilityForParticipant();
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
@@ -21843,6 +21997,7 @@
         updateBossGlobalKPIs();
         switchBossDashboardTab(activeBossDashboardTab || 'admins');
       }
+      if (typeof syncFeeVisibilityForParticipant === 'function') syncFeeVisibilityForParticipant();
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
@@ -21861,6 +22016,7 @@
         drawer.classList.add('hidden');
         if (txt) txt.textContent = 'AI Expense Audit';
       }
+      if (typeof syncFeeVisibilityForParticipant === 'function') syncFeeVisibilityForParticipant();
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
@@ -21879,6 +22035,7 @@
         drawer.classList.add('hidden');
         if (txt) txt.textContent = 'AI Schedule Sync';
       }
+      if (typeof syncFeeVisibilityForParticipant === 'function') syncFeeVisibilityForParticipant();
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
@@ -25838,9 +25995,408 @@ Thank you!`;
         }
       }
 
+      renderItineraryAttachments();
+
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
+    }
+
+    let _cachedItinPdfBlobUrl = '';
+
+    function getItineraryConfigPayloadSize(pdfUrl, pdfName, photos) {
+      try {
+        return JSON.stringify({
+          itineraryPdfUrl: pdfUrl || '',
+          itineraryPdfName: pdfName || '',
+          itineraryPhotos: Array.isArray(photos) ? photos : []
+        }).length;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function renderItineraryAttachments() {
+      const pdfUrl = (tripConfig.itineraryPdfUrl || '').trim();
+      const pdfName = (tripConfig.itineraryPdfName || '').trim() || 'Official Trip Itinerary.pdf';
+      const photos = Array.isArray(tripConfig.itineraryPhotos) ? tripConfig.itineraryPhotos.filter(p => p && p.url) : [];
+
+      // Admin inputs & status sync
+      const nameInput = document.getElementById('itinPdfNameInput');
+      const urlInput = document.getElementById('itinPdfUrlInput');
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = (tripConfig.itineraryPdfName || '').trim();
+      }
+      if (urlInput && document.activeElement !== urlInput) {
+        urlInput.value = pdfUrl && !pdfUrl.startsWith('data:') ? pdfUrl : '';
+      }
+
+      const adminPdfStatus = document.getElementById('adminAttachedPdfStatus');
+      const adminPdfNameEl = document.getElementById('adminAttachedPdfName');
+      if (adminPdfStatus && adminPdfNameEl) {
+        if (pdfUrl) {
+          adminPdfStatus.classList.remove('hidden');
+          adminPdfNameEl.textContent = pdfName + (pdfUrl.startsWith('data:') ? ' (Uploaded File)' : ' (External Link)');
+        } else {
+          adminPdfStatus.classList.add('hidden');
+        }
+      }
+
+      const summaryBadge = document.getElementById('adminItinAttachSummaryBadge');
+      if (summaryBadge) {
+        const parts = [];
+        if (pdfUrl) parts.push('1 PDF');
+        if (photos.length > 0) parts.push(`${photos.length} Photo${photos.length === 1 ? '' : 's'}`);
+        if (parts.length > 0) {
+          summaryBadge.textContent = parts.join(' • ') + ' Attached';
+          summaryBadge.className = 'text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0 self-start sm:self-center';
+        } else {
+          summaryBadge.textContent = 'No attachments';
+          summaryBadge.className = 'text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-700 shrink-0 self-start sm:self-center';
+        }
+      }
+
+      const adminGrid = document.getElementById('adminItineraryPhotosGrid');
+      const adminEmpty = document.getElementById('adminItineraryPhotosEmpty');
+      const adminCount = document.getElementById('adminItineraryPhotosCount');
+      if (adminCount) adminCount.textContent = String(photos.length);
+      if (adminGrid && adminEmpty) {
+        if (photos.length === 0) {
+          adminGrid.innerHTML = '';
+          adminEmpty.classList.remove('hidden');
+        } else {
+          adminEmpty.classList.add('hidden');
+          adminGrid.innerHTML = photos.map((p, idx) => `
+            <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-square shadow-xs">
+              <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption || 'Itinerary Photo')}"
+                onclick="previewItineraryPhoto(${idx})"
+                class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition duration-300" />
+              ${p.caption ? `<div class="absolute inset-x-0 bottom-0 bg-slate-950/75 px-1.5 py-1 text-[10px] font-semibold text-white truncate pointer-events-none">${escapeHtml(p.caption)}</div>` : ''}
+              <button type="button" onclick="removeItineraryPhoto(${idx})" title="Remove photo"
+                class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600/95 hover:bg-rose-700 text-white flex items-center justify-center shadow-md cursor-pointer transition">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `).join('');
+        }
+      }
+
+      // User & Faculty Day-to-Day Itinerary Attachment View
+      const userBox = document.getElementById('userItineraryAttachmentsBox');
+      const userPdfCard = document.getElementById('userItineraryPdfCard');
+      const userPdfTitle = document.getElementById('userItinPdfTitle');
+      const userPhotosWrap = document.getElementById('userItineraryPhotosWrap');
+      const userPhotosCount = document.getElementById('userItinPhotosCount');
+      const userPhotosGrid = document.getElementById('userItineraryPhotosGrid');
+
+      if (userBox) {
+        const hasAny = Boolean(pdfUrl) || photos.length > 0;
+        userBox.classList.toggle('hidden', !hasAny);
+        if (userPdfCard && userPdfTitle) {
+          userPdfCard.classList.toggle('hidden', !pdfUrl);
+          if (pdfUrl) userPdfTitle.textContent = pdfName;
+        }
+        if (userPhotosWrap && userPhotosGrid && userPhotosCount) {
+          userPhotosWrap.classList.toggle('hidden', photos.length === 0);
+          userPhotosCount.textContent = `${photos.length} Photo${photos.length === 1 ? '' : 's'}`;
+          userPhotosGrid.innerHTML = photos.map((p, idx) => `
+            <div onclick="previewItineraryPhoto(${idx})"
+              class="group relative rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs cursor-pointer hover:shadow-md transition">
+              <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+                <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption || 'Trip Itinerary Photo')}"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              </div>
+              <div class="px-2.5 py-2 flex items-center justify-between gap-1.5 bg-white">
+                <span class="text-[11px] font-bold text-slate-800 truncate">${escapeHtml(p.caption || ('Trip Photo ' + (idx + 1)))}</span>
+                <i data-lucide="maximize-2" class="w-3 h-3 text-emerald-600 shrink-0"></i>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function previewItineraryPhoto(idx) {
+      const photos = Array.isArray(tripConfig.itineraryPhotos) ? tripConfig.itineraryPhotos : [];
+      const item = photos[idx];
+      if (!item || !item.url) return;
+      openImageLightboxModal(item.url, item.caption || `Trip Itinerary Photo ${idx + 1}`);
+    }
+
+    async function saveItineraryAttachmentsToCloud(patch) {
+      const nextPdfUrl = patch.itineraryPdfUrl !== undefined ? patch.itineraryPdfUrl : (tripConfig.itineraryPdfUrl || '');
+      const nextPdfName = patch.itineraryPdfName !== undefined ? patch.itineraryPdfName : (tripConfig.itineraryPdfName || '');
+      const nextPhotos = patch.itineraryPhotos !== undefined ? patch.itineraryPhotos : (Array.isArray(tripConfig.itineraryPhotos) ? tripConfig.itineraryPhotos : []);
+
+      const payloadSize = getItineraryConfigPayloadSize(nextPdfUrl, nextPdfName, nextPhotos);
+      if (payloadSize > 900000) {
+        showToast('Cloud attachment limit (~900 KB) reached. Use external PDF/photo links or remove old files.', 'error');
+        return false;
+      }
+
+      try {
+        const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId), {
+          ...patch,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        tripConfig = { ...tripConfig, ...patch };
+        renderItineraryAttachments();
+        return true;
+      } catch (err) {
+        console.error('Itinerary attachment save error:', err);
+        showToast('Failed to save itinerary attachment: ' + (err?.message || 'Cloud error'), 'error');
+        return false;
+      }
+    }
+
+    function handleItineraryPdfUpload(e) {
+      const file = e?.target?.files?.[0];
+      if (!file) return;
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+      if (!isPdf) {
+        showToast('Please select a valid PDF (.pdf) file.', 'error');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 650 * 1024) {
+        showToast('PDF exceeds 650 KB direct upload limit. Paste a Google Drive or direct PDF URL instead.', 'error');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || '');
+        const customName = (document.getElementById('itinPdfNameInput')?.value || '').trim();
+        const finalName = customName || file.name || 'Official_Itinerary.pdf';
+        const ok = await saveItineraryAttachmentsToCloud({
+          itineraryPdfUrl: dataUrl,
+          itineraryPdfName: finalName
+        });
+        if (ok) showToast('Itinerary PDF attached & synced live!');
+        e.target.value = '';
+      };
+      reader.onerror = () => {
+        showToast('Could not read the selected PDF file.', 'error');
+        e.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveItineraryPdfUrl() {
+      const urlVal = (document.getElementById('itinPdfUrlInput')?.value || '').trim();
+      const nameVal = (document.getElementById('itinPdfNameInput')?.value || '').trim();
+      const existingUrl = (tripConfig.itineraryPdfUrl || '').trim();
+
+      if (!urlVal && !existingUrl) {
+        showToast('Please paste a PDF link URL or upload a PDF file first.', 'error');
+        return;
+      }
+      if (urlVal && !/^https?:\/\//i.test(urlVal)) {
+        showToast('Please enter a valid http:// or https:// PDF link.', 'error');
+        return;
+      }
+
+      const finalUrl = urlVal || existingUrl;
+      const finalName = nameVal || (tripConfig.itineraryPdfName || '').trim() || 'Official Trip Itinerary.pdf';
+      const ok = await saveItineraryAttachmentsToCloud({
+        itineraryPdfUrl: finalUrl,
+        itineraryPdfName: finalName
+      });
+      if (ok) showToast('Official Itinerary PDF saved!');
+    }
+
+    async function removeItineraryPdf() {
+      if (!confirm('Remove the attached official itinerary PDF?')) return;
+      const nameEl = document.getElementById('itinPdfNameInput');
+      const urlEl = document.getElementById('itinPdfUrlInput');
+      if (nameEl) nameEl.value = '';
+      if (urlEl) urlEl.value = '';
+      const ok = await saveItineraryAttachmentsToCloud({
+        itineraryPdfUrl: '',
+        itineraryPdfName: ''
+      });
+      if (ok) showToast('Attached itinerary PDF removed.');
+    }
+
+    function resolveAttachedPdfOpenUrl(rawUrl) {
+      const clean = String(rawUrl || '').trim();
+      if (!clean) return '';
+      if (!clean.startsWith('data:')) return clean;
+      try {
+        const commaIdx = clean.indexOf(',');
+        if (commaIdx === -1) return '';
+        const b64 = clean.slice(commaIdx + 1);
+        const binary = atob(b64);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        if (_cachedItinPdfBlobUrl) {
+          try { URL.revokeObjectURL(_cachedItinPdfBlobUrl); } catch (e) { }
+        }
+        _cachedItinPdfBlobUrl = URL.createObjectURL(blob);
+        return _cachedItinPdfBlobUrl;
+      } catch (err) {
+        console.error('PDF blob decode error:', err);
+        return '';
+      }
+    }
+
+    function viewAttachedItineraryPdf() {
+      const rawUrl = (tripConfig.itineraryPdfUrl || '').trim();
+      if (!rawUrl) {
+        showToast('No itinerary PDF attached yet.', 'error');
+        return;
+      }
+      const openUrl = resolveAttachedPdfOpenUrl(rawUrl);
+      if (!openUrl) {
+        showToast('Unable to open attached PDF.', 'error');
+        return;
+      }
+      const win = window.open(openUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        showToast('Popup blocked — please allow popups or click Download.', 'warning');
+      }
+    }
+
+    function downloadAttachedItineraryPdf() {
+      const rawUrl = (tripConfig.itineraryPdfUrl || '').trim();
+      if (!rawUrl) {
+        showToast('No itinerary PDF attached yet.', 'error');
+        return;
+      }
+      const rawTitle = (tripConfig.itineraryPdfName || tripConfig.tripTitle || 'Trip_Itinerary').trim();
+      const safeFileName = (rawTitle.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^_+|_+$/g, '') || 'Trip_Itinerary') + (rawTitle.toLowerCase().endsWith('.pdf') ? '' : '.pdf');
+      if (rawUrl.startsWith('data:')) {
+        const blobUrl = resolveAttachedPdfOpenUrl(rawUrl);
+        if (!blobUrl) {
+          showToast('Unable to prepare PDF download.', 'error');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = safeFileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Downloading attached itinerary PDF...');
+      } else {
+        const a = document.createElement('a');
+        a.href = rawUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.download = safeFileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    }
+
+    function compressItineraryImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width || 900;
+            let h = img.height || 900;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = () => reject(new Error('Invalid image file'));
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = () => reject(new Error('Could not read image'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleItineraryPhotosUpload(e) {
+      const files = Array.from(e?.target?.files || []);
+      if (files.length === 0) return;
+
+      const existing = Array.isArray(tripConfig.itineraryPhotos) ? [...tripConfig.itineraryPhotos] : [];
+      const captionInput = document.getElementById('itinPhotoCaptionInput');
+      const customCaption = (captionInput?.value || '').trim();
+      const added = [];
+
+      showToast(`Processing ${files.length} photo${files.length === 1 ? '' : 's'}...`);
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (!file.type.startsWith('image/')) continue;
+        try {
+          const dataUrl = await compressItineraryImageFile(file);
+          const fallbackCap = (file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+          added.push({
+            url: dataUrl,
+            caption: customCaption ? (files.length > 1 ? `${customCaption} (${i + 1})` : customCaption) : fallbackCap,
+            addedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error('Itinerary photo compress error:', err);
+        }
+      }
+
+      e.target.value = '';
+      if (added.length === 0) {
+        showToast('No valid images selected.', 'error');
+        return;
+      }
+      const nextPhotos = [...existing, ...added];
+      const ok = await saveItineraryAttachmentsToCloud({ itineraryPhotos: nextPhotos });
+      if (ok) {
+        if (captionInput) captionInput.value = '';
+        showToast(`${added.length} itinerary photo${added.length === 1 ? '' : 's'} attached!`);
+      }
+    }
+
+    async function addItineraryPhotoByUrl() {
+      const urlEl = document.getElementById('itinPhotoUrlInput');
+      const capEl = document.getElementById('itinPhotoCaptionInput');
+      const url = (urlEl?.value || '').trim();
+      const caption = (capEl?.value || '').trim();
+
+      if (!url || !/^https?:\/\//i.test(url)) {
+        showToast('Please enter a valid http:// or https:// image URL.', 'error');
+        return;
+      }
+      const existing = Array.isArray(tripConfig.itineraryPhotos) ? [...tripConfig.itineraryPhotos] : [];
+      const nextPhotos = [...existing, { url, caption, addedAt: new Date().toISOString() }];
+      const ok = await saveItineraryAttachmentsToCloud({ itineraryPhotos: nextPhotos });
+      if (ok) {
+        if (urlEl) urlEl.value = '';
+        if (capEl) capEl.value = '';
+        showToast('Itinerary photo added!');
+      }
+    }
+
+    async function removeItineraryPhoto(idx) {
+      const existing = Array.isArray(tripConfig.itineraryPhotos) ? [...tripConfig.itineraryPhotos] : [];
+      if (idx < 0 || idx >= existing.length) return;
+      existing.splice(idx, 1);
+      const ok = await saveItineraryAttachmentsToCloud({ itineraryPhotos: existing });
+      if (ok) showToast('Photo removed from itinerary.');
     }
 
     function openAddItineraryModal() {
@@ -38527,6 +39083,7 @@ Thank you!`;
           headerBtn.title = 'Install TripPay App';
         }
       }
+      if (typeof syncFeeVisibilityForParticipant === 'function') syncFeeVisibilityForParticipant();
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
@@ -38749,6 +39306,7 @@ Thank you!`;
       if (aiChatHistoryMessages.length === 0) {
         initAiChatWelcome();
       }
+      if (typeof syncFeeVisibilityForParticipant === 'function') syncFeeVisibilityForParticipant();
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
@@ -50832,7 +51390,18 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       updateStudentRoomAllocationView,
       updateUnassignedCountBadge,
       updateUserTabsVisibility,
-      validateUtrInputRealtime
+      validateUtrInputRealtime,
+      syncFeeVisibilityForParticipant,
+      renderItineraryAttachments,
+      previewItineraryPhoto,
+      handleItineraryPdfUpload,
+      saveItineraryPdfUrl,
+      removeItineraryPdf,
+      viewAttachedItineraryPdf,
+      downloadAttachedItineraryPdf,
+      handleItineraryPhotosUpload,
+      addItineraryPhotoByUrl,
+      removeItineraryPhoto
     });
 
     // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
