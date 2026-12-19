@@ -1511,11 +1511,20 @@
             class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto shadow-sm">
             <i data-lucide="ticket" class="w-6 h-6"></i>
           </div>
-          <h3 class="font-display font-extrabold text-xl text-slate-900">Participant Pass Portal</h3>
-          <p class="text-xs text-slate-500">
-            Sign in with your registered phone number and 6-digit access code to view and download your official PDF
-            Boarding Pass.
+          <h3 class="font-display font-extrabold text-xl text-slate-900">My Pass Portal</h3>
+          <p id="portalLoginSubtitle" class="text-xs text-slate-500">
+            Sign in with your registered mobile number &amp; 6-digit access code (Students &amp; Teachers / Faculty).
           </p>
+          <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-[11px] font-extrabold mt-1">
+            <button type="button" id="portalRoleBtn-student" onclick="setPortalLoginRoleHint('student')"
+              class="px-3 py-1 rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer">
+              🎓 Student Pass
+            </button>
+            <button type="button" id="portalRoleBtn-teacher" onclick="setPortalLoginRoleHint('teacher')"
+              class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              👨‍🏫 Teacher / Faculty
+            </button>
+          </div>
         </div>
 
         <form onsubmit="handleParticipantLoginSubmit(event)" class="space-y-3.5 pt-2">
@@ -1603,7 +1612,7 @@
               </div>
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
-                  <span
+                  <span id="pDashRoleBadge"
                     class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                     Verified Trip Participant
                   </span>
@@ -1620,7 +1629,7 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openPaymentReceiptForLoggedParticipant()"
+              <button type="button" id="pDashHeroReceiptBtn" onclick="openPaymentReceiptForLoggedParticipant()"
                 class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md transition"
                 title="View Official Payment Receipt Voucher">
                 <i data-lucide="receipt" class="w-4 h-4 text-slate-950"></i>
@@ -1658,17 +1667,25 @@
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-6 pt-5 border-t border-indigo-800/40">
-            <div class="bg-black/25 rounded-2xl p-3 border border-white/5">
+            <div id="pDashTotalFeeCard" class="bg-black/25 rounded-2xl p-3 border border-white/5">
               <p class="text-[10px] font-extrabold uppercase text-slate-400">Total Trip Fee</p>
               <p id="pDashTotalFee" class="font-display text-lg sm:text-xl font-extrabold text-white">₹0</p>
             </div>
-            <div class="bg-black/25 rounded-2xl p-3 border border-white/5">
+            <div id="pDashPaidCard" class="bg-black/25 rounded-2xl p-3 border border-white/5">
               <p class="text-[10px] font-extrabold uppercase text-emerald-400">Paid So Far</p>
               <p id="pDashPaid" class="font-display text-lg sm:text-xl font-extrabold text-emerald-300">₹0</p>
             </div>
-            <div class="bg-black/25 rounded-2xl p-3 border border-white/5">
+            <div id="pDashDueCard" class="bg-black/25 rounded-2xl p-3 border border-white/5">
               <p class="text-[10px] font-extrabold uppercase text-amber-400">Remaining Balance</p>
               <p id="pDashDue" class="font-display text-lg sm:text-xl font-extrabold text-amber-300">₹0</p>
+            </div>
+            <div id="pDashTeacherRoleCard" class="hidden bg-indigo-500/20 rounded-2xl p-3 border border-indigo-400/30">
+              <p class="text-[10px] font-extrabold uppercase text-indigo-300">Faculty Designation</p>
+              <p id="pDashTeacherDesignation" class="font-display text-sm sm:text-base font-extrabold text-white mt-0.5 truncate">Teacher / Faculty</p>
+            </div>
+            <div id="pDashTeacherExemptCard" class="hidden col-span-2 sm:col-span-1 lg:col-span-2 bg-emerald-500/15 rounded-2xl p-3 border border-emerald-400/30">
+              <p class="text-[10px] font-extrabold uppercase text-emerald-300">Trip Payment Status</p>
+              <p class="font-display text-sm sm:text-base font-extrabold text-emerald-200 mt-0.5">Fee Exempt (Faculty / Teacher Pass) ✓</p>
             </div>
             <div class="bg-black/25 rounded-2xl p-3 border border-white/5">
               <p class="text-[10px] font-extrabold uppercase text-sky-400">Booking Status</p>
@@ -1724,7 +1741,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 pt-2">
-            <button type="button" onclick="openPaymentReceiptForLoggedParticipant()"
+            <button type="button" id="pDashCardReceiptBtn" onclick="openPaymentReceiptForLoggedParticipant()"
               class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition">
               <i data-lucide="receipt" class="w-4 h-4 text-slate-950"></i>
               <span>View Official Payment Receipt</span>
@@ -2316,6 +2333,15 @@
           <span>Students</span>
           <span id="subTabBadgeStudents"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-white text-emerald-800 font-extrabold">0</span>
+        </button>
+
+        <!-- SUB-TAB BUTTON: TEACHERS & FACULTY (FEE EXEMPT) -->
+        <button onclick="switchManagerSubTab('teachers')" id="subTabBtn-teachers"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-purple-600"></i>
+          <span>Teachers / Faculty</span>
+          <span id="subTabBadgeTeachers"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-purple-100 text-purple-800 font-extrabold">0</span>
         </button>
 
         <!-- SUB-TAB BUTTON: EXECUTIVE ANALYTICS -->
@@ -4531,6 +4557,118 @@
                 </tr>
               </thead>
               <tbody id="studentsTableBody" class="divide-y divide-slate-200/70 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB: TEACHERS & FACULTY MANAGER (FEE EXEMPT) -->
+      <div id="managerSection-teachers" class="hidden space-y-5">
+        <div class="expressive-card border border-purple-200/90 rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">Teachers &amp; Faculty Pass Control</h3>
+                <p class="text-xs text-slate-500">Add teachers/faculty (no payment required), generate 6-digit My Pass codes, toggle access, and manage logistics.</p>
+              </div>
+            </div>
+            <div class="admin-scroll-controls flex items-center gap-2">
+              <button type="button" onclick="openAddTeacherModal()"
+                class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>+ Add Teacher / Faculty</span>
+              </button>
+              <button type="button" onclick="exportTeachersCSV()"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Teachers KPI Summary -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200/80">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 block">Total Teachers</span>
+              <p id="teacherKpiTotal" class="font-display text-xl font-extrabold text-purple-950 mt-0.5">0</p>
+              <span class="text-[10px] text-purple-700 font-semibold">Fee Exempt Faculty</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">Active Passes</span>
+              <p id="teacherKpiActive" class="font-display text-xl font-extrabold text-emerald-950 mt-0.5">0</p>
+              <span class="text-[10px] text-emerald-700 font-semibold">Can login to My Pass</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/80">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 block">Boarded</span>
+              <p id="teacherKpiBoarded" class="font-display text-xl font-extrabold text-sky-950 mt-0.5">0</p>
+              <span class="text-[10px] text-sky-700 font-semibold">Checked-in on trip</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block">Suspended / Off</span>
+              <p id="teacherKpiSuspended" class="font-display text-xl font-extrabold text-amber-950 mt-0.5">0</p>
+              <span class="text-[10px] text-amber-700 font-semibold">Disabled passes</span>
+            </div>
+          </div>
+
+          <!-- Search & Filters -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="teacherSearchInput" oninput="renderTeachersSection()"
+                placeholder="Search teachers by name, designation, department, phone, pass code..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-purple-500 focus:outline-none text-xs sm:text-sm font-medium text-slate-900" />
+            </div>
+            <div class="admin-scroll-controls flex items-center gap-2">
+              <select id="teacherStatusFilter" onchange="renderTeachersSection()"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <option value="All">All Passes</option>
+                <option value="Active">Active Pass</option>
+                <option value="Disabled">Disabled Pass</option>
+                <option value="Boarded">Boarded Only</option>
+              </select>
+              <select id="teacherDeptFilter" onchange="renderTeachersSection()"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <option value="All">All Departments</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="teachersEmptyBox" class="hidden p-10 text-center space-y-2.5 bg-slate-50/80 rounded-2xl border border-slate-200">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto">
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-display font-extrabold text-base text-slate-900">No Teachers / Faculty Added Yet</h4>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto">
+              Add teachers or faculty members here so they can sign in via My Pass without any fee payment and view their boarding pass, train seat, hotel room, schedule &amp; GPS.
+            </p>
+            <button type="button" onclick="openAddTeacherModal()"
+              class="mt-1 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add First Teacher / Faculty</span>
+            </button>
+          </div>
+
+          <!-- Mobile Teacher Cards -->
+          <div id="teachersMobileContainer" class="space-y-3 block md:hidden"></div>
+
+          <!-- Desktop Teachers Table -->
+          <div id="teachersTableWrap" class="overflow-x-auto hidden md:block border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-3.5 w-10">#</th>
+                  <th class="py-3 px-4">Teacher / Faculty &amp; Designation</th>
+                  <th class="py-3 px-4">Department &amp; Contact</th>
+                  <th class="py-3 px-4">My Pass Login Code</th>
+                  <th class="py-3 px-4">Status &amp; Logistics</th>
+                  <th class="py-3 px-4 text-right">Admin Controls</th>
+                </tr>
+              </thead>
+              <tbody id="teachersTableBody" class="divide-y divide-slate-200/70 text-sm"></tbody>
             </table>
           </div>
         </div>
@@ -8368,8 +8506,19 @@
               </div>
             </div>
 
+            <!-- Teacher / Faculty Pass Notice (Shown instead of financial grid for teachers) -->
+            <div id="bpTeacherBanner"
+              style="display:none; background:linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%); border:1px solid #a7f3d0; border-radius:16px; padding:12px 14px; text-align:center;">
+              <p style="font-size:10px; font-family:monospace; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#047857; margin:0 0 2px;">
+                FACULTY / TEACHER ESCORT PASS · FEE EXEMPT
+              </p>
+              <p id="bpTeacherDesignationText" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:800; color:#1e1b4b; margin:0;">
+                Authorized Faculty / Staff Coordinator (No Fee Payment Required)
+              </p>
+            </div>
+
             <!-- Financial Summary Strip -->
-            <div class="bp-finance-grid"
+            <div id="bpFinanceSection" class="bp-finance-grid"
               style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:8px; background:#f8fafc; border-radius:16px; padding:14px; border:1px solid rgba(226,232,240,0.9);">
               <div>
                 <p style="font-size:9px; font-weight:700; text-transform:uppercase; color:#94a3b8; margin:0 0 3px;">
@@ -11892,6 +12041,195 @@
     </div>
   </div>
 
+  <!-- MODAL: ADD / EDIT TEACHER OR FACULTY (NO PAYMENT REQUIRED) -->
+  <div id="teacherModal" onclick="if(event.target===this) closeTeacherModal()"
+    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div
+      class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="teacherModalTitle" class="font-display text-base font-extrabold text-slate-900">Add Teacher / Faculty</h3>
+            <p class="text-[11px] text-slate-500">Fee exempt pass · Accesses My Pass with Mobile &amp; 6-digit code</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTeacherModal()"
+          class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveTeacherSubmit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="teacherEditId" value="" />
+
+        <div class="p-3 rounded-2xl bg-purple-50/70 border border-purple-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-purple-600 shrink-0"></i>
+            <span class="font-bold text-purple-950">Fee Exempt Pass: Teachers do not need to pay any trip fee.</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px] shrink-0">₹0 Fee</span>
+        </div>
+
+        <!-- Photo Picker -->
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <label class="block font-bold text-slate-700">Profile Photo (Optional)</label>
+          <div class="flex flex-wrap items-center gap-3">
+            <div id="teacherPhotoPreviewWrap" class="shrink-0"></div>
+            <div class="flex-1 min-w-[180px] space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="teacherPhotoFile"
+                  class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px] flex items-center gap-1.5 cursor-pointer transition shadow-xs">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Upload Photo</span>
+                </label>
+                <input type="file" id="teacherPhotoFile" accept="image/*" class="hidden"
+                  onchange="handleTeacherPhotoFileUpload(event)" />
+                <button type="button" id="btnClearTeacherPhoto" onclick="clearTeacherModalPhoto()"
+                  class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer transition">
+                  Remove
+                </button>
+              </div>
+              <input type="url" id="teacherPhotoUrl" oninput="previewTeacherModalPhotoUrl(this.value)"
+                placeholder="Or paste photo URL (optional)"
+                class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-800" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="teacherNameInput" required oninput="forceUppercaseInput(this)"
+              placeholder="e.g., PROF. ANAND KUMAR"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 uppercase" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Designation / Role *</label>
+            <input type="text" id="teacherDesignationInput" required oninput="forceUppercaseInput(this)"
+              placeholder="e.g., ASSISTANT PROFESSOR / HOD"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Department *</label>
+            <select id="teacherDeptSelect" required
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mobile Number (Login Phone) *</label>
+            <input type="tel" id="teacherPhoneInput" required inputmode="numeric" maxlength="14"
+              placeholder="10-digit WhatsApp / Mobile"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono font-bold text-slate-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-bold text-slate-700">6-Digit Pass Login Code *</label>
+              <button type="button" onclick="regenTeacherModalCode()"
+                class="text-[10px] font-extrabold text-indigo-600 hover:underline cursor-pointer">
+                Auto Generate
+              </button>
+            </div>
+            <div class="relative">
+              <input type="password" id="teacherAccessCodeInput" required maxlength="8" placeholder="6-digit code"
+                class="w-full pl-3.5 pr-10 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono font-extrabold text-indigo-700 tracking-widest" />
+              <button type="button" onclick="togglePasswordFieldVisibility('teacherAccessCodeInput', this)"
+                aria-label="Show password" title="Show password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 transition cursor-pointer">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Pass Access Status</label>
+            <select id="teacherAccessStatusSelect"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900">
+              <option value="Active">Active (Can Login &amp; Board)</option>
+              <option value="Disabled">Suspended / Disabled</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Age</label>
+            <input type="number" id="teacherAgeInput" min="18" max="99" placeholder="Age"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Gender</label>
+            <select id="teacherGenderSelect"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900">
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Blood Group</label>
+            <select id="teacherBloodGroupSelect"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-rose-700">
+              <option value="">Select</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Emergency Contact Name</label>
+            <input type="text" id="teacherGuardianNameInput" oninput="forceUppercaseInput(this)"
+              placeholder="SPOUSE / FAMILY CONTACT"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-900 uppercase" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Emergency Phone Number</label>
+            <input type="tel" id="teacherGuardianPhoneInput" inputmode="numeric" placeholder="10-digit emergency number"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono font-bold text-slate-900" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Home / Address &amp; Coordinator Note</label>
+          <textarea id="teacherAddressInput" rows="2" placeholder="Optional address / bus or team assignment note"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-900"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Duty / Pass Remarks</label>
+          <input type="text" id="teacherRemarksInput" placeholder="e.g., Faculty Escort / Bus-1 Coordinator"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-900" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeTeacherModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="btnSaveTeacherSubmit"
+            class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold shadow-sm cursor-pointer">
+            Save Teacher Pass
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: MULTI-TRIP MANAGER & SWITCHER -->
   <div id="tripManagerModal"
     class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
@@ -15286,8 +15624,27 @@
       }
     }
 
+    function isTeacherRecord(r) {
+      return Boolean(r && (r.participantType === 'teacher' || r.isTeacher === true));
+    }
+
     // Comprehensive Payment Summary Calculator (Feature 33, 34, 39)
     function getStudentPaymentSummary(p) {
+      if (isTeacherRecord(p)) {
+        return {
+          totalFee: 0,
+          grossPaid: 0,
+          totalRefunded: 0,
+          netPaid: 0,
+          balanceDue: 0,
+          installments: [],
+          refunds: [],
+          isOverpaid: false,
+          overpaidAmount: 0,
+          isFullyPaid: true,
+          feeExempt: true
+        };
+      }
       if (!p) {
         return {
           totalFee: 1500,
@@ -15661,6 +16018,7 @@
         const selEnd = searchInput?.selectionEnd;
 
         renderDashboard();
+        if (typeof renderTeachersSection === 'function') renderTeachersSection();
 
         if (isSearchFocused && searchInput) {
           searchInput.focus();
@@ -16686,9 +17044,10 @@
       currentBoardingPassData = student;
 
       const sum = getStudentPaymentSummary(student);
-      const totalFee = sum.totalFee || Number(tripConfig.tripAmount) || 1500;
-      const paid = (sum.netPaid !== undefined && sum.netPaid !== null) ? sum.netPaid : (Number(student.amountPaid) || 0);
-      const due = (sum.balanceDue !== undefined && sum.balanceDue !== null) ? sum.balanceDue : Math.max(0, totalFee - paid);
+      const isTeacher = isTeacherRecord(student);
+      const totalFee = isTeacher ? 0 : (sum.totalFee || Number(tripConfig.tripAmount) || 1500);
+      const paid = isTeacher ? 0 : ((sum.netPaid !== undefined && sum.netPaid !== null) ? sum.netPaid : (Number(student.amountPaid) || 0));
+      const due = isTeacher ? 0 : ((sum.balanceDue !== undefined && sum.balanceDue !== null) ? sum.balanceDue : Math.max(0, totalFee - paid));
       const isVer = student.status === 'Verified';
       const isDeactivated = student.accessStatus === 'Deactivated' || student.accessStatus === 'Suspended';
       const stTripId = getStudentTripId(student);
@@ -16698,7 +17057,16 @@
       document.getElementById('bpTripTitle').textContent = tripConfig.tripTitle;
       document.getElementById('bpCoordinatorName').textContent = getTripInChargeName(tripConfig);
       document.getElementById('bpUpiId').textContent = tripConfig.upiId;
-      document.getElementById('bpReceiptCode').textContent = student.receiptCode || 'TRP-000000';
+      document.getElementById('bpReceiptCode').textContent = student.receiptCode || (isTeacher ? 'FAC-PASS' : 'TRP-000000');
+
+      const bpFinanceSec = document.getElementById('bpFinanceSection');
+      const bpTeacherBan = document.getElementById('bpTeacherBanner');
+      const bpTeacherDesig = document.getElementById('bpTeacherDesignationText');
+      if (bpFinanceSec) bpFinanceSec.style.display = isTeacher ? 'none' : 'grid';
+      if (bpTeacherBan) bpTeacherBan.style.display = isTeacher ? 'block' : 'none';
+      if (bpTeacherDesig && isTeacher) {
+        bpTeacherDesig.textContent = `${student.designation || student.studentClass || 'Teacher / Faculty Coordinator'} • ${student.department || 'Faculty'} (No Fee Required)`;
+      }
 
       // Feature 65: Display Unique Student Trip ID
       const bpStIdEl = document.getElementById('bpStudentTripId');
@@ -16714,6 +17082,9 @@
       if (isDeactivated) {
         stampEl.className = 'mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-200 border border-rose-400/40';
         stampEl.textContent = '⛔ DEACTIVATED PASS';
+      } else if (isTeacher) {
+        stampEl.className = 'mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/40';
+        stampEl.textContent = student.boarded ? 'FACULTY BOARDED ✅' : 'FACULTY / TEACHER PASS ✓';
       } else if (isVer) {
         stampEl.className = 'mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/40';
         stampEl.textContent = student.boarded ? 'BOARDED & VERIFIED ✅' : 'VERIFIED PASS ✓';
@@ -19497,10 +19868,19 @@
         showToast('Please sign in to your pass first.', 'error');
         return;
       }
+      if (isTeacherRecord(loggedInParticipant)) {
+        showToast('Teacher / Faculty pass is fee-exempt — no payment receipt needed.', 'info');
+        return;
+      }
       openPaymentReceiptForStudent(loggedInParticipant);
     }
 
     function openPaymentReceiptFromBoardingPass() {
+      const targetRec = currentBoardingPassData || loggedInParticipant;
+      if (isTeacherRecord(targetRec)) {
+        showToast('Teacher / Faculty pass is fee-exempt — no payment receipt needed.', 'info');
+        return;
+      }
       if (currentBoardingPassData) {
         closeBoardingPassModal();
         openPaymentReceiptForStudent(currentBoardingPassData);
@@ -19830,6 +20210,28 @@
       switchTab('participant');
     }
 
+    function setPortalLoginRoleHint(roleMode = 'student') {
+      const btnStu = document.getElementById('portalRoleBtn-student');
+      const btnTch = document.getElementById('portalRoleBtn-teacher');
+      const sub = document.getElementById('portalLoginSubtitle');
+      const isTch = roleMode === 'teacher';
+      if (btnStu) {
+        btnStu.className = isTch
+          ? 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer'
+          : 'px-3 py-1 rounded-lg bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+      }
+      if (btnTch) {
+        btnTch.className = isTch
+          ? 'px-3 py-1 rounded-lg bg-white text-purple-700 shadow-xs transition cursor-pointer'
+          : 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      }
+      if (sub) {
+        sub.textContent = isTch
+          ? 'Teachers / Faculty: Sign in with your registered mobile number & 6-digit pass code (No payment required).'
+          : 'Sign in with your registered mobile number & 6-digit access code (Students & Teachers / Faculty).';
+      }
+    }
+
     async function handleParticipantLoginSubmit(e) {
       e.preventDefault();
       const phoneInput = document.getElementById('portalLoginPhone').value;
@@ -19856,7 +20258,7 @@
       if (!match) {
         registerFailedLogin(cleanPhone);
         logSecurityEvent('LOGIN_FAIL', cleanPhone, 'Unregistered phone attempted login');
-        showToast('No student registered with this phone number.', 'error');
+        showToast('No student or teacher registered with this phone number.', 'error');
         return;
       }
 
@@ -19881,8 +20283,9 @@
       delete participantFailedAttempts[cleanPhone];
       loggedInParticipant = match;
       localStorage.setItem('trippay_participant_session', JSON.stringify({ phone: cleanPhone, ts: Date.now() }));
-      logSecurityEvent('LOGIN_SUCCESS', cleanPhone, `Participant ${match.studentName} authenticated`);
-      showToast(`Welcome, ${match.studentName}!`);
+      const roleTag = isTeacherRecord(match) ? 'Teacher / Faculty' : 'Participant';
+      logSecurityEvent('LOGIN_SUCCESS', cleanPhone, `${roleTag} ${match.studentName} authenticated`);
+      showToast(isTeacherRecord(match) ? `Welcome, ${match.studentName} (Faculty Pass)!` : `Welcome, ${match.studentName}!`);
       updateParticipantDashboardUI();
     }
 
@@ -19946,29 +20349,57 @@
         );
       }
 
+      const isTeacher = isTeacherRecord(loggedInParticipant);
+      const roleBadgeEl = document.getElementById('pDashRoleBadge');
+      if (roleBadgeEl) {
+        if (isTeacher) {
+          roleBadgeEl.textContent = '👨‍🏫 Faculty / Teacher Pass (Fee Exempt)';
+          roleBadgeEl.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/40';
+        } else {
+          roleBadgeEl.textContent = 'Verified Trip Participant';
+          roleBadgeEl.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        }
+      }
+
       document.getElementById('pDashName').textContent = loggedInParticipant.studentName;
-      document.getElementById('pDashDept').textContent = loggedInParticipant.department;
+      document.getElementById('pDashDept').textContent = isTeacher && loggedInParticipant.designation
+        ? `${loggedInParticipant.designation} • ${loggedInParticipant.department || 'Faculty'}`
+        : loggedInParticipant.department;
       document.getElementById('pDashPhone').textContent = loggedInParticipant.phone;
 
-      const totalFee = Number(tripConfig.tripAmount) || 1500;
-      const due = getBalanceDue(loggedInParticipant);
+      const totalFee = isTeacher ? 0 : (Number(tripConfig.tripAmount) || 1500);
+      const due = isTeacher ? 0 : getBalanceDue(loggedInParticipant);
 
       document.getElementById('pDashTotalFee').textContent = formatINR(totalFee);
-      document.getElementById('pDashPaid').textContent = formatINR(loggedInParticipant.amountPaid);
+      document.getElementById('pDashPaid').textContent = formatINR(isTeacher ? 0 : loggedInParticipant.amountPaid);
       document.getElementById('pDashDue').textContent = formatINR(due);
+
+      ['pDashTotalFeeCard', 'pDashPaidCard', 'pDashDueCard', 'pDashHeroReceiptBtn', 'pDashCardReceiptBtn'].forEach(elId => {
+        const el = document.getElementById(elId);
+        if (el) el.classList.toggle('hidden', isTeacher);
+      });
+      const tchRoleCard = document.getElementById('pDashTeacherRoleCard');
+      const tchExemptCard = document.getElementById('pDashTeacherExemptCard');
+      const tchDesigEl = document.getElementById('pDashTeacherDesignation');
+      if (tchRoleCard) tchRoleCard.classList.toggle('hidden', !isTeacher);
+      if (tchExemptCard) tchExemptCard.classList.toggle('hidden', !isTeacher);
+      if (tchDesigEl && isTeacher) {
+        tchDesigEl.textContent = loggedInParticipant.designation || loggedInParticipant.studentClass || 'Teacher / Faculty';
+      }
+
       document.getElementById('pDashStatus').innerHTML = loggedInParticipant.boarded
         ? `<span class="text-emerald-300 font-extrabold flex items-center gap-1"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Boarded ✅</span>`
-        : `<span class="text-emerald-400 font-extrabold flex items-center gap-1"><i data-lucide="check-circle" class="w-4 h-4"></i> Verified Pass</span>`;
+        : `<span class="text-emerald-400 font-extrabold flex items-center gap-1"><i data-lucide="check-circle" class="w-4 h-4"></i> ${isTeacher ? 'Active Faculty Pass' : 'Verified Pass'}</span>`;
 
-      document.getElementById('pDashReceiptCode').textContent = loggedInParticipant.receiptCode;
+      document.getElementById('pDashReceiptCode').textContent = loggedInParticipant.receiptCode || (isTeacher ? 'FAC-PASS' : 'TRP-000000');
       document.getElementById('pDashTripTitle').textContent = tripConfig.tripTitle;
       document.getElementById('pDashDestination').textContent = tripConfig.destination;
       document.getElementById('pDashDate').textContent = tripConfig.tripDate;
-      document.getElementById('pDashRemarks').textContent = loggedInParticipant.remarks || 'Standard Participant Seat';
+      document.getElementById('pDashRemarks').textContent = loggedInParticipant.remarks || (isTeacher ? 'Faculty / Staff Coordinator Pass' : 'Standard Participant Seat');
       document.getElementById('pDashCodeDisplay').textContent = loggedInParticipant.accessCode || 'PENDING';
 
       const payBalBtn = document.getElementById('pDashPayBalBtn');
-      if (due > 0) {
+      if (!isTeacher && due > 0) {
         payBalBtn.classList.remove('hidden');
         payBalBtn.textContent = `Pay Remaining Balance (${formatINR(due)})`;
       } else {
@@ -19988,7 +20419,7 @@
         loggedInParticipant.gender || ''
       ].filter(Boolean).join(' • ');
       setProf('pDashProfAgeGender', ageGenderStr, 'Not specified');
-      setProf('pDashProfClass', loggedInParticipant.studentClass, 'Not specified');
+      setProf('pDashProfClass', isTeacher ? (loggedInParticipant.designation || loggedInParticipant.studentClass) : loggedInParticipant.studentClass, 'Not specified');
       setProf('pDashProfBloodGroup', loggedInParticipant.bloodGroup, 'Not set');
       setProf('pDashProfPhone', loggedInParticipant.phone, '-');
       setProf('pDashProfGuardianName', loggedInParticipant.guardianName, 'Not set');
@@ -20972,7 +21403,7 @@
     }
 
     const NEXT_GEN_SUBTABS = ['command-center', 'risk-radar', 'simulator', 'safety', 'optimizer', 'workflows', 'digital-twin', 'performance'];
-    const CLASSIC_SUBTABS = ['students', 'analytics', 'reports', 'vendors', 'lostfound', 'checkin', 'access-codes', 'gps', 'railway', 'admins', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications'];
+    const CLASSIC_SUBTABS = ['students', 'teachers', 'analytics', 'reports', 'vendors', 'lostfound', 'checkin', 'access-codes', 'gps', 'railway', 'admins', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications'];
 
     function switchManagerSubTab(sub) {
       if (sub === 'admins' && !isBossRole()) {
@@ -21010,7 +21441,7 @@
           return;
         }
         if (s === sub) {
-          if (s === 'admins') {
+          if (s === 'admins' || s === 'teachers') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-purple-600 text-white shadow-sm';
           } else if (s === 'railway') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-amber-600 text-white shadow-sm';
@@ -21062,6 +21493,7 @@
 
       // 5. Trigger operational hooks
       if (sub === 'students') { renderDashboard(); if (typeof renderCheckinRoster === 'function') renderCheckinRoster(); }
+      if (sub === 'teachers') renderTeachersSection();
       if (sub === 'command-center') renderAiCommandCenter();
       if (sub === 'risk-radar') renderAiRiskRadar();
       if (sub === 'simulator') { runTripSimulation(); renderPredictiveIntelligence(); }
@@ -21152,9 +21584,13 @@
     }
 
     function updateNavBadge() {
+      const studentsOnly = payments.filter(p => !isTeacherRecord(p));
+      const teachersOnly = payments.filter(p => isTeacherRecord(p));
       const boardedCount = payments.filter(p => p.boarded).length;
-      document.getElementById('navPaidCount').textContent = payments.length;
-      document.getElementById('subTabBadgeStudents').textContent = payments.length;
+      document.getElementById('navPaidCount').textContent = studentsOnly.length;
+      document.getElementById('subTabBadgeStudents').textContent = studentsOnly.length;
+      const teacherBadge = document.getElementById('subTabBadgeTeachers');
+      if (teacherBadge) teacherBadge.textContent = teachersOnly.length;
       document.getElementById('subTabBadgeCodes').textContent = payments.length;
       const railwayBadge = document.getElementById('subTabBadgeRailway');
       if (railwayBadge) railwayBadge.textContent = `${pnrRecords.length} PNRs`;
@@ -21163,13 +21599,14 @@
     }
 
     function renderKPIs() {
-      const activeList = payments.filter(p => p.status !== 'Rejected');
+      const studentsOnly = payments.filter(p => !isTeacherRecord(p));
+      const activeList = studentsOnly.filter(p => p.status !== 'Rejected');
       const totalCollected = activeList.reduce((acc, p) => {
         const sum = getStudentPaymentSummary(p);
         return acc + (sum.netPaid !== undefined ? sum.netPaid : (Number(p.amountPaid) || 0));
       }, 0);
 
-      const verifiedList = payments.filter(p => p.status === 'Verified');
+      const verifiedList = studentsOnly.filter(p => p.status === 'Verified');
       const verifiedAmount = verifiedList.reduce((acc, p) => {
         const sum = getStudentPaymentSummary(p);
         return acc + (sum.netPaid !== undefined ? sum.netPaid : (Number(p.amountPaid) || 0));
@@ -21181,8 +21618,8 @@
 
       const duesCount = activeList.filter(p => getBalanceDue(p) > 0).length;
       const fullCount = activeList.filter(p => getBalanceDue(p) === 0).length;
-      const pendingVerifCount = payments.filter(p => p.status === 'Pending Verification').length;
-      const rejectedCount = payments.filter(p => p.status === 'Rejected').length;
+      const pendingVerifCount = studentsOnly.filter(p => p.status === 'Pending Verification').length;
+      const rejectedCount = studentsOnly.filter(p => p.status === 'Rejected').length;
 
       document.getElementById('statTotalCollected').textContent = formatINR(totalCollected);
       document.getElementById('statVerifiedAmount').textContent = `Verified: ${formatINR(verifiedAmount)}`;
@@ -21192,24 +21629,24 @@
       document.getElementById('statExpensesCount').textContent = `${expenses.length} expenses logged`;
       document.getElementById('statNetTripBalance').textContent = formatINR(net);
 
-      document.getElementById('pillCountAll').textContent = payments.length;
+      document.getElementById('pillCountAll').textContent = studentsOnly.length;
       document.getElementById('pillCountPending').textContent = pendingVerifCount;
       document.getElementById('pillCountFull').textContent = fullCount;
       if (document.getElementById('pillCountDues')) document.getElementById('pillCountDues').textContent = duesCount;
       if (document.getElementById('pillCountRejected')) document.getElementById('pillCountRejected').textContent = rejectedCount;
 
-      const compList = payments.map(p => getStudentProfileCompletion(p));
+      const compList = studentsOnly.map(p => getStudentProfileCompletion(p));
       const avgComp = compList.length > 0
         ? Math.round(compList.reduce((sum, c) => sum + c.pct, 0) / compList.length)
         : 0;
       const fullCompCount = compList.filter(c => c.pct >= 100).length;
       const incompleteCompCount = compList.filter(c => c.pct < 100).length;
       const needsInfoCompCount = compList.filter(c => c.pct < 45).length;
-      const noBloodCount = payments.filter(p => matchesProfileCompletionFilter(p, 'missing_blood')).length;
-      const noAddressCount = payments.filter(p => matchesProfileCompletionFilter(p, 'missing_address')).length;
+      const noBloodCount = studentsOnly.filter(p => matchesProfileCompletionFilter(p, 'missing_blood')).length;
+      const noAddressCount = studentsOnly.filter(p => matchesProfileCompletionFilter(p, 'missing_address')).length;
 
       const setCount = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
-      setCount('profPillCountAll', payments.length);
+      setCount('profPillCountAll', studentsOnly.length);
       setCount('profPillCountComplete', fullCompCount);
       setCount('profPillCountIncomplete', incompleteCompCount);
       setCount('profPillCountNeedsInfo', needsInfoCompCount);
@@ -21224,7 +21661,7 @@
         statBar.className = `h-full rounded-full transition-all duration-300 ${avgComp >= 100 ? 'bg-emerald-400' : (avgComp >= 75 ? 'bg-purple-400' : 'bg-amber-400')}`;
       }
       const statDetail = document.getElementById('statProfileCompletionDetail');
-      if (statDetail) statDetail.textContent = `${fullCompCount}/${payments.length} full (100%)`;
+      if (statDetail) statDetail.textContent = `${fullCompCount}/${studentsOnly.length} full (100%)`;
     }
 
     function syncProfileFilterPillsUI(mode) {
@@ -21275,6 +21712,502 @@
       if (typeof switchManagerSubTab === 'function') switchManagerSubTab('students');
       const cur = window.activeProfileFilter || document.getElementById('dashProfileFilter')?.value || 'All';
       setProfileFilterPill(cur === 'incomplete' ? 'All' : 'incomplete');
+    }
+
+    // =========================================================================
+    // TEACHERS & FACULTY PASS MANAGEMENT (FEE EXEMPT)
+    // =========================================================================
+    function populateTeacherDeptDropdown(selectedVal = '') {
+      const sel = document.getElementById('teacherDeptSelect');
+      if (!sel) return;
+      const depts = Array.isArray(tripConfig.departments) ? [...tripConfig.departments] : ['General'];
+      if (!depts.includes('Faculty / Staff')) depts.push('Faculty / Staff');
+      if (selectedVal && !depts.includes(selectedVal)) depts.push(selectedVal);
+      sel.innerHTML = depts.map(d => `<option value="${escapeHtml(d)}" ${d === selectedVal ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('');
+    }
+
+    function renderTeacherModalPhotoPreview(url, name = 'Teacher', dept = 'Faculty') {
+      const wrap = document.getElementById('teacherPhotoPreviewWrap');
+      const clearBtn = document.getElementById('btnClearTeacherPhoto');
+      if (wrap) {
+        const stName = name || document.getElementById('teacherNameInput')?.value || 'Teacher';
+        const stDept = dept || document.getElementById('teacherDeptSelect')?.value || 'Faculty';
+        wrap.innerHTML = getStudentAvatarHtml(stName, stDept, 54, (url || '').trim());
+      }
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !(url || '').trim());
+      }
+    }
+
+    function handleTeacherPhotoFileUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      compressProfilePhotoFile(file, (dataUrl) => {
+        const urlInput = document.getElementById('teacherPhotoUrl');
+        if (urlInput) urlInput.value = dataUrl;
+        renderTeacherModalPhotoPreview(dataUrl);
+        showToast('Teacher photo ready!', 'success');
+      });
+    }
+
+    function previewTeacherModalPhotoUrl(val) {
+      renderTeacherModalPhotoPreview(val);
+    }
+
+    function clearTeacherModalPhoto() {
+      const fileEl = document.getElementById('teacherPhotoFile');
+      const urlEl = document.getElementById('teacherPhotoUrl');
+      if (fileEl) fileEl.value = '';
+      if (urlEl) urlEl.value = '';
+      renderTeacherModalPhotoPreview('');
+    }
+
+    function regenTeacherModalCode() {
+      const inp = document.getElementById('teacherAccessCodeInput');
+      if (inp) {
+        inp.value = generateSecureAccessCode();
+        inp.type = 'text';
+      }
+    }
+
+    function openAddTeacherModal() {
+      if (!isAdminLoggedIn) { handleAdminAccessClick(); return; }
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('teacherEditId', '');
+      const titleEl = document.getElementById('teacherModalTitle');
+      if (titleEl) titleEl.textContent = 'Add Teacher / Faculty Pass';
+      setVal('teacherNameInput', '');
+      setVal('teacherDesignationInput', 'FACULTY ESCORT');
+      populateTeacherDeptDropdown('Faculty / Staff');
+      setVal('teacherPhoneInput', '');
+      setVal('teacherAccessCodeInput', generateSecureAccessCode());
+      const codeInp = document.getElementById('teacherAccessCodeInput');
+      if (codeInp) codeInp.type = 'text';
+      setVal('teacherAccessStatusSelect', 'Active');
+      setVal('teacherAgeInput', '');
+      setVal('teacherGenderSelect', '');
+      setVal('teacherBloodGroupSelect', '');
+      setVal('teacherGuardianNameInput', '');
+      setVal('teacherGuardianPhoneInput', '');
+      setVal('teacherAddressInput', '');
+      setVal('teacherRemarksInput', 'Faculty / Teacher Escort (No Fee)');
+      setVal('teacherPhotoUrl', '');
+      setVal('teacherPhotoFile', '');
+      renderTeacherModalPhotoPreview('', 'Teacher', 'Faculty');
+      const modal = document.getElementById('teacherModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function openEditTeacherModal(teacherId) {
+      if (!isAdminLoggedIn) { handleAdminAccessClick(); return; }
+      const t = payments.find(p => p.id === teacherId);
+      if (!t) return;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('teacherEditId', t.id);
+      const titleEl = document.getElementById('teacherModalTitle');
+      if (titleEl) titleEl.textContent = 'Edit Teacher / Faculty Details';
+      setVal('teacherNameInput', t.studentName || '');
+      setVal('teacherDesignationInput', t.designation || t.studentClass || 'FACULTY');
+      populateTeacherDeptDropdown(t.department || 'Faculty / Staff');
+      setVal('teacherPhoneInput', t.phone || '');
+      setVal('teacherAccessCodeInput', t.accessCode || generateSecureAccessCode());
+      const codeInp = document.getElementById('teacherAccessCodeInput');
+      if (codeInp) codeInp.type = 'password';
+      setVal('teacherAccessStatusSelect', t.accessStatus === 'Disabled' ? 'Disabled' : 'Active');
+      setVal('teacherAgeInput', t.age || '');
+      setVal('teacherGenderSelect', t.gender || '');
+      setVal('teacherBloodGroupSelect', t.bloodGroup || '');
+      setVal('teacherGuardianNameInput', t.guardianName || '');
+      setVal('teacherGuardianPhoneInput', t.guardianPhone || '');
+      setVal('teacherAddressInput', t.address || '');
+      setVal('teacherRemarksInput', t.remarks || 'Faculty / Teacher Escort');
+      setVal('teacherPhotoUrl', t.photoUrl || '');
+      setVal('teacherPhotoFile', '');
+      renderTeacherModalPhotoPreview(t.photoUrl || '', t.studentName, t.department);
+      const modal = document.getElementById('teacherModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function closeTeacherModal() {
+      const modal = document.getElementById('teacherModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function handleSaveTeacherSubmit(e) {
+      e.preventDefault();
+      if (!isAdminLoggedIn) return;
+      const editId = (document.getElementById('teacherEditId')?.value || '').trim();
+      const studentName = formatUpperName(document.getElementById('teacherNameInput')?.value);
+      const designation = formatUpperName(document.getElementById('teacherDesignationInput')?.value) || 'FACULTY';
+      const department = (document.getElementById('teacherDeptSelect')?.value || 'Faculty / Staff').trim();
+      const cleanPhone = normalizePhone(document.getElementById('teacherPhoneInput')?.value || '');
+      const accessCode = (document.getElementById('teacherAccessCodeInput')?.value || '').trim() || generateSecureAccessCode();
+      const accessStatus = (document.getElementById('teacherAccessStatusSelect')?.value || 'Active').trim();
+      const age = (document.getElementById('teacherAgeInput')?.value || '').trim();
+      const gender = (document.getElementById('teacherGenderSelect')?.value || '').trim();
+      const bloodGroup = (document.getElementById('teacherBloodGroupSelect')?.value || '').trim();
+      const guardianName = formatUpperName(document.getElementById('teacherGuardianNameInput')?.value);
+      const rawGPhone = (document.getElementById('teacherGuardianPhoneInput')?.value || '').trim();
+      const guardianPhone = rawGPhone ? normalizePhone(rawGPhone) : '';
+      const address = (document.getElementById('teacherAddressInput')?.value || '').trim();
+      const remarks = (document.getElementById('teacherRemarksInput')?.value || '').trim() || 'Faculty / Teacher Escort';
+      const photoUrl = (document.getElementById('teacherPhotoUrl')?.value || '').trim();
+
+      if (!studentName || cleanPhone.length < 10) {
+        showToast('Please enter Teacher Name and a valid 10-digit mobile number.', 'error');
+        return;
+      }
+
+      const duplicatePhone = payments.find(p => normalizePhone(p.phone) === cleanPhone && p.id !== editId);
+      if (duplicatePhone) {
+        showToast(`Phone number ${cleanPhone} is already registered for ${duplicatePhone.studentName}.`, 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveTeacherSubmit');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+      try {
+        const now = Date.now();
+        const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+        if (editId) {
+          const updatedFields = {
+            participantType: 'teacher',
+            isTeacher: true,
+            feeExempt: true,
+            studentName,
+            designation,
+            studentClass: designation,
+            department,
+            phone: cleanPhone,
+            accessCode,
+            accessStatus,
+            age,
+            gender,
+            bloodGroup,
+            guardianName,
+            guardianPhone,
+            address,
+            remarks,
+            photoUrl,
+            amountPaid: 0,
+            paymentApp: 'Exempt (Faculty)',
+            status: 'Verified',
+            updatedAt: now
+          };
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', editId), updatedFields);
+          logSecurityEvent('TEACHER_UPDATE', cleanPhone, `Updated faculty pass for ${studentName} (${designation})`);
+          refreshAllApplicationViewsAfterPaymentChange(editId, updatedFields);
+          showToast(`Updated teacher pass for ${studentName}!`);
+        } else {
+          const teachersCount = payments.filter(isTeacherRecord).length;
+          const newTeacher = {
+            tripId: currentTripId,
+            participantType: 'teacher',
+            isTeacher: true,
+            feeExempt: true,
+            receiptCode: 'FAC-' + now.toString().slice(-6),
+            studentTripId: `FAC-${String(currentTripId || 'TRP').slice(0, 4).toUpperCase()}-${String(teachersCount + 1).padStart(2, '0')}`,
+            studentName,
+            designation,
+            studentClass: designation,
+            department,
+            phone: cleanPhone,
+            age,
+            gender,
+            bloodGroup,
+            guardianName,
+            guardianPhone,
+            altPhone: '',
+            address,
+            photoUrl: photoUrl || '',
+            amountPaid: 0,
+            paymentApp: 'Exempt (Faculty)',
+            utr: 'FACULTY-EXEMPT',
+            paymentInstallments: [],
+            refunds: [],
+            remarks,
+            status: 'Verified',
+            accessCode,
+            accessStatus,
+            boarded: false,
+            boardedAt: 0,
+            boardedAtStr: '',
+            failedLoginAttempts: 0,
+            createdAt: now,
+            createdDateStr: nowStr
+          };
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'trip_payments'), newTeacher);
+          logSecurityEvent('TEACHER_ADD', cleanPhone, `Added teacher pass for ${studentName} (${designation})`);
+          showToast(`Added Teacher / Faculty pass for ${studentName}! Login Code: ${accessCode}`);
+        }
+        closeTeacherModal();
+        renderTeachersSection();
+      } catch (err) {
+        console.error('Save teacher error:', err);
+        showToast('Failed to save teacher pass: ' + err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml || 'Save Teacher Pass'; }
+      }
+    }
+
+    async function regenerateTeacherAccessCode(teacherId) {
+      if (!isAdminLoggedIn) return;
+      const t = payments.find(p => p.id === teacherId);
+      if (!t) return;
+      const newCode = generateSecureAccessCode();
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', teacherId), {
+          accessCode: newCode,
+          updatedAt: Date.now()
+        });
+        logSecurityEvent('TEACHER_CODE_REGEN', t.phone, `Regenerated My Pass code for ${t.studentName}`);
+        refreshAllApplicationViewsAfterPaymentChange(teacherId, { accessCode: newCode });
+        renderTeachersSection();
+        showToast(`New My Pass code for ${t.studentName}: ${newCode}`);
+      } catch (err) {
+        showToast('Failed to regenerate code: ' + err.message, 'error');
+      }
+    }
+
+    function shareTeacherPassWhatsApp(teacherId) {
+      const t = payments.find(p => p.id === teacherId);
+      if (!t) return;
+      const cleanPhone = normalizePhone(t.phone);
+      const baseUrl = window.location.href.split('#')[0];
+      const msg = [
+        `*🎓 ${tripConfig.tripTitle || 'College Trip'} — FACULTY / TEACHER PASS*`,
+        `Hello *${t.studentName}* (${t.designation || 'Faculty'}),`,
+        `Your fee-exempt Faculty Trip Pass is ready!`,
+        `• *Login Portal:* My Pass`,
+        `• *Registered Phone:* ${t.phone}`,
+        `• *6-Digit Access Code:* *${t.accessCode || 'N/A'}*`,
+        `• *Pass Fee:* ₹0 (Exempt)`,
+        `Open here: ${baseUrl}`
+      ].join('\n');
+      const waUrl = cleanPhone.length === 10
+        ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+      showToast('Opening WhatsApp with Teacher Pass details...');
+    }
+
+    function exportTeachersCSV() {
+      const teachers = payments.filter(isTeacherRecord);
+      if (teachers.length === 0) {
+        showToast('No teachers/faculty to export.', 'warning');
+        return;
+      }
+      const headers = ['Sl No', 'Pass ID', 'Name', 'Designation', 'Department', 'Mobile', 'Access Code', 'Pass Status', 'Boarded', 'Gender', 'Blood Group', 'Train Seat', 'Hotel Room', 'Notes'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = teachers.map((t, i) => {
+        const seatStr = t.trainAllocation?.pnrNumber ? `${t.trainAllocation.coach || ''}-${t.trainAllocation.seatNumber || ''} (${t.trainAllocation.ticketStatus || 'CNF'})` : '-';
+        const roomStr = t.hotelRoomAllocation?.roomNumber ? `Room ${t.hotelRoomAllocation.roomNumber}` : '-';
+        return [
+          i + 1, t.receiptCode || '-', t.studentName || '-', t.designation || 'Faculty', t.department || '-',
+          t.phone || '-', t.accessCode || '-', t.accessStatus || 'Active', t.boarded ? 'Yes' : 'No',
+          t.gender || '-', t.bloodGroup || '-', seatStr, roomStr, t.remarks || '-'
+        ].map(esc).join(',');
+      });
+      const csv = [headers.map(esc).join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Teachers_Faculty_${currentTripId || 'trip'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast(`Exported ${teachers.length} teacher pass record(s)!`);
+    }
+
+    function renderTeachersSection() {
+      const allTeachers = payments.filter(isTeacherRecord);
+      const activeCount = allTeachers.filter(t => t.accessStatus !== 'Disabled').length;
+      const disabledCount = allTeachers.filter(t => t.accessStatus === 'Disabled').length;
+      const boardedCount = allTeachers.filter(t => t.boarded).length;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setTxt('teacherKpiTotal', allTeachers.length);
+      setTxt('teacherKpiActive', activeCount);
+      setTxt('teacherKpiBoarded', boardedCount);
+      setTxt('teacherKpiSuspended', disabledCount);
+      setTxt('subTabBadgeTeachers', allTeachers.length);
+
+      const deptSel = document.getElementById('teacherDeptFilter');
+      if (deptSel) {
+        const curDept = deptSel.value || 'All';
+        const deptSet = new Set(allTeachers.map(t => t.department || 'Faculty / Staff').filter(Boolean));
+        deptSel.innerHTML = `<option value="All">All Departments (${allTeachers.length})</option>` +
+          Array.from(deptSet).sort().map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        deptSel.value = deptSet.has(curDept) ? curDept : 'All';
+      }
+
+      const query = (document.getElementById('teacherSearchInput')?.value || '').toLowerCase().trim();
+      const statusF = document.getElementById('teacherStatusFilter')?.value || 'All';
+      const deptF = document.getElementById('teacherDeptFilter')?.value || 'All';
+
+      const filtered = allTeachers.filter(t => {
+        const isDisabled = t.accessStatus === 'Disabled';
+        if (statusF === 'Active' && isDisabled) return false;
+        if (statusF === 'Disabled' && !isDisabled) return false;
+        if (statusF === 'Boarded' && !t.boarded) return false;
+        if (deptF !== 'All' && (t.department || 'Faculty / Staff') !== deptF) return false;
+        if (!query) return true;
+        return (t.studentName || '').toLowerCase().includes(query) ||
+          (t.designation || '').toLowerCase().includes(query) ||
+          (t.department || '').toLowerCase().includes(query) ||
+          (t.phone || '').includes(query) ||
+          (t.accessCode || '').includes(query) ||
+          (t.remarks || '').toLowerCase().includes(query);
+      });
+
+      const emptyBox = document.getElementById('teachersEmptyBox');
+      const tableWrap = document.getElementById('teachersTableWrap');
+      const tbody = document.getElementById('teachersTableBody');
+      const mob = document.getElementById('teachersMobileContainer');
+
+      if (filtered.length === 0) {
+        if (emptyBox) emptyBox.classList.remove('hidden');
+        if (tableWrap) tableWrap.classList.add('hidden');
+        if (tbody) tbody.innerHTML = '';
+        if (mob) mob.innerHTML = '';
+        return;
+      }
+      if (emptyBox) emptyBox.classList.add('hidden');
+      if (tableWrap) tableWrap.classList.remove('hidden');
+
+      if (tbody) {
+        tbody.innerHTML = filtered.map((t, idx) => {
+          const isDisabled = t.accessStatus === 'Disabled';
+          const avatarHtml = getStudentAvatarHtml(t.studentName, t.department, 38, t.photoUrl || '');
+          const seatTxt = t.trainAllocation?.pnrNumber ? `${t.trainAllocation.coach || ''}-${t.trainAllocation.seatNumber || ''}` : 'No train seat';
+          const roomTxt = t.hotelRoomAllocation?.roomNumber ? `Room ${t.hotelRoomAllocation.roomNumber}` : 'No room';
+          return `
+            <tr class="hover:bg-purple-50/30 transition">
+              <td class="py-3 px-3.5 text-xs font-mono font-bold text-slate-400">${idx + 1}</td>
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-2.5">
+                  ${avatarHtml}
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-slate-900 truncate flex items-center gap-1.5">
+                      <span>${escapeHtml(t.studentName)}</span>
+                      <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-purple-100 text-purple-800 border border-purple-200">Faculty</span>
+                    </div>
+                    <div class="text-[11px] font-bold text-indigo-700 truncate">${escapeHtml(t.designation || t.studentClass || 'Teacher / Faculty')}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-xs">
+                <div class="font-bold text-slate-800">${escapeHtml(t.department || 'Faculty / Staff')}</div>
+                <div class="font-mono text-slate-500">${escapeHtml(t.phone || '-')}</div>
+              </td>
+              <td class="py-3 px-4">
+                <div class="inline-flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-xl">
+                  <span class="font-mono font-extrabold text-xs text-indigo-800 tracking-wider">${escapeHtml(t.accessCode || 'N/A')}</span>
+                  <button type="button" onclick="copyText('${escapeHtml(t.accessCode || '')}', 'Access code copied!')"
+                    class="text-indigo-600 hover:text-indigo-900 cursor-pointer" title="Copy login code">
+                    <i data-lucide="copy" class="w-3 h-3"></i>
+                  </button>
+                  <button type="button" onclick="regenerateTeacherAccessCode('${t.id}')"
+                    class="text-amber-600 hover:text-amber-800 cursor-pointer" title="Regenerate 6-digit code">
+                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                  </button>
+                </div>
+                <div class="text-[10px] text-emerald-700 font-bold mt-0.5">₹0 Fee Exempt</div>
+              </td>
+              <td class="py-3 px-4 text-xs">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isDisabled ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                    ${isDisabled ? 'Disabled' : 'Active Pass'}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.boarded ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-600'}">
+                    ${t.boarded ? 'Boarded ✓' : 'Not Boarded'}
+                  </span>
+                </div>
+                <div class="text-[10px] text-slate-500 mt-1">${escapeHtml(seatTxt)} • ${escapeHtml(roomTxt)}</div>
+              </td>
+              <td class="py-3 px-4 text-right">
+                <div class="inline-flex items-center gap-1 flex-wrap justify-end">
+                  <button type="button" onclick="shareTeacherPassWhatsApp('${t.id}')" title="Send Login Code via WhatsApp"
+                    class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition cursor-pointer">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="openBoardingPassByStudentId('${t.id}')" title="View Teacher Boarding Pass"
+                    class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition cursor-pointer">
+                    <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="openAdminStudentDetailsModal('${t.id}')" title="View Full Details"
+                    class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="togglePassActivation('${t.id}')" title="${isDisabled ? 'Activate Pass' : 'Disable / Suspend Pass'}"
+                    class="p-1.5 rounded-lg ${isDisabled ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'} transition cursor-pointer">
+                    <i data-lucide="${isDisabled ? 'shield-check' : 'shield-off'}" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="openEditTeacherModal('${t.id}')" title="Edit Teacher"
+                    class="p-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 transition cursor-pointer">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="openDeleteDialog('${t.id}')" title="Delete Teacher Pass"
+                    class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (mob) {
+        mob.innerHTML = filtered.map(t => {
+          const isDisabled = t.accessStatus === 'Disabled';
+          const avatarHtml = getStudentAvatarHtml(t.studentName, t.department, 42, t.photoUrl || '');
+          return `
+            <div class="p-4 rounded-2xl bg-white border border-purple-200/80 shadow-2xs space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${avatarHtml}
+                  <div class="min-w-0">
+                    <h5 class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(t.studentName)}</h5>
+                    <p class="text-[11px] font-bold text-indigo-700 truncate">${escapeHtml(t.designation || 'Faculty')} • ${escapeHtml(t.department || 'Faculty')}</p>
+                    <p class="text-[11px] font-mono text-slate-500">${escapeHtml(t.phone || '-')}</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${isDisabled ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${isDisabled ? 'Disabled' : 'Active'}
+                </span>
+              </div>
+              <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 text-xs border border-slate-200/80">
+                <div>
+                  <span class="text-[10px] font-bold text-slate-400 uppercase block">My Pass Code</span>
+                  <span class="font-mono font-extrabold text-indigo-700 tracking-widest">${escapeHtml(t.accessCode || 'N/A')}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">₹0 Fee Exempt</span>
+              </div>
+              <div class="admin-scroll-controls flex items-center gap-1.5 pt-1">
+                <button type="button" onclick="openEditTeacherModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-purple-600 text-white text-[11px] font-bold cursor-pointer">Edit</button>
+                <button type="button" onclick="shareTeacherPassWhatsApp('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer">WhatsApp</button>
+                <button type="button" onclick="openBoardingPassByStudentId('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold cursor-pointer">Pass</button>
+                <button type="button" onclick="togglePassActivation('${t.id}')" class="px-2.5 py-1.5 rounded-lg ${isDisabled ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-[11px] font-bold cursor-pointer">${isDisabled ? 'Enable' : 'Disable'}</button>
+                <button type="button" onclick="regenerateTeacherAccessCode('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">New Code</button>
+                <button type="button" onclick="openDeleteDialog('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
     // Search & Filter state variables to keep options live
@@ -21352,6 +22285,7 @@
       }
 
       const filtered = payments.filter(p => {
+        if (isTeacherRecord(p)) return false;
         const bal = getBalanceDue(p);
         const isVer = p.status === 'Verified';
         const isPendingVer = p.status === 'Pending Verification';
@@ -22009,7 +22943,8 @@
       const utrMap = {};
       const auditedRows = [];
 
-      payments.forEach(s => {
+      const auditStudents = payments.filter(s => !isTeacherRecord(s));
+      auditStudents.forEach(s => {
         const sum = getStudentPaymentSummary(s);
         totalGross += sum.grossPaid;
         totalNet += sum.netPaid;
@@ -22060,7 +22995,7 @@
       });
 
       return {
-        totalStudents: payments.length,
+        totalStudents: auditStudents.length,
         tripFee,
         totalGross,
         totalNet,
@@ -28173,13 +29108,14 @@ Thank you!`;
     function updateBossGlobalKPIs() {
       if (!isBossRole()) return;
       // Grand collections across all trips
-      const totalCol = rawPaymentsList
+      const bossStudentsOnly = rawPaymentsList.filter(p => !isTeacherRecord(p));
+      const totalCol = bossStudentsOnly
         .filter(p => p.status !== 'Rejected')
         .reduce((sum, p) => sum + (getStudentPaymentSummary(p).netPaid !== undefined ? getStudentPaymentSummary(p).netPaid : (Number(p.amountPaid) || 0)), 0);
-      const verCol = rawPaymentsList
+      const verCol = bossStudentsOnly
         .filter(p => p.status === 'Verified')
         .reduce((sum, p) => sum + (getStudentPaymentSummary(p).netPaid !== undefined ? getStudentPaymentSummary(p).netPaid : (Number(p.amountPaid) || 0)), 0);
-      const totalDues = rawPaymentsList
+      const totalDues = bossStudentsOnly
         .filter(p => p.status !== 'Rejected')
         .reduce((sum, p) => sum + getBalanceDue(p), 0);
 
@@ -28192,7 +29128,7 @@ Thank you!`;
       if (uniqueTripsCount === 0 || !allTrips.some(t => t.id === 'default')) {
         uniqueTripsCount = Math.max(1, uniqueTripsCount);
       }
-      const totalStudents = rawPaymentsList.filter(p => p.status !== 'Rejected').length;
+      const totalStudents = bossStudentsOnly.filter(p => p.status !== 'Rejected').length;
 
       const elTotCol = document.getElementById('bossStatTotalCollections');
       const elVerCol = document.getElementById('bossStatVerifiedCollections');
@@ -39984,11 +40920,12 @@ Guidelines:
 
       // 2. Feature 126: Payment Collection Reports
       if (reportType === 'payments') {
+        const feeStudents = studentList.filter(p => !isTeacherRecord(p));
         const headers = ['Sl No', 'Receipt Code', 'Student Name', 'Department', 'Phone', 'Total Fee', 'Net Paid', 'Balance Due', 'Payment App', 'UTR Number', 'Status', 'Date'];
         let totalColl = 0;
         let totalDues = 0;
 
-        const rows = studentList.map((p, idx) => {
+        const rows = feeStudents.map((p, idx) => {
           const sum = getStudentPaymentSummary(p);
           totalColl += sum.netPaid;
           totalDues += sum.balanceDue;
@@ -40009,7 +40946,7 @@ Guidelines:
           ];
         });
 
-        const verifiedAmount = studentList
+        const verifiedAmount = feeStudents
           .filter(p => p.status === 'Verified')
           .reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
 
@@ -40019,7 +40956,7 @@ Guidelines:
           subtitle: 'Fee Realization, Installments & UPI Verification Ledger',
           meta: baseMeta,
           kpis: [
-            { label: 'Total Enrolled', value: studentList.length },
+            { label: 'Total Enrolled', value: feeStudents.length },
             { label: 'Total Collected', value: formatINR(totalColl) },
             { label: 'Verified Amount', value: formatINR(verifiedAmount) },
             { label: 'Pending Collections', value: formatINR(Math.max(0, totalColl - verifiedAmount)) }
@@ -48978,6 +49915,20 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       updateFullscreenState,
       updateGpsUIState,
       updateNavBadge,
+      isTeacherRecord,
+      setPortalLoginRoleHint,
+      renderTeachersSection,
+      openAddTeacherModal,
+      openEditTeacherModal,
+      closeTeacherModal,
+      handleSaveTeacherSubmit,
+      regenTeacherModalCode,
+      handleTeacherPhotoFileUpload,
+      previewTeacherModalPhotoUrl,
+      clearTeacherModalPhoto,
+      regenerateTeacherAccessCode,
+      shareTeacherPassWhatsApp,
+      exportTeachersCSV,
       updateOfflineQueueBanner,
       updatePWAInstallUIState,
       updateParentCommMessagePreview,
