@@ -1214,7 +1214,10 @@
                   <div class="flex flex-wrap items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200">
                     <div id="inpPhotoPreviewWrap"
                       class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                      <img id="inpPhotoPreviewImg" src="" alt="Preview" class="hidden w-full h-full object-cover" />
+                      <img id="inpPhotoPreviewImg" src="" alt="Preview"
+                        onclick="openProfilePhotoPreview(this.src, document.getElementById('inpName')?.value || 'Registration Profile Photo')"
+                        title="Click to preview profile photo"
+                        class="hidden w-full h-full object-cover cursor-pointer" />
                       <i id="inpPhotoPlaceholder" data-lucide="camera" class="w-5 h-5 text-slate-400"></i>
                     </div>
                     <div class="flex-1 min-w-[180px] space-y-1.5">
@@ -8012,7 +8015,7 @@
   <!-- ========================================================================= -->
   <!-- MODAL: IMAGE LIGHTBOX PREVIEW (FULL RESOLUTION ZOOM)                      -->
   <!-- ========================================================================= -->
-  <div id="imageLightboxModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-6"
+  <div id="imageLightboxModal" class="fixed inset-0 z-[90] hidden flex items-center justify-center p-3 sm:p-6"
     style="background:rgba(10,15,28,0.94);backdrop-filter:blur(10px);"
     onclick="if(event.target===this)closeImageLightboxModal();">
     <div class="relative max-w-4xl max-h-[92vh] flex flex-col items-center">
@@ -8489,7 +8492,9 @@
               <div id="bpStudentPhotoContainer"
                 style="width:72px; height:72px; border-radius:18px; overflow:hidden; border:2px solid #e2e8f0; background:#f8fafc; flex-shrink:0; position:relative; box-shadow:0 4px 10px rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:center;">
                 <img id="bpStudentPhotoImg" crossorigin="anonymous" src="" alt="Student Photo"
-                  style="width:100%; height:100%; object-fit:cover; display:none;"
+                  onclick="openProfilePhotoPreview(this.src, document.getElementById('bpStudentName')?.textContent || 'Profile Photo')"
+                  title="Click to preview full photo"
+                  style="width:100%; height:100%; object-fit:cover; display:none; cursor:pointer;"
                   onerror="this.style.display='none'; document.getElementById('bpStudentPhotoFallback').style.display='flex';" />
                 <div id="bpStudentPhotoFallback"
                   style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#6366f1,#8b5cf6); color:#fff; font-size:22px; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif;">
@@ -14959,25 +14964,94 @@
   <div id="consentVaultModal"
     class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div
-      class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 no-print">
+      class="bg-white border border-slate-200 rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl my-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 no-print gap-2 flex-wrap">
         <div class="flex items-center gap-2">
           <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
             <i data-lucide="file-text" class="w-5 h-5"></i>
           </div>
           <div>
-            <h4 class="font-display font-black text-base text-slate-900">Official Student Trip Undertaking & Consent
-            </h4>
-            <p class="text-[11px] text-slate-500">College Tour Permission & Liability Declaration Form</p>
+            <h4 class="font-display font-black text-base text-slate-900">Official Student Trip Undertaking &amp; Consent Letter</h4>
+            <p class="text-[11px] text-slate-500">Clean A4 Printable Consent Letter • Uses Admin Custom Template if configured</p>
           </div>
         </div>
-        <button type="button" onclick="closeConsentVaultModal()" class="p-1 text-slate-400 hover:text-slate-700">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnToggleConsentTplEditor" onclick="toggleConsentTemplateEditor()"
+            class="hidden px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+            <span>Edit Consent Template</span>
+          </button>
+          <button type="button" onclick="closeConsentVaultModal()" class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Consent Letter Template Editor (Hidden in PDF/Print & shown only for Admins) -->
+      <div id="consentTemplateEditorBox" class="hidden no-print p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2 flex-wrap border-b border-indigo-200/70 pb-2">
+          <div>
+            <span class="font-extrabold text-indigo-950 block">Admin Consent Letter Template Customizer</span>
+            <span class="text-[10px] text-indigo-700">If saved, all students get your custom consent letter; otherwise the default official consent letter is used.</span>
+          </div>
+          <span id="consentTplModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-indigo-700 border border-indigo-200">Default Letter Active</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Institution / Committee Title</label>
+            <input type="text" id="consentTplOrgInput" placeholder="e.g. DEPARTMENT OF COMPUTER APPLICATIONS"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">To / Addressed To</label>
+            <input type="text" id="consentTplToInput" placeholder="e.g. The Principal / Trip In-Charge ({{inChargeName}})"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-900" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Letter Subject Line</label>
+          <input type="text" id="consentTplSubjectInput" placeholder="e.g. Parent Consent & Student Travel Undertaking for {{tripTitle}}"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-900" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
+            <label class="font-bold text-slate-700">Consent Letter Body (Leave blank to use default letter)</label>
+            <span class="text-[10px] text-slate-500">Click to insert placeholder:</span>
+          </div>
+          <div class="flex flex-wrap gap-1 mb-1.5">
+            <button type="button" onclick="insertConsentPlaceholder('{{studentName}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{studentName}}</button>
+            <button type="button" onclick="insertConsentPlaceholder('{{department}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{department}}</button>
+            <button type="button" onclick="insertConsentPlaceholder('{{studentClass}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{studentClass}}</button>
+            <button type="button" onclick="insertConsentPlaceholder('{{guardianName}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{guardianName}}</button>
+            <button type="button" onclick="insertConsentPlaceholder('{{guardianPhone}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{guardianPhone}}</button>
+            <button type="button" onclick="insertConsentPlaceholder('{{tripTitle}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{tripTitle}}</button>
+            <button type="button" onclick="insertConsentPlaceholder('{{destination}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{destination}}</button>
+            <button type="button" onclick="insertConsentPlaceholder('{{tripDate}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{tripDate}}</button>
+            <button type="button" onclick="insertConsentPlaceholder('{{inChargeName}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{inChargeName}}</button>
+          </div>
+          <textarea id="consentTplBodyInput" rows="6"
+            placeholder="Write your custom consent letter paragraphs or numbered undertaking rules here..."
+            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 leading-relaxed"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="resetConsentLetterTemplate()"
+            class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold cursor-pointer">
+            Reset to Default Letter
+          </button>
+          <button type="button" onclick="saveConsentLetterTemplate()"
+            class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold shadow-xs cursor-pointer">
+            Save Admin Template
+          </button>
+        </div>
       </div>
 
       <div id="consentPrintableContainer"
-        class="p-6 rounded-2xl bg-white border border-slate-300 space-y-4 text-xs text-slate-900 leading-relaxed">
+        class="p-6 rounded-2xl bg-white border border-slate-300 space-y-4 text-xs text-slate-900 leading-relaxed"
+        style="background:#ffffff; color:#0f172a;">
         <!-- Rendered undertaking form -->
       </div>
 
@@ -15334,7 +15408,11 @@
       departments: ['BCA', 'B.Sc Computer Science', 'B.Com', 'BBA', 'BA English', 'B.Sc Psychology'],
       expenseCategories: ['Transportation', 'Resort / Stay', 'Food & Snacks', 'Entry & Permits', 'Toll & Fuel', 'Medical & First Aid', 'Campfire & DJ', 'Misc / Other'],
       showItineraryToUsers: true,
-      showContactsToUsers: true
+      showContactsToUsers: true,
+      consentLetterOrg: '',
+      consentLetterTo: '',
+      consentLetterSubject: '',
+      consentLetterTemplate: ''
     };
 
     // Raw unfiltered collections from Firestore
@@ -16028,7 +16106,11 @@
               inChargeName: meta.inChargeName || tripConfig.inChargeName || 'FACULTY IN-CHARGE',
               inChargePhone: meta.inChargePhone || meta.coordinatorPhone || tripConfig.inChargePhone || '',
               customLogoUrl: meta.customLogoUrl || tripConfig.customLogoUrl,
-              maxStudentsLimit: meta.maxStudentsLimit !== undefined ? Number(meta.maxStudentsLimit) : (Number(tripConfig.maxStudentsLimit) || 0)
+              maxStudentsLimit: meta.maxStudentsLimit !== undefined ? Number(meta.maxStudentsLimit) : (Number(tripConfig.maxStudentsLimit) || 0),
+              consentLetterOrg: meta.consentLetterOrg || '',
+              consentLetterTo: meta.consentLetterTo || '',
+              consentLetterSubject: meta.consentLetterSubject || '',
+              consentLetterTemplate: meta.consentLetterTemplate || ''
             };
             applyTripConfigToUI();
             syncPaymentCapacityUI();
@@ -16992,13 +17074,28 @@
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
-    // Classic deterministic student avatar initials badge (with optional photo support)
+    function openProfilePhotoPreview(photoUrl, caption = 'Profile Photo') {
+      const clean = (photoUrl || '').trim();
+      if (!clean || clean.length < 10) {
+        showToast('No profile photo uploaded yet.', 'info');
+        return;
+      }
+      if (typeof openImageLightboxModal === 'function') {
+        openImageLightboxModal(clean, caption || 'Profile Photo');
+      }
+    }
+
+    // Classic deterministic student avatar initials badge (with optional photo support & click-to-preview)
     function getStudentAvatarHtml(name, dept, size = 36, photoUrl = '') {
       if (photoUrl && String(photoUrl).trim().length > 10) {
         return `
           <div class="relative shrink-0 rounded-full overflow-hidden border border-emerald-300 select-none"
                style="width:${size}px; height:${size}px;">
-            <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(name || '')}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(name || 'Profile Photo')}"
+                 onclick="event.stopPropagation(); openProfilePhotoPreview(this.src, this.alt);"
+                 title="Click to preview profile photo"
+                 class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
             <div class="hidden w-full h-full items-center justify-center font-bold text-emerald-700 bg-emerald-100 text-xs">
               ${escapeHtml(getStudentInitials(name))}
             </div>
@@ -47655,126 +47752,286 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       openConsentVaultModal(loggedInParticipant?.id);
     }
 
+    function applyConsentTemplatePlaceholders(rawText, ctx) {
+      return String(rawText || '').replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (_, key) => {
+        return (ctx[key] !== undefined && ctx[key] !== null) ? String(ctx[key]) : '';
+      });
+    }
+
+    function toggleConsentTemplateEditor() {
+      if (!isAdminLoggedIn) return;
+      const box = document.getElementById('consentTemplateEditorBox');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        syncConsentEditorInputsFromConfig();
+      }
+    }
+
+    function syncConsentEditorInputsFromConfig() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('consentTplOrgInput', tripConfig.consentLetterOrg || '');
+      setVal('consentTplToInput', tripConfig.consentLetterTo || '');
+      setVal('consentTplSubjectInput', tripConfig.consentLetterSubject || '');
+      setVal('consentTplBodyInput', tripConfig.consentLetterTemplate || '');
+      const badge = document.getElementById('consentTplModeBadge');
+      if (badge) {
+        const hasCustom = Boolean((tripConfig.consentLetterTemplate || '').trim() || (tripConfig.consentLetterSubject || '').trim() || (tripConfig.consentLetterTo || '').trim() || (tripConfig.consentLetterOrg || '').trim());
+        badge.textContent = hasCustom ? 'Admin Custom Template Active' : 'Default Letter Active';
+        badge.className = hasCustom
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-indigo-700 border border-indigo-200';
+      }
+    }
+
+    function insertConsentPlaceholder(token) {
+      const ta = document.getElementById('consentTplBodyInput');
+      if (!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
+      ta.focus();
+      const pos = start + token.length;
+      ta.setSelectionRange(pos, pos);
+    }
+
+    async function saveConsentLetterTemplate() {
+      if (!isAdminLoggedIn) { handleAdminAccessClick(); return; }
+      const consentLetterOrg = (document.getElementById('consentTplOrgInput')?.value || '').trim();
+      const consentLetterTo = (document.getElementById('consentTplToInput')?.value || '').trim();
+      const consentLetterSubject = (document.getElementById('consentTplSubjectInput')?.value || '').trim();
+      const consentLetterTemplate = (document.getElementById('consentTplBodyInput')?.value || '').trim();
+
+      tripConfig.consentLetterOrg = consentLetterOrg;
+      tripConfig.consentLetterTo = consentLetterTo;
+      tripConfig.consentLetterSubject = consentLetterSubject;
+      tripConfig.consentLetterTemplate = consentLetterTemplate;
+
+      try {
+        const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId), {
+          consentLetterOrg,
+          consentLetterTo,
+          consentLetterSubject,
+          consentLetterTemplate,
+          updatedAt: Date.now()
+        }, { merge: true });
+        logSecurityEvent('CONSENT_TEMPLATE_SAVE', currentTripId, 'Admin updated trip consent letter template');
+        syncConsentEditorInputsFromConfig();
+        openConsentVaultModal(activeConsentStudent?.id);
+        showToast('Consent letter template saved & applied to this trip!');
+      } catch (err) {
+        console.error('Save consent template error:', err);
+        showToast('Failed to save template: ' + err.message, 'error');
+      }
+    }
+
+    async function resetConsentLetterTemplate() {
+      if (!isAdminLoggedIn) { handleAdminAccessClick(); return; }
+      tripConfig.consentLetterOrg = '';
+      tripConfig.consentLetterTo = '';
+      tripConfig.consentLetterSubject = '';
+      tripConfig.consentLetterTemplate = '';
+      try {
+        const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId), {
+          consentLetterOrg: '',
+          consentLetterTo: '',
+          consentLetterSubject: '',
+          consentLetterTemplate: '',
+          updatedAt: Date.now()
+        }, { merge: true });
+        syncConsentEditorInputsFromConfig();
+        openConsentVaultModal(activeConsentStudent?.id);
+        showToast('Reverted to the default Official Consent Letter!');
+      } catch (err) {
+        console.error('Reset consent template error:', err);
+        showToast('Failed to reset template: ' + err.message, 'error');
+      }
+    }
+
     function openConsentVaultModal(studentId = null) {
       const modal = document.getElementById('consentVaultModal');
       const container = document.getElementById('consentPrintableContainer');
       if (!modal || !container) return;
 
       const student = payments.find(p => p.id === studentId) || loggedInParticipant || {
-        studentName: 'Student Name',
-        dept: 'Computer Science',
+        studentName: 'STUDENT NAME',
+        department: 'General',
+        studentClass: '',
         phone: '9876543210',
+        guardianName: 'PARENT / GUARDIAN',
         guardianPhone: '9876543211',
-        accessCode: 'TP-SAMPLE',
-        amountPaid: 1500,
-        receiptCode: 'RCP-SAMPLE'
+        accessCode: 'SAMPLE',
+        receiptCode: 'TRP-SAMPLE',
+        address: ''
       };
 
       activeConsentStudent = student;
 
-      const collegeName = tripConfig.receiverName ? `${tripConfig.receiverName} Tour Committee` : 'College Tour Committee & Student Welfare Desk';
-      const tripTitle = tripConfig.tripTitle || 'Annual College Industrial & Leisure Tour';
-      const dest = tripConfig.destination || 'Kerala Highlands & Coastal Circuit';
-      const tripDate = tripConfig.tripDate || new Date().toISOString().split('T')[0];
+      const editBtn = document.getElementById('btnToggleConsentTplEditor');
+      if (editBtn) editBtn.classList.toggle('hidden', !isAdminLoggedIn);
+      const editorBox = document.getElementById('consentTemplateEditorBox');
+      if (editorBox && !isAdminLoggedIn) editorBox.classList.add('hidden');
+      if (isAdminLoggedIn) syncConsentEditorInputsFromConfig();
+
+      const inChargeName = getTripInChargeName(tripConfig);
+      const tripTitle = tripConfig.tripTitle || 'Annual College Tour';
+      const dest = tripConfig.destination || 'Scheduled Destination';
+      const tripDate = formatTripDates(tripConfig.startDate || tripConfig.tripDate, tripConfig.endDate) || tripConfig.tripDate || new Date().toISOString().split('T')[0];
+      const deptClass = [student.department || student.dept || 'General', student.studentClass || student.designation || ''].filter(Boolean).join(' • ');
+      const guardianName = student.guardianName || 'Parent / Legal Guardian';
+      const guardianPhone = student.guardianPhone || student.altPhone || student.phone || 'N/A';
+      const ageGenderBlood = [
+        student.age ? `${student.age} Yrs` : '',
+        student.gender || '',
+        student.bloodGroup ? `Blood: ${student.bloodGroup}` : ''
+      ].filter(Boolean).join(' · ') || 'Not Specified';
+
+      const ctx = {
+        studentName: formatUpperName(student.studentName, 'STUDENT'),
+        department: student.department || student.dept || 'General',
+        studentClass: student.studentClass || student.designation || '-',
+        deptClass,
+        phone: student.phone || 'N/A',
+        guardianName: formatUpperName(guardianName, 'PARENT / GUARDIAN'),
+        guardianPhone,
+        age: student.age || '-',
+        gender: student.gender || '-',
+        bloodGroup: student.bloodGroup || '-',
+        address: student.address || 'Not Provided',
+        tripTitle,
+        destination: dest,
+        tripDate,
+        inChargeName,
+        accessCode: student.accessCode || student.receiptCode || 'PENDING',
+        receiptCode: student.receiptCode || 'TRP'
+      };
+
+      const orgHeader = (tripConfig.consentLetterOrg || '').trim()
+        ? applyConsentTemplatePlaceholders(tripConfig.consentLetterOrg.trim(), ctx)
+        : (tripConfig.receiverName ? `${tripConfig.receiverName} — Tour Committee` : 'College Tour & Travel Desk');
+
+      const toLine = (tripConfig.consentLetterTo || '').trim()
+        ? applyConsentTemplatePlaceholders(tripConfig.consentLetterTo.trim(), ctx)
+        : `The Principal / Faculty Trip In-Charge (${ctx.inChargeName})`;
+
+      const subjectLine = (tripConfig.consentLetterSubject || '').trim()
+        ? applyConsentTemplatePlaceholders(tripConfig.consentLetterSubject.trim(), ctx)
+        : `Parent Consent & Student Travel Undertaking for ${ctx.tripTitle} (${ctx.destination})`;
+
+      const customTpl = (tripConfig.consentLetterTemplate || '').trim();
+      const letterBodyHtml = customTpl
+        ? `<div style="white-space: pre-wrap; font-size: 10.8px; color: #1e293b; line-height: 1.65; margin-bottom: 12px;">${escapeHtml(applyConsentTemplatePlaceholders(customTpl, ctx))}</div>`
+        : `
+          <p style="font-size: 10.8px; color: #1e293b; line-height: 1.6; margin: 0 0 8px 0;">
+            Respected Sir / Madam,
+          </p>
+          <p style="font-size: 10.8px; color: #1e293b; line-height: 1.65; margin: 0 0 10px 0;">
+            I, <strong>${escapeHtml(ctx.guardianName)}</strong> (Parent / Legal Guardian of <strong>${escapeHtml(ctx.studentName)}</strong>, <strong>${escapeHtml(ctx.deptClass)}</strong>), hereby grant my full permission and consent for my ward to participate in the <strong>${escapeHtml(ctx.tripTitle)}</strong> to <strong>${escapeHtml(ctx.destination)}</strong> scheduled for <strong>${escapeHtml(ctx.tripDate)}</strong> under the supervision of <strong>${escapeHtml(ctx.inChargeName)}</strong>.
+          </p>
+          <div style="margin-bottom: 12px;">
+            <p style="font-size: 10.5px; font-weight: 900; text-transform: uppercase; color: #0f172a; margin: 0 0 6px 0; border-left: 3px solid #0f172a; padding-left: 8px;">
+              Consent &amp; Code of Conduct Declaration
+            </p>
+            <ol style="margin: 0; padding-left: 18px; font-size: 10.3px; color: #334155; line-height: 1.55;">
+              <li style="margin-bottom: 3px;"><strong>Discipline &amp; Instructions:</strong> The participant shall follow all timings, bus/train boarding rules, hotel curfews, and instructions issued by faculty coordinators.</li>
+              <li style="margin-bottom: 3px;"><strong>Safety &amp; Zero-Tolerance Policy:</strong> Leaving stay premises without permission, entering unsafe water bodies/restricted zones, or carrying prohibited items is strictly forbidden.</li>
+              <li style="margin-bottom: 3px;"><strong>Medical &amp; Emergency Authorization:</strong> We certify the participant is medically fit for travel and authorize faculty coordinators to arrange emergency medical care if required.</li>
+              <li><strong>Safety Telemetry &amp; Communication:</strong> We consent to trip safety check-ins and guardian emergency contact via the registered phone numbers above.</li>
+            </ol>
+          </div>`;
+
+      const photoBoxHtml = (student.photoUrl && String(student.photoUrl).trim().length > 10)
+        ? `<div style="width: 72px; height: 84px; border: 1.5px solid #94a3b8; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: #f8fafc;">
+             <img src="${escapeHtml(student.photoUrl)}" alt="${escapeHtml(ctx.studentName)}" crossorigin="anonymous"
+               onclick="openProfilePhotoPreview(this.src, '${escapeHtml(ctx.studentName)}')"
+               title="Click to preview profile photo"
+               style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;" />
+           </div>`
+        : `<div style="width: 72px; height: 84px; border: 1.5px dashed #cbd5e1; border-radius: 8px; flex-shrink: 0; background: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #64748b; font-size: 9px; font-weight: 700; padding: 4px;">
+             <span>${escapeHtml(getStudentInitials(ctx.studentName))}</span>
+             <span style="font-size: 7.5px; margin-top: 2px;">PHOTO</span>
+           </div>`;
+
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
       container.innerHTML = `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; line-height: 1.5;">
-          
-          <div style="text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px;">
-            <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 6px;">
-              <span style="font-size: 26px;">🏛️</span>
-              <div>
-                <h2 style="font-size: 15px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; margin: 0; color: #0f172a;">
-                  ${escapeHtml(collegeName)}
-                </h2>
-                <p style="font-size: 11px; font-weight: 700; color: #475569; margin: 2px 0 0 0; text-transform: uppercase; letter-spacing: 1px;">
-                  Official Student Travel Undertaking & Guardian Consent Declaration
-                </p>
-              </div>
-            </div>
-            <div style="display: inline-block; background: #0f172a; color: #ffffff; padding: 3px 12px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;">
-              Tour Reference: ${escapeHtml(tripTitle)} · Academic Year 2026-27
+        <div id="consentLetterSheet" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; background: #ffffff; line-height: 1.48; padding: 4px;">
+          <!-- Letterhead -->
+          <div style="text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px;">
+            <h2 style="font-size: 14px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; margin: 0; color: #0f172a;">
+              ${escapeHtml(orgHeader)}
+            </h2>
+            <p style="font-size: 11px; font-weight: 800; color: #334155; margin: 3px 0 0 0; text-transform: uppercase; letter-spacing: 0.9px;">
+              Official Student Trip Undertaking &amp; Parent Consent Letter
+            </p>
+            <div style="display: inline-block; background: #0f172a; color: #ffffff; padding: 2px 10px; border-radius: 9999px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.5px; margin-top: 5px;">
+              ${escapeHtml(ctx.tripTitle)} · ${escapeHtml(ctx.destination)} · ${escapeHtml(ctx.tripDate)}
             </div>
           </div>
 
-          
-          <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11px;">
+          <!-- Letter Meta & Passport Photo Row -->
+          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+            <div style="flex: 1; font-size: 10.5px; color: #1e293b;">
+              <div style="margin-bottom: 4px;"><strong>Date:</strong> ${escapeHtml(todayStr)} &nbsp;|&nbsp; <strong>Ref:</strong> <span style="font-family: monospace;">${escapeHtml(ctx.receiptCode)}</span></div>
+              <div style="margin-bottom: 4px;"><strong>To:</strong> ${escapeHtml(toLine)}</div>
+              <div><strong>Subject:</strong> <span style="text-decoration: underline; font-weight: 800;">${escapeHtml(subjectLine)}</span></div>
+            </div>
+            ${photoBoxHtml}
+          </div>
+
+          <!-- Participant & Guardian Particulars Table -->
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10.3px; border: 1px solid #cbd5e1;">
             <tbody>
               <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 6px 10px; width: 22%; font-weight: 700; color: #475569; background: #f8fafc;">Student Full Name:</td>
-                <td style="padding: 6px 10px; width: 28%; font-weight: 800; color: #0f172a;">${escapeHtml(student.studentName || 'Student')}</td>
-                <td style="padding: 6px 10px; width: 22%; font-weight: 700; color: #475569; background: #f8fafc;">Department / Class:</td>
-                <td style="padding: 6px 10px; width: 28%; font-weight: 800; color: #0f172a;">${escapeHtml(student.dept || 'General')}</td>
+                <td style="padding: 5px 8px; width: 22%; font-weight: 700; color: #475569; background: #f8fafc;">Student Name</td>
+                <td style="padding: 5px 8px; width: 28%; font-weight: 800; color: #0f172a;">${escapeHtml(ctx.studentName)}</td>
+                <td style="padding: 5px 8px; width: 22%; font-weight: 700; color: #475569; background: #f8fafc;">Dept / Class</td>
+                <td style="padding: 5px 8px; width: 28%; font-weight: 800; color: #0f172a;">${escapeHtml(ctx.deptClass)}</td>
               </tr>
               <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Student Contact No:</td>
-                <td style="padding: 6px 10px; font-weight: 800; color: #0f172a;">${escapeHtml(student.phone || 'N/A')}</td>
-                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Parent / Guardian Phone:</td>
-                <td style="padding: 6px 10px; font-weight: 800; color: #0f172a;">${escapeHtml(student.guardianPhone || student.phone || 'N/A')}</td>
+                <td style="padding: 5px 8px; font-weight: 700; color: #475569; background: #f8fafc;">Student Mobile</td>
+                <td style="padding: 5px 8px; font-weight: 800; color: #0f172a;">${escapeHtml(ctx.phone)}</td>
+                <td style="padding: 5px 8px; font-weight: 700; color: #475569; background: #f8fafc;">Age / Gender / Blood</td>
+                <td style="padding: 5px 8px; font-weight: 700; color: #0f172a;">${escapeHtml(ageGenderBlood)}</td>
               </tr>
               <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Official Pass Code:</td>
-                <td style="padding: 6px 10px; font-family: monospace; font-weight: 800; color: #4338ca;">${escapeHtml(student.accessCode || student.id || '')}</td>
-                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Tour Departure Date:</td>
-                <td style="padding: 6px 10px; font-weight: 800; color: #0f172a;">${escapeHtml(tripDate)}</td>
+                <td style="padding: 5px 8px; font-weight: 700; color: #475569; background: #f8fafc;">Guardian Name</td>
+                <td style="padding: 5px 8px; font-weight: 800; color: #0f172a;">${escapeHtml(ctx.guardianName)}</td>
+                <td style="padding: 5px 8px; font-weight: 700; color: #475569; background: #f8fafc;">Guardian Phone</td>
+                <td style="padding: 5px 8px; font-weight: 800; color: #0f172a;">${escapeHtml(ctx.guardianPhone)}</td>
               </tr>
               <tr>
-                <td style="padding: 6px 10px; font-weight: 700; color: #475569; background: #f8fafc;">Destination & Stays:</td>
-                <td style="padding: 6px 10px; font-weight: 800; color: #0f172a;" colspan="3">${escapeHtml(dest)} (Official Accommodations & Coach Transit)</td>
+                <td style="padding: 5px 8px; font-weight: 700; color: #475569; background: #f8fafc;">Home Address</td>
+                <td style="padding: 5px 8px; font-weight: 600; color: #0f172a;" colspan="3">${escapeHtml(ctx.address)}</td>
               </tr>
             </tbody>
           </table>
 
-          
-          <div style="margin-bottom: 16px;">
-            <p style="font-size: 11px; font-weight: 900; text-transform: uppercase; color: #0f172a; margin: 0 0 8px 0; border-left: 3px solid #0f172a; padding-left: 8px;">
-              Rules, Regulations & Code of Conduct Undertaking
-            </p>
-            <ol style="margin: 0; padding-left: 20px; font-size: 10.5px; color: #334155; line-height: 1.6;">
-              <li style="margin-bottom: 4px;"><strong>Voluntary Participation & Parent Consent:</strong> I confirm that I am participating in this educational and leisure tour voluntarily. My parent/legal guardian has been briefed on all trip itineraries, safety arrangements, and expenditure, and has granted full consent for my participation.</li>
-              <li style="margin-bottom: 4px;"><strong>Strict Code of Conduct:</strong> I solemnly pledge to adhere strictly to all directions, timings, and schedules issued by the faculty coordinators, coach captains, and hotel staff throughout transit, resort stay, and site visits.</li>
-              <li style="margin-bottom: 4px;"><strong>Prohibited Activities & Curfew:</strong> I agree to strictly observe all hotel room curfews. I understand that leaving the hotel/camp premises without prior written authorization from the lead faculty coordinator, venturing into unauthorized water bodies/deep forest areas, or possessing/consuming alcohol, tobacco, or restricted substances is strictly prohibited and shall invite immediate dismissal and disciplinary action.</li>
-              <li style="margin-bottom: 4px;"><strong>Medical Fitness Declaration:</strong> I hereby certify that I am medically and physically fit to undertake this journey. I have explicitly informed the organizers of any pre-existing medical conditions, chronic illnesses, or required regular medications.</li>
-              <li style="margin-bottom: 4px;"><strong>Transit GPS Telemetry Consent:</strong> I give my explicit consent to vehicle and group telemetry location monitoring during transit for safety tracking, parent reassurance, and emergency rescue preparedness.</li>
-              <li><strong>Emergency Authorization:</strong> In case of any unforeseen medical emergency or incident, I authorize the faculty coordinators to administer necessary first aid and arrange medical hospital care at the nearest recognized medical facility on my behalf.</li>
-            </ol>
-          </div>
+          <!-- Consent Letter Body (Admin Custom Template OR Default Consent Letter) -->
+          ${letterBodyHtml}
 
-          
-          <div style="background: #f1f5f9; border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; font-size: 10px;">
+          <!-- Signatures Block -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 20px; padding-top: 12px; border-top: 1px solid #cbd5e1; text-align: center; font-size: 10px;">
             <div>
-              <span style="font-weight: 800; color: #0f766e;">🛡️ DIGITAL PERMISSION VERIFICATION:</span>
-              <span style="color: #334155; margin-left: 6px;">Guardian Consent Recorded & Verified via TripPay Secure Portal</span>
-            </div>
-            <div style="font-family: monospace; font-weight: 700; color: #475569;">
-              TOKEN: ${(student.receiptCode || student.id || 'TP').slice(0, 12).toUpperCase()}-${Date.now().toString(36).toUpperCase()}
-            </div>
-          </div>
-
-          
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #cbd5e1; text-align: center; font-size: 10.5px;">
-            <div>
-              <div style="height: 38px; border-bottom: 1px dotted #64748b; margin-bottom: 6px; display: flex; align-items: flex-end; justify-content: center;">
-                <span style="font-family: 'Brush Script MT', cursive, sans-serif; font-size: 15px; color: #1e293b;">${escapeHtml(student.studentName)}</span>
+              <div style="height: 36px; border-bottom: 1px dotted #64748b; margin-bottom: 5px; display: flex; align-items: flex-end; justify-content: center;">
+                <span style="font-size: 10px; font-weight: 700; color: #334155;">${escapeHtml(ctx.studentName)}</span>
               </div>
               <strong style="color: #0f172a; display: block;">Signature of Student</strong>
-              <span style="color: #64748b; font-size: 9.5px;">${escapeHtml(student.studentName)}</span>
+              <span style="color: #64748b; font-size: 9px;">Ph: ${escapeHtml(ctx.phone)}</span>
             </div>
 
             <div>
-              <div style="height: 38px; border-bottom: 1px dotted #64748b; margin-bottom: 6px; display: flex; align-items: flex-end; justify-content: center;">
-                <span style="font-size: 11px; font-weight: 700; color: #059669;">[Verified by Guardian]</span>
-              </div>
+              <div style="height: 36px; border-bottom: 1px dotted #64748b; margin-bottom: 5px;"></div>
               <strong style="color: #0f172a; display: block;">Signature of Parent / Guardian</strong>
-              <span style="color: #64748b; font-size: 9.5px;">Ph: ${escapeHtml(student.guardianPhone || student.phone || 'N/A')}</span>
+              <span style="color: #64748b; font-size: 9px;">${escapeHtml(ctx.guardianName)} (${escapeHtml(ctx.guardianPhone)})</span>
             </div>
 
             <div>
-              <div style="height: 38px; border-bottom: 1px dotted #64748b; margin-bottom: 6px; display: flex; align-items: flex-end; justify-content: center;">
-                <span style="font-size: 11px; font-weight: 800; color: #4338ca;">[Approved by Committee]</span>
-              </div>
-              <strong style="color: #0f172a; display: block;">Faculty Coordinator / Principal</strong>
-              <span style="color: #64748b; font-size: 9.5px;">Institutional Tour Authorization</span>
+              <div style="height: 36px; border-bottom: 1px dotted #64748b; margin-bottom: 5px;"></div>
+              <strong style="color: #0f172a; display: block;">Trip In-Charge / Principal</strong>
+              <span style="color: #64748b; font-size: 9px;">${escapeHtml(ctx.inChargeName)}</span>
             </div>
           </div>
         </div>
@@ -47796,7 +48053,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
 
       const studentName = activeConsentStudent?.studentName || 'Student';
       const cleanName = studentName.replace(/[^a-zA-Z0-9]/g, '_');
-      const filename = `Undertaking_${cleanName}_${currentTripId}_${Date.now()}.pdf`;
+      const filename = `Consent_Letter_${cleanName}_${currentTripId}_${Date.now()}.pdf`;
 
       if (typeof html2pdf !== 'undefined') {
         const origBtnHtml = btn ? btn.innerHTML : '';
@@ -47804,24 +48061,47 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
           btn.disabled = true;
           btn.innerHTML = '<span>Rendering PDF...</span>';
         }
-        showToast('Generating high-resolution official undertaking PDF...', 'info');
+        showToast('Generating Official Consent Letter PDF...', 'info');
+
+        // Build clean offscreen pure-inline A4 wrapper so modal scrolling & Tailwind oklch() CSS cannot break capture
+        const printDiv = document.createElement('div');
+        printDiv.id = 'consentPdfRenderHost';
+        printDiv.style.cssText = 'position:fixed; left:-9999px; top:0; width:740px; background:#ffffff; color:#0f172a; padding:18px; border:1.5px solid #cbd5e1; border-radius:10px;';
+        printDiv.innerHTML = container.innerHTML;
+        document.body.appendChild(printDiv);
 
         const opt = {
-          margin: [8, 8, 8, 8],
+          margin: [10, 10, 10, 10],
           filename: filename,
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2.5, useCORS: true, letterRendering: true },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            onclone: (clonedDoc) => {
+              // Remove Tailwind v4 stylesheets containing oklch()/lab() that break older html2canvas parsers
+              clonedDoc.querySelectorAll('style, link[rel="stylesheet"]').forEach(s => s.remove());
+              const host = clonedDoc.getElementById('consentPdfRenderHost');
+              if (host) {
+                host.style.position = 'static';
+                host.style.left = '0';
+              }
+            }
+          },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
 
         try {
-          await html2pdf().set(opt).from(container).save();
-          showToast('Official Undertaking PDF downloaded successfully! 📄', 'success');
+          await html2pdf().set(opt).from(printDiv).save();
+          showToast('Official Consent Letter PDF downloaded! 📄', 'success');
         } catch (err) {
-          console.error('PDF error:', err);
-          showToast('Could not save PDF directly. Opening print window...', 'info');
+          console.error('Consent PDF error:', err);
+          showToast('Direct PDF capture fell back to Print dialog.', 'info');
           printStudentConsentForm();
         } finally {
+          if (document.body.contains(printDiv)) document.body.removeChild(printDiv);
           if (btn) {
             btn.disabled = false;
             btn.innerHTML = origBtnHtml;
@@ -49908,6 +50188,11 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       openBossEditAdminModal,
       openCoachManifestModal,
       openConsentVaultModal,
+      toggleConsentTemplateEditor,
+      insertConsentPlaceholder,
+      saveConsentLetterTemplate,
+      resetConsentLetterTemplate,
+      openProfilePhotoPreview,
       openCoordinatorIncidentModal,
       openCreateAnnouncementModal,
       openCreateTripModal,
