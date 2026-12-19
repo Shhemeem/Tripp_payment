@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -351,6 +351,15 @@
       flex-shrink: 0 !important;
       white-space: nowrap;
     }
+
+    #adminConsentRichEditor:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    #adminConsentRichEditor ul { list-style: disc; padding-left: 1.25rem; margin: 4px 0; }
+    #adminConsentRichEditor ol { list-style: decimal; padding-left: 1.25rem; margin: 4px 0; }
+    #adminConsentRichEditor h4 { font-weight: 800; font-size: 13px; margin: 6px 0 3px; }
 
     /* USER ONLY: Train Track Animation Styles (Strictly not in admin panels) */
     .user-train-track-canvas {
@@ -2448,6 +2457,14 @@
           <span>Itinerary</span>
           <span id="subTabBadgeItinerary"
             class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 text-slate-700 font-extrabold">0</span>
+        </button>
+
+        <button onclick="switchManagerSubTab('consent-letter')" id="subTabBtn-consent-letter"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 cursor-pointer">
+          <i data-lucide="file-signature" class="w-4 h-4 text-sky-600"></i>
+          <span>Consent Letter</span>
+          <span id="subTabBadgeConsent"
+            class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-sky-100 text-sky-800 font-extrabold">Default</span>
         </button>
 
         <button onclick="switchManagerSubTab('contacts')" id="subTabBtn-contacts"
@@ -6169,6 +6186,168 @@
           </div>
 
           <div id="contactsListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB: ADMIN CUSTOM CONSENT LETTER TEXT EDITOR -->
+      <div id="managerSection-consent-letter" class="hidden space-y-5">
+        <div class="expressive-card border border-sky-200/90 rounded-3xl p-5 sm:p-6 space-y-5 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                <i data-lucide="file-signature" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">Consent Letter &amp; Template Editor</h3>
+                  <span id="adminConsentStatusBadge"
+                    class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">Default Letter Active</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Create a custom trip consent letter using formatted text and 1-click data shortcuts. If left empty, students receive the standard official consent letter.</p>
+              </div>
+            </div>
+            <div class="admin-scroll-controls flex items-center gap-2">
+              <button type="button" onclick="loadDefaultIntoConsentEditor()"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="file-plus-2" class="w-3.5 h-3.5 text-sky-600"></i>
+                <span>Load Default Letter</span>
+              </button>
+              <button type="button" onclick="openConsentVaultModal(document.getElementById('adminConsentPreviewStudentSelect')?.value || null)"
+                class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>Preview / Test PDF</span>
+              </button>
+              <button type="button" onclick="resetConsentLetterTemplate()"
+                class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset to Default</span>
+              </button>
+              <button type="button" onclick="saveConsentLetterTemplate()"
+                class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                <span>Save Consent Template</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            <!-- Left: Rich Text Editor & Dynamic Shortcuts -->
+            <div class="space-y-3.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Institution / Committee Title</label>
+                  <input type="text" id="consentTplOrgInput" oninput="updateAdminConsentLivePreview()"
+                    placeholder="e.g. DEPARTMENT OF COMPUTER APPLICATIONS"
+                    class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-sky-500 focus:outline-none font-semibold text-slate-900" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">To / Addressed To</label>
+                  <input type="text" id="consentTplToInput" oninput="updateAdminConsentLivePreview()"
+                    placeholder="e.g. The Principal / Trip In-Charge ({{inChargeName}})"
+                    class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-sky-500 focus:outline-none font-semibold text-slate-900" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Letter Subject Line</label>
+                <input type="text" id="consentTplSubjectInput" oninput="updateAdminConsentLivePreview()"
+                  placeholder="e.g. Parent Consent &amp; Student Travel Undertaking for {{tripTitle}}"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-sky-500 focus:outline-none font-semibold text-slate-900" />
+              </div>
+
+              <!-- 1-Click Dynamic Data Shortcuts -->
+              <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-indigo-950 flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    <span>Insert Field Shortcuts (Auto-Fills Per Student)</span>
+                  </span>
+                  <span class="text-[10px] text-indigo-700 font-semibold">Click any badge to insert</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{studentName}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Name</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{guardianName}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Guardian Name</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{guardianPhone}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Guardian Phone</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{department}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Department</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{studentClass}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Class</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{phone}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Student Phone</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{age}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Age</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{gender}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Gender</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{bloodGroup}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Blood Group</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{address}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-[11px] font-bold text-indigo-800 transition cursor-pointer shadow-2xs">+ Home Address</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{tripTitle}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-emerald-200 text-[11px] font-bold text-emerald-800 transition cursor-pointer shadow-2xs">+ Trip Title</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{destination}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-emerald-200 text-[11px] font-bold text-emerald-800 transition cursor-pointer shadow-2xs">+ Destination</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{tripDate}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-emerald-200 text-[11px] font-bold text-emerald-800 transition cursor-pointer shadow-2xs">+ Trip Dates</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{inChargeName}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-emerald-200 text-[11px] font-bold text-emerald-800 transition cursor-pointer shadow-2xs">+ In-Charge Name</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{accessCode}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-700 hover:text-white border border-slate-200 text-[11px] font-bold text-slate-700 transition cursor-pointer shadow-2xs">+ Access Code</button>
+                  <button type="button" onmousedown="event.preventDefault(); insertConsentShortcut('{{receiptCode}}')"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-700 hover:text-white border border-slate-200 text-[11px] font-bold text-slate-700 transition cursor-pointer shadow-2xs">+ Receipt Ref</button>
+                </div>
+              </div>
+
+              <!-- Rich Text Formatting Toolbar & Editor -->
+              <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
+                <div class="admin-scroll-controls flex items-center gap-1 p-2 bg-slate-50 border-b border-slate-200">
+                  <button type="button" onmousedown="event.preventDefault(); formatConsentEditorCmd('bold')" title="Bold"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 font-black text-slate-800 cursor-pointer">B</button>
+                  <button type="button" onmousedown="event.preventDefault(); formatConsentEditorCmd('italic')" title="Italic"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 italic font-serif font-bold text-slate-800 cursor-pointer">I</button>
+                  <button type="button" onmousedown="event.preventDefault(); formatConsentEditorCmd('underline')" title="Underline"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 underline font-bold text-slate-800 cursor-pointer">U</button>
+                  <span class="w-px h-5 bg-slate-300 mx-0.5"></span>
+                  <button type="button" onmousedown="event.preventDefault(); formatConsentEditorCmd('formatBlock', 'h4')" title="Section Heading"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 font-extrabold text-[11px] text-slate-800 cursor-pointer">Heading</button>
+                  <button type="button" onmousedown="event.preventDefault(); formatConsentEditorCmd('formatBlock', 'p')" title="Normal Paragraph"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 font-semibold text-[11px] text-slate-700 cursor-pointer">Paragraph</button>
+                  <span class="w-px h-5 bg-slate-300 mx-0.5"></span>
+                  <button type="button" onmousedown="event.preventDefault(); formatConsentEditorCmd('insertUnorderedList')" title="Bullet List"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 font-bold text-[11px] text-slate-800 cursor-pointer">• List</button>
+                  <button type="button" onmousedown="event.preventDefault(); formatConsentEditorCmd('insertOrderedList')" title="Numbered List"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 font-bold text-[11px] text-slate-800 cursor-pointer">1. List</button>
+                  <span class="w-px h-5 bg-slate-300 mx-0.5"></span>
+                  <button type="button" onmousedown="event.preventDefault(); formatConsentEditorCmd('removeFormat')" title="Clear Formatting"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 font-semibold text-[11px] text-rose-700 cursor-pointer">Clear Format</button>
+                </div>
+                <div id="adminConsentRichEditor" contenteditable="true" oninput="updateAdminConsentLivePreview()"
+                  class="p-4 min-h-[250px] max-h-[420px] overflow-y-auto focus:outline-none text-xs text-slate-900 leading-relaxed space-y-2"
+                  data-placeholder="Type your custom consent letter here and click any shortcut above like + Name or + Guardian Name..."></div>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                Leave the editor empty to automatically use the built-in official consent letter for all users.
+              </p>
+            </div>
+
+            <!-- Right: Live Student Consent Letter Preview -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border border-slate-200">
+                <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="file-check" class="w-4 h-4 text-emerald-600"></i>
+                  <span>Live Student Consent Preview</span>
+                </span>
+                <select id="adminConsentPreviewStudentSelect" onchange="updateAdminConsentLivePreview()"
+                  class="max-w-[210px] bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-[11px] font-bold text-slate-800 cursor-pointer"></select>
+              </div>
+              <div id="adminConsentLivePreviewBox"
+                class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-300 shadow-xs overflow-x-auto text-xs text-slate-900">
+                <!-- Live consent preview injected here -->
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -14972,81 +15151,12 @@
           </div>
           <div>
             <h4 class="font-display font-black text-base text-slate-900">Official Student Trip Undertaking &amp; Consent Letter</h4>
-            <p class="text-[11px] text-slate-500">Clean A4 Printable Consent Letter • Uses Admin Custom Template if configured</p>
+            <p class="text-[11px] text-slate-500">Clean A4 Printable Consent &amp; Undertaking Letter</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btnToggleConsentTplEditor" onclick="toggleConsentTemplateEditor()"
-            class="hidden px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer">
-            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-            <span>Edit Consent Template</span>
-          </button>
-          <button type="button" onclick="closeConsentVaultModal()" class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Admin Consent Letter Template Editor (Hidden in PDF/Print & shown only for Admins) -->
-      <div id="consentTemplateEditorBox" class="hidden no-print p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3 text-xs">
-        <div class="flex items-center justify-between gap-2 flex-wrap border-b border-indigo-200/70 pb-2">
-          <div>
-            <span class="font-extrabold text-indigo-950 block">Admin Consent Letter Template Customizer</span>
-            <span class="text-[10px] text-indigo-700">If saved, all students get your custom consent letter; otherwise the default official consent letter is used.</span>
-          </div>
-          <span id="consentTplModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-indigo-700 border border-indigo-200">Default Letter Active</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Institution / Committee Title</label>
-            <input type="text" id="consentTplOrgInput" placeholder="e.g. DEPARTMENT OF COMPUTER APPLICATIONS"
-              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-900" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">To / Addressed To</label>
-            <input type="text" id="consentTplToInput" placeholder="e.g. The Principal / Trip In-Charge ({{inChargeName}})"
-              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-900" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Letter Subject Line</label>
-          <input type="text" id="consentTplSubjectInput" placeholder="e.g. Parent Consent & Student Travel Undertaking for {{tripTitle}}"
-            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-900" />
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
-            <label class="font-bold text-slate-700">Consent Letter Body (Leave blank to use default letter)</label>
-            <span class="text-[10px] text-slate-500">Click to insert placeholder:</span>
-          </div>
-          <div class="flex flex-wrap gap-1 mb-1.5">
-            <button type="button" onclick="insertConsentPlaceholder('{{studentName}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{studentName}}</button>
-            <button type="button" onclick="insertConsentPlaceholder('{{department}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{department}}</button>
-            <button type="button" onclick="insertConsentPlaceholder('{{studentClass}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{studentClass}}</button>
-            <button type="button" onclick="insertConsentPlaceholder('{{guardianName}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{guardianName}}</button>
-            <button type="button" onclick="insertConsentPlaceholder('{{guardianPhone}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{guardianPhone}}</button>
-            <button type="button" onclick="insertConsentPlaceholder('{{tripTitle}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{tripTitle}}</button>
-            <button type="button" onclick="insertConsentPlaceholder('{{destination}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{destination}}</button>
-            <button type="button" onclick="insertConsentPlaceholder('{{tripDate}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{tripDate}}</button>
-            <button type="button" onclick="insertConsentPlaceholder('{{inChargeName}}')" class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-mono font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer">{{inChargeName}}</button>
-          </div>
-          <textarea id="consentTplBodyInput" rows="6"
-            placeholder="Write your custom consent letter paragraphs or numbered undertaking rules here..."
-            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 leading-relaxed"></textarea>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" onclick="resetConsentLetterTemplate()"
-            class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold cursor-pointer">
-            Reset to Default Letter
-          </button>
-          <button type="button" onclick="saveConsentLetterTemplate()"
-            class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold shadow-xs cursor-pointer">
-            Save Admin Template
-          </button>
-        </div>
+        <button type="button" onclick="closeConsentVaultModal()" class="p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
 
       <div id="consentPrintableContainer"
@@ -21607,7 +21717,7 @@
     }
 
     const NEXT_GEN_SUBTABS = ['command-center', 'risk-radar', 'simulator', 'safety', 'optimizer', 'workflows', 'digital-twin', 'performance'];
-    const CLASSIC_SUBTABS = ['students', 'teachers', 'analytics', 'reports', 'vendors', 'lostfound', 'checkin', 'access-codes', 'gps', 'railway', 'admins', 'audit-logs', 'expenses', 'itinerary', 'contacts', 'notifications'];
+    const CLASSIC_SUBTABS = ['students', 'teachers', 'analytics', 'reports', 'vendors', 'lostfound', 'checkin', 'access-codes', 'gps', 'railway', 'admins', 'audit-logs', 'expenses', 'itinerary', 'consent-letter', 'contacts', 'notifications'];
 
     function switchManagerSubTab(sub) {
       if (sub === 'admins' && !isBossRole()) {
@@ -21653,7 +21763,7 @@
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-rose-600 text-white shadow-sm';
           } else if (s === 'analytics') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-indigo-600 text-white shadow-sm';
-          } else if (s === 'reports') {
+          } else if (s === 'reports' || s === 'consent-letter') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-sky-600 text-white shadow-sm';
           } else if (s === 'vendors') {
             btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shrink-0 bg-teal-600 text-white shadow-sm';
@@ -21724,6 +21834,7 @@
       if (sub === 'audit-logs') renderAuditLogs();
       if (sub === 'railway') renderRailwayManagerUI();
       if (sub === 'notifications') renderNotificationsManagerUI();
+      if (sub === 'consent-letter') renderAdminConsentLetterPanel();
       if (sub === 'admins') {
         if (!isBossRole()) {
           showToast('Access Denied: Boss Admin privilege required.', 'error');
@@ -21795,6 +21906,11 @@
       document.getElementById('subTabBadgeStudents').textContent = studentsOnly.length;
       const teacherBadge = document.getElementById('subTabBadgeTeachers');
       if (teacherBadge) teacherBadge.textContent = teachersOnly.length;
+      const consentBadge = document.getElementById('subTabBadgeConsent');
+      if (consentBadge) {
+        const hasCustomConsent = Boolean((tripConfig.consentLetterTemplate || '').trim() || (tripConfig.consentLetterSubject || '').trim() || (tripConfig.consentLetterTo || '').trim() || (tripConfig.consentLetterOrg || '').trim());
+        consentBadge.textContent = hasCustomConsent ? 'Custom' : 'Default';
+      }
       document.getElementById('subTabBadgeCodes').textContent = payments.length;
       const railwayBadge = document.getElementById('subTabBadgeRailway');
       if (railwayBadge) railwayBadge.textContent = `${pnrRecords.length} PNRs`;
@@ -47745,67 +47861,193 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
     }
 
 
-    // --- 6. DIGITAL DOCUMENTS & PERMISSION UNDERTAKING FORM ---
+    // --- 6. DIGITAL DOCUMENTS & ADMIN CUSTOM CONSENT LETTER TEXT EDITOR ---
     let activeConsentStudent = null;
 
     function openStudentPermissionFormModal() {
       openConsentVaultModal(loggedInParticipant?.id);
     }
 
-    function applyConsentTemplatePlaceholders(rawText, ctx) {
+    function applyConsentTemplatePlaceholders(rawText, ctx, escapeValues = false) {
       return String(rawText || '').replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (_, key) => {
-        return (ctx[key] !== undefined && ctx[key] !== null) ? String(ctx[key]) : '';
+        const val = (ctx[key] !== undefined && ctx[key] !== null) ? String(ctx[key]) : '';
+        return escapeValues ? escapeHtml(val) : val;
       });
     }
 
-    function toggleConsentTemplateEditor() {
-      if (!isAdminLoggedIn) return;
-      const box = document.getElementById('consentTemplateEditorBox');
-      if (!box) return;
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden')) {
-        syncConsentEditorInputsFromConfig();
+    function sanitizeConsentEditorHtml(rawHtml) {
+      const str = String(rawHtml || '').trim();
+      if (!str) return '';
+      const hasHtmlTags = /<[a-z][\s\S]*>/i.test(str);
+      if (!hasHtmlTags) {
+        return escapeHtml(str).replace(/\n/g, '<br>');
       }
+      const docTmp = new DOMParser().parseFromString(`<div>${str}</div>`, 'text/html');
+      const allowedTags = new Set(['P', 'BR', 'DIV', 'SPAN', 'B', 'STRONG', 'I', 'EM', 'U', 'H1', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI']);
+      const walk = (node) => {
+        const out = [];
+        node.childNodes.forEach(child => {
+          if (child.nodeType === 3) {
+            out.push(escapeHtml(child.textContent || ''));
+          } else if (child.nodeType === 1) {
+            const tag = child.tagName.toUpperCase();
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED') return;
+            const inner = walk(child);
+            if (allowedTags.has(tag)) {
+              const lower = tag.toLowerCase();
+              if (lower === 'br') out.push('<br>');
+              else if (lower === 'ul') out.push(`<ul style="margin:4px 0 6px; padding-left:18px; list-style:disc;">${inner}</ul>`);
+              else if (lower === 'ol') out.push(`<ol style="margin:4px 0 6px; padding-left:18px; list-style:decimal;">${inner}</ol>`);
+              else if (lower === 'h4' || lower === 'h3') out.push(`<h4 style="font-size:11px; font-weight:800; margin:6px 0 3px; color:#0f172a;">${inner}</h4>`);
+              else out.push(`<${lower}>${inner}</${lower}>`);
+            } else {
+              out.push(inner);
+            }
+          }
+        });
+        return out.join('');
+      };
+      return walk(docTmp.body.firstChild || docTmp.body);
     }
 
-    function syncConsentEditorInputsFromConfig() {
+    function getDefaultConsentLetterEditorHtml() {
+      return `
+        <p>Respected Sir / Madam,</p>
+        <p>I, <b>{{guardianName}}</b> (Parent / Legal Guardian of <b>{{studentName}}</b>, <b>{{department}}</b> — <b>{{studentClass}}</b>), hereby grant my full permission and consent for my ward to participate in <b>{{tripTitle}}</b> to <b>{{destination}}</b> scheduled for <b>{{tripDate}}</b> under the supervision of <b>{{inChargeName}}</b>.</p>
+        <h4>Consent &amp; Code of Conduct Undertaking</h4>
+        <ol>
+          <li><b>Discipline &amp; Instructions:</b> The participant shall follow all timings, bus/train boarding rules, hotel curfews, and instructions issued by faculty coordinators.</li>
+          <li><b>Safety &amp; Zero-Tolerance Policy:</b> Leaving stay premises without prior permission, entering unsafe water bodies/restricted zones, or carrying prohibited items is strictly prohibited.</li>
+          <li><b>Medical &amp; Emergency Authorization:</b> We certify the participant is medically fit for travel and authorize faculty coordinators to arrange emergency medical care if required.</li>
+          <li><b>Safety Telemetry &amp; Communication:</b> We consent to trip safety check-ins and guardian contact via <b>{{guardianPhone}}</b> / <b>{{phone}}</b>.</li>
+        </ol>
+      `.trim();
+    }
+
+    function getConsentLetterDraftOverrides() {
+      const editor = document.getElementById('adminConsentRichEditor');
+      const orgEl = document.getElementById('consentTplOrgInput');
+      const toEl = document.getElementById('consentTplToInput');
+      const subEl = document.getElementById('consentTplSubjectInput');
+      const rawHtml = editor ? editor.innerHTML.trim() : '';
+      const plainText = editor ? (editor.textContent || '').trim() : '';
+      return {
+        consentLetterOrg: (orgEl?.value || '').trim(),
+        consentLetterTo: (toEl?.value || '').trim(),
+        consentLetterSubject: (subEl?.value || '').trim(),
+        consentLetterTemplate: plainText ? rawHtml : ''
+      };
+    }
+
+    function updateConsentStatusBadges() {
+      const hasCustom = Boolean(
+        (tripConfig.consentLetterTemplate || '').trim() ||
+        (tripConfig.consentLetterSubject || '').trim() ||
+        (tripConfig.consentLetterTo || '').trim() ||
+        (tripConfig.consentLetterOrg || '').trim()
+      );
+      const badge = document.getElementById('adminConsentStatusBadge');
+      if (badge) {
+        badge.textContent = hasCustom ? 'Custom Admin Template Active' : 'Default Letter Active';
+        badge.className = hasCustom
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200';
+      }
+      const subBadge = document.getElementById('subTabBadgeConsent');
+      if (subBadge) subBadge.textContent = hasCustom ? 'Custom' : 'Default';
+    }
+
+    function renderAdminConsentLetterPanel() {
+      if (!isAdminLoggedIn) return;
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
       setVal('consentTplOrgInput', tripConfig.consentLetterOrg || '');
       setVal('consentTplToInput', tripConfig.consentLetterTo || '');
       setVal('consentTplSubjectInput', tripConfig.consentLetterSubject || '');
-      setVal('consentTplBodyInput', tripConfig.consentLetterTemplate || '');
-      const badge = document.getElementById('consentTplModeBadge');
-      if (badge) {
-        const hasCustom = Boolean((tripConfig.consentLetterTemplate || '').trim() || (tripConfig.consentLetterSubject || '').trim() || (tripConfig.consentLetterTo || '').trim() || (tripConfig.consentLetterOrg || '').trim());
-        badge.textContent = hasCustom ? 'Admin Custom Template Active' : 'Default Letter Active';
-        badge.className = hasCustom
-          ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200'
-          : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-indigo-700 border border-indigo-200';
+      const editor = document.getElementById('adminConsentRichEditor');
+      if (editor) {
+        editor.innerHTML = tripConfig.consentLetterTemplate ? sanitizeConsentEditorHtml(tripConfig.consentLetterTemplate) : '';
       }
+      const stuSel = document.getElementById('adminConsentPreviewStudentSelect');
+      if (stuSel) {
+        const curVal = stuSel.value;
+        const studentsList = (Array.isArray(payments) ? payments : []).filter(p => !isTeacherRecord(p));
+        if (studentsList.length > 0) {
+          stuSel.innerHTML = studentsList.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.studentName)} (${escapeHtml(s.department || 'Gen')})</option>`).join('');
+          if (curVal && studentsList.some(s => s.id === curVal)) stuSel.value = curVal;
+        } else {
+          stuSel.innerHTML = '<option value="">Sample Student Preview</option>';
+        }
+      }
+      updateConsentStatusBadges();
+      updateAdminConsentLivePreview();
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
-    function insertConsentPlaceholder(token) {
-      const ta = document.getElementById('consentTplBodyInput');
-      if (!ta) return;
-      const start = ta.selectionStart ?? ta.value.length;
-      const end = ta.selectionEnd ?? ta.value.length;
-      ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
-      ta.focus();
-      const pos = start + token.length;
-      ta.setSelectionRange(pos, pos);
+    function formatConsentEditorCmd(cmd, val = null) {
+      const editor = document.getElementById('adminConsentRichEditor');
+      if (!editor) return;
+      editor.focus();
+      try {
+        document.execCommand(cmd, false, val);
+      } catch (e) { }
+      updateAdminConsentLivePreview();
+    }
+
+    function insertConsentShortcut(token) {
+      const editor = document.getElementById('adminConsentRichEditor');
+      if (!editor) return;
+      editor.focus();
+      try {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          const txtNode = document.createTextNode(token);
+          range.insertNode(txtNode);
+          range.setStartAfter(txtNode);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } else {
+          document.execCommand('insertText', false, token);
+        }
+      } catch (e) {
+        editor.innerHTML += escapeHtml(token);
+      }
+      updateAdminConsentLivePreview();
+    }
+
+    function loadDefaultIntoConsentEditor() {
+      const editor = document.getElementById('adminConsentRichEditor');
+      if (editor) editor.innerHTML = getDefaultConsentLetterEditorHtml();
+      const orgEl = document.getElementById('consentTplOrgInput');
+      const toEl = document.getElementById('consentTplToInput');
+      const subEl = document.getElementById('consentTplSubjectInput');
+      if (orgEl && !orgEl.value.trim()) orgEl.value = tripConfig.receiverName ? `${tripConfig.receiverName} — Tour Committee` : 'College Tour & Travel Desk';
+      if (toEl && !toEl.value.trim()) toEl.value = 'The Principal / Faculty Trip In-Charge ({{inChargeName}})';
+      if (subEl && !subEl.value.trim()) subEl.value = 'Parent Consent & Student Travel Undertaking for {{tripTitle}} ({{destination}})';
+      updateAdminConsentLivePreview();
+      showToast('Default consent letter loaded into editor — customize it & click Save!');
+    }
+
+    function updateAdminConsentLivePreview() {
+      const previewBox = document.getElementById('adminConsentLivePreviewBox');
+      if (!previewBox) return;
+      const selId = document.getElementById('adminConsentPreviewStudentSelect')?.value || '';
+      const st = (Array.isArray(payments) ? payments : []).find(p => p.id === selId) || (Array.isArray(payments) ? payments.find(p => !isTeacherRecord(p)) : null) || null;
+      const overrides = getConsentLetterDraftOverrides();
+      previewBox.innerHTML = buildConsentLetterHtml(st, overrides);
     }
 
     async function saveConsentLetterTemplate() {
       if (!isAdminLoggedIn) { handleAdminAccessClick(); return; }
-      const consentLetterOrg = (document.getElementById('consentTplOrgInput')?.value || '').trim();
-      const consentLetterTo = (document.getElementById('consentTplToInput')?.value || '').trim();
-      const consentLetterSubject = (document.getElementById('consentTplSubjectInput')?.value || '').trim();
-      const consentLetterTemplate = (document.getElementById('consentTplBodyInput')?.value || '').trim();
+      const { consentLetterOrg, consentLetterTo, consentLetterSubject, consentLetterTemplate } = getConsentLetterDraftOverrides();
+      const safeBody = sanitizeConsentEditorHtml(consentLetterTemplate);
 
       tripConfig.consentLetterOrg = consentLetterOrg;
       tripConfig.consentLetterTo = consentLetterTo;
       tripConfig.consentLetterSubject = consentLetterSubject;
-      tripConfig.consentLetterTemplate = consentLetterTemplate;
+      tripConfig.consentLetterTemplate = safeBody;
 
       try {
         const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
@@ -47813,13 +48055,13 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
           consentLetterOrg,
           consentLetterTo,
           consentLetterSubject,
-          consentLetterTemplate,
+          consentLetterTemplate: safeBody,
           updatedAt: Date.now()
         }, { merge: true });
-        logSecurityEvent('CONSENT_TEMPLATE_SAVE', currentTripId, 'Admin updated trip consent letter template');
-        syncConsentEditorInputsFromConfig();
-        openConsentVaultModal(activeConsentStudent?.id);
-        showToast('Consent letter template saved & applied to this trip!');
+        logSecurityEvent('CONSENT_TEMPLATE_SAVE', currentTripId, 'Admin saved custom consent letter template');
+        updateConsentStatusBadges();
+        updateAdminConsentLivePreview();
+        showToast('Custom Consent Letter saved! All users will now receive this letter.');
       } catch (err) {
         console.error('Save consent template error:', err);
         showToast('Failed to save template: ' + err.message, 'error');
@@ -47841,40 +48083,31 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
           consentLetterTemplate: '',
           updatedAt: Date.now()
         }, { merge: true });
-        syncConsentEditorInputsFromConfig();
-        openConsentVaultModal(activeConsentStudent?.id);
-        showToast('Reverted to the default Official Consent Letter!');
+        renderAdminConsentLetterPanel();
+        showToast('Reset to the default Official Consent Letter!');
       } catch (err) {
         console.error('Reset consent template error:', err);
         showToast('Failed to reset template: ' + err.message, 'error');
       }
     }
 
-    function openConsentVaultModal(studentId = null) {
-      const modal = document.getElementById('consentVaultModal');
-      const container = document.getElementById('consentPrintableContainer');
-      if (!modal || !container) return;
-
-      const student = payments.find(p => p.id === studentId) || loggedInParticipant || {
+    function buildConsentLetterHtml(studentInput = null, overrides = null) {
+      const student = studentInput || {
         studentName: 'STUDENT NAME',
-        department: 'General',
-        studentClass: '',
+        department: 'Computer Science',
+        studentClass: 'III Year',
         phone: '9876543210',
-        guardianName: 'PARENT / GUARDIAN',
+        guardianName: 'PARENT / GUARDIAN NAME',
         guardianPhone: '9876543211',
-        accessCode: 'SAMPLE',
-        receiptCode: 'TRP-SAMPLE',
-        address: ''
+        age: '20',
+        gender: 'Female',
+        bloodGroup: 'O+',
+        address: 'Student Home Address',
+        accessCode: '748291',
+        receiptCode: 'TRP-SAMPLE'
       };
 
-      activeConsentStudent = student;
-
-      const editBtn = document.getElementById('btnToggleConsentTplEditor');
-      if (editBtn) editBtn.classList.toggle('hidden', !isAdminLoggedIn);
-      const editorBox = document.getElementById('consentTemplateEditorBox');
-      if (editorBox && !isAdminLoggedIn) editorBox.classList.add('hidden');
-      if (isAdminLoggedIn) syncConsentEditorInputsFromConfig();
-
+      const cfg = overrides ? { ...tripConfig, ...overrides } : tripConfig;
       const inChargeName = getTripInChargeName(tripConfig);
       const tripTitle = tripConfig.tripTitle || 'Annual College Tour';
       const dest = tripConfig.destination || 'Scheduled Destination';
@@ -47908,21 +48141,22 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
         receiptCode: student.receiptCode || 'TRP'
       };
 
-      const orgHeader = (tripConfig.consentLetterOrg || '').trim()
-        ? applyConsentTemplatePlaceholders(tripConfig.consentLetterOrg.trim(), ctx)
+      const orgHeader = (cfg.consentLetterOrg || '').trim()
+        ? applyConsentTemplatePlaceholders(cfg.consentLetterOrg.trim(), ctx, false)
         : (tripConfig.receiverName ? `${tripConfig.receiverName} — Tour Committee` : 'College Tour & Travel Desk');
 
-      const toLine = (tripConfig.consentLetterTo || '').trim()
-        ? applyConsentTemplatePlaceholders(tripConfig.consentLetterTo.trim(), ctx)
+      const toLine = (cfg.consentLetterTo || '').trim()
+        ? applyConsentTemplatePlaceholders(cfg.consentLetterTo.trim(), ctx, false)
         : `The Principal / Faculty Trip In-Charge (${ctx.inChargeName})`;
 
-      const subjectLine = (tripConfig.consentLetterSubject || '').trim()
-        ? applyConsentTemplatePlaceholders(tripConfig.consentLetterSubject.trim(), ctx)
+      const subjectLine = (cfg.consentLetterSubject || '').trim()
+        ? applyConsentTemplatePlaceholders(cfg.consentLetterSubject.trim(), ctx, false)
         : `Parent Consent & Student Travel Undertaking for ${ctx.tripTitle} (${ctx.destination})`;
 
-      const customTpl = (tripConfig.consentLetterTemplate || '').trim();
-      const letterBodyHtml = customTpl
-        ? `<div style="white-space: pre-wrap; font-size: 10.8px; color: #1e293b; line-height: 1.65; margin-bottom: 12px;">${escapeHtml(applyConsentTemplatePlaceholders(customTpl, ctx))}</div>`
+      const customTpl = (cfg.consentLetterTemplate || '').trim();
+      const safeCustomHtml = customTpl ? applyConsentTemplatePlaceholders(sanitizeConsentEditorHtml(customTpl), ctx, true) : '';
+      const letterBodyHtml = safeCustomHtml
+        ? `<div style="font-size: 10.8px; color: #1e293b; line-height: 1.65; margin-bottom: 12px;">${safeCustomHtml}</div>`
         : `
           <p style="font-size: 10.8px; color: #1e293b; line-height: 1.6; margin: 0 0 8px 0;">
             Respected Sir / Madam,
@@ -47956,7 +48190,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
 
       const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
-      container.innerHTML = `
+      return `
         <div id="consentLetterSheet" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; background: #ffffff; line-height: 1.48; padding: 4px;">
           <!-- Letterhead -->
           <div style="text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px;">
@@ -48036,7 +48270,27 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
           </div>
         </div>
       `;
+    }
 
+    function openConsentVaultModal(studentId = null) {
+      const modal = document.getElementById('consentVaultModal');
+      const container = document.getElementById('consentPrintableContainer');
+      if (!modal || !container) return;
+
+      const student = (Array.isArray(payments) ? payments.find(p => p.id === studentId) : null) || loggedInParticipant || {
+        studentName: 'STUDENT NAME',
+        department: 'General',
+        studentClass: '',
+        phone: '9876543210',
+        guardianName: 'PARENT / GUARDIAN',
+        guardianPhone: '9876543211',
+        accessCode: 'SAMPLE',
+        receiptCode: 'TRP-SAMPLE',
+        address: ''
+      };
+
+      activeConsentStudent = student;
+      container.innerHTML = buildConsentLetterHtml(student);
       modal.classList.remove('hidden');
       if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
@@ -50188,8 +50442,11 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       openBossEditAdminModal,
       openCoachManifestModal,
       openConsentVaultModal,
-      toggleConsentTemplateEditor,
-      insertConsentPlaceholder,
+      renderAdminConsentLetterPanel,
+      formatConsentEditorCmd,
+      insertConsentShortcut,
+      loadDefaultIntoConsentEditor,
+      updateAdminConsentLivePreview,
       saveConsentLetterTemplate,
       resetConsentLetterTemplate,
       openProfilePhotoPreview,
