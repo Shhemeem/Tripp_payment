@@ -3401,6 +3401,47 @@
           </div>
         </div>
 
+        <!-- FACULTY & TEACHERS ANALYTICS BREAKDOWN -->
+        <div id="analyticsFacultySection" class="expressive-card border border-purple-200/80 bg-white rounded-3xl p-5 space-y-3.5 shadow-2xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-display font-extrabold text-slate-900 text-base">Teachers &amp; Faculty Overview</h3>
+                <span id="analyticsFacultyScopeBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-800 border border-purple-200">0 Faculty</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Faculty attendance, department distribution, gender split &amp; optional payment status (excluded from Max Student Limit)</p>
+            </div>
+            <button type="button" onclick="switchManagerSubTab('teachers')"
+              class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer self-start sm:self-auto shadow-xs">
+              <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+              <span>Manage Teachers</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-2xl border border-purple-200 bg-purple-50/70 p-3.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-800">Total Faculty</p>
+              <p id="kpiAnaTeachersTotal" class="font-display text-2xl font-extrabold text-purple-950 mt-0.5">0</p>
+              <p id="kpiAnaTeachersSub" class="text-[11px] text-purple-700 font-semibold mt-0.5">0 Fee Exempt • 0 Paid</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Boarded &amp; Active</p>
+              <p id="kpiAnaTeachersBoarded" class="font-display text-2xl font-extrabold text-emerald-950 mt-0.5">0</p>
+              <p id="kpiAnaTeachersActiveSub" class="text-[11px] text-emerald-700 font-semibold mt-0.5">0 active passes</p>
+            </div>
+            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">Faculty Gender Split</p>
+              <p id="kpiAnaTeachersGender" class="font-display text-base font-extrabold text-indigo-950 mt-1">0 M • 0 F</p>
+              <p id="kpiAnaTeachersGenderSub" class="text-[11px] text-indigo-700 font-semibold mt-0.5">Department escorts</p>
+            </div>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Faculty Collections</p>
+              <p id="kpiAnaTeachersFinance" class="font-display text-xl font-extrabold text-amber-950 mt-0.5">Fee Exempt</p>
+              <p id="kpiAnaTeachersFinanceSub" class="text-[11px] text-amber-700 font-semibold mt-0.5">No optional fees enabled</p>
+            </div>
+          </div>
+          <div id="analyticsFacultyDeptsList" class="admin-scroll-controls flex items-center gap-1.5 pt-1"></div>
+        </div>
+
         <!-- PROFILE COMPLETION ANALYTICS & QUICK FILTER CARDS -->
         <div class="expressive-card border border-purple-200/80 bg-white rounded-3xl p-5 space-y-3.5 shadow-2xs">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -12216,6 +12257,59 @@
             class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-900" />
         </div>
 
+        <!-- Optional Faculty Payment Section (Admin Controlled) -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+          <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+            <div>
+              <span class="font-extrabold text-amber-950 block">Optional Faculty Payment</span>
+              <span class="text-[10px] text-amber-800/80">Keep off to stay Fee Exempt (₹0). Turn on if admin collects fee from this faculty. Unchecking removes all financial details.</span>
+            </div>
+            <input type="checkbox" id="teacherEnablePaymentChk" onchange="toggleTeacherPaymentFields()"
+              class="w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0" />
+          </label>
+
+          <div id="teacherPaymentFieldsContainer" class="hidden pt-2 border-t border-amber-200/70 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Faculty Trip Fee (₹)</label>
+                <input type="number" id="teacherCustomFeeInput" min="0" placeholder="e.g. 1500"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 font-mono font-bold text-slate-900" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Amount Paid (₹)</label>
+                <input type="number" id="teacherAmountPaidInput" min="0" placeholder="0"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-emerald-300 font-mono font-extrabold text-emerald-800" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Payment Mode</label>
+                <select id="teacherPayAppSelect"
+                  class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 font-bold text-slate-800">
+                  <option value="Cash to Coordinator">Cash / Office</option>
+                  <option value="Google Pay">Google Pay</option>
+                  <option value="PhonePe">PhonePe</option>
+                  <option value="Paytm">Paytm</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Status</label>
+                <select id="teacherPayStatusSelect"
+                  class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 font-bold text-slate-800">
+                  <option value="Verified">Verified</option>
+                  <option value="Pending Verification">Pending Verification</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">UTR / Ref (Optional)</label>
+                <input type="text" id="teacherUtrInput" placeholder="UTR / Receipt Ref"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono text-slate-800" />
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" onclick="closeTeacherModal()"
             class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">
@@ -15628,9 +15722,15 @@
       return Boolean(r && (r.participantType === 'teacher' || r.isTeacher === true));
     }
 
+    function isTeacherPaymentEnabled(r) {
+      if (!isTeacherRecord(r)) return false;
+      if (r.requiresPayment === true || r.feeExempt === false) return true;
+      return Number(r.amountPaid) > 0 || Number(r.teacherCustomFee) > 0;
+    }
+
     // Comprehensive Payment Summary Calculator (Feature 33, 34, 39)
     function getStudentPaymentSummary(p) {
-      if (isTeacherRecord(p)) {
+      if (isTeacherRecord(p) && !isTeacherPaymentEnabled(p)) {
         return {
           totalFee: 0,
           grossPaid: 0,
@@ -15658,9 +15758,11 @@
         };
       }
 
-      // Dynamic trip fee resolution based on student's tripId
+      // Dynamic trip fee resolution based on student's tripId (or custom faculty fee)
       let tripFee = 1500;
-      if (p.tripId) {
+      if (isTeacherRecord(p) && p.teacherCustomFee !== undefined && p.teacherCustomFee !== null && Number(p.teacherCustomFee) > 0) {
+        tripFee = Number(p.teacherCustomFee);
+      } else if (p.tripId) {
         const tripObj = Array.isArray(allTrips) ? allTrips.find(t => t.id === p.tripId) : null;
         if (tripObj && tripObj.tripAmount) {
           tripFee = Number(tripObj.tripAmount) || 1500;
@@ -16596,11 +16698,11 @@
         maxLimit = Number(activeTrip.maxStudentsLimit) || 0;
       }
 
-      // Enrolled count for active trip
+      // Enrolled student count for active trip (Max student limit applies strictly to students, not teachers/faculty)
       const tripPayments = (Array.isArray(payments) && payments.length > 0)
         ? payments
         : (Array.isArray(rawPaymentsList) ? rawPaymentsList.filter(p => (p.tripId || 'default') === currentTripId) : []);
-      const currentCount = tripPayments.length;
+      const currentCount = tripPayments.filter(p => !isTeacherRecord(p)).length;
 
       const capNumbers = document.getElementById('userTripCapacityNumbers');
       const capProgress = document.getElementById('userTripCapacityProgressBar');
@@ -17045,9 +17147,10 @@
 
       const sum = getStudentPaymentSummary(student);
       const isTeacher = isTeacherRecord(student);
-      const totalFee = isTeacher ? 0 : (sum.totalFee || Number(tripConfig.tripAmount) || 1500);
-      const paid = isTeacher ? 0 : ((sum.netPaid !== undefined && sum.netPaid !== null) ? sum.netPaid : (Number(student.amountPaid) || 0));
-      const due = isTeacher ? 0 : ((sum.balanceDue !== undefined && sum.balanceDue !== null) ? sum.balanceDue : Math.max(0, totalFee - paid));
+      const showTeacherFinance = !isTeacher || isTeacherPaymentEnabled(student);
+      const totalFee = showTeacherFinance ? (sum.totalFee || Number(tripConfig.tripAmount) || 1500) : 0;
+      const paid = showTeacherFinance ? ((sum.netPaid !== undefined && sum.netPaid !== null) ? sum.netPaid : (Number(student.amountPaid) || 0)) : 0;
+      const due = showTeacherFinance ? ((sum.balanceDue !== undefined && sum.balanceDue !== null) ? sum.balanceDue : Math.max(0, totalFee - paid)) : 0;
       const isVer = student.status === 'Verified';
       const isDeactivated = student.accessStatus === 'Deactivated' || student.accessStatus === 'Suspended';
       const stTripId = getStudentTripId(student);
@@ -17062,9 +17165,9 @@
       const bpFinanceSec = document.getElementById('bpFinanceSection');
       const bpTeacherBan = document.getElementById('bpTeacherBanner');
       const bpTeacherDesig = document.getElementById('bpTeacherDesignationText');
-      if (bpFinanceSec) bpFinanceSec.style.display = isTeacher ? 'none' : 'grid';
-      if (bpTeacherBan) bpTeacherBan.style.display = isTeacher ? 'block' : 'none';
-      if (bpTeacherDesig && isTeacher) {
+      if (bpFinanceSec) bpFinanceSec.style.display = showTeacherFinance ? 'grid' : 'none';
+      if (bpTeacherBan) bpTeacherBan.style.display = !showTeacherFinance ? 'block' : 'none';
+      if (bpTeacherDesig && !showTeacherFinance) {
         bpTeacherDesig.textContent = `${student.designation || student.studentClass || 'Teacher / Faculty Coordinator'} • ${student.department || 'Faculty'} (No Fee Required)`;
       }
 
@@ -19363,10 +19466,11 @@
         }
       }
 
-      // 3. Check Maximum Student Limit
+      // 3. Check Maximum Student Limit (Applies strictly to students, not teachers/faculty)
       const maxLimit = Number(tripConfig.maxStudentsLimit) || 0;
+      const studentsEnrolledCount = payments.filter(p => !isTeacherRecord(p)).length;
       const isNewStudent = !payments.some(p => normalizePhone(p.phone) === cleanPhone);
-      if (maxLimit > 0 && isNewStudent && payments.length >= maxLimit) {
+      if (maxLimit > 0 && isNewStudent && studentsEnrolledCount >= maxLimit) {
         showToast(`Registration closed: Maximum capacity of ${maxLimit} students has been reached for this trip!`, 'error');
         return;
       }
@@ -19868,7 +19972,7 @@
         showToast('Please sign in to your pass first.', 'error');
         return;
       }
-      if (isTeacherRecord(loggedInParticipant)) {
+      if (isTeacherRecord(loggedInParticipant) && !isTeacherPaymentEnabled(loggedInParticipant)) {
         showToast('Teacher / Faculty pass is fee-exempt — no payment receipt needed.', 'info');
         return;
       }
@@ -19877,7 +19981,7 @@
 
     function openPaymentReceiptFromBoardingPass() {
       const targetRec = currentBoardingPassData || loggedInParticipant;
-      if (isTeacherRecord(targetRec)) {
+      if (isTeacherRecord(targetRec) && !isTeacherPaymentEnabled(targetRec)) {
         showToast('Teacher / Faculty pass is fee-exempt — no payment receipt needed.', 'info');
         return;
       }
@@ -20350,10 +20454,11 @@
       }
 
       const isTeacher = isTeacherRecord(loggedInParticipant);
+      const showFinance = !isTeacher || isTeacherPaymentEnabled(loggedInParticipant);
       const roleBadgeEl = document.getElementById('pDashRoleBadge');
       if (roleBadgeEl) {
         if (isTeacher) {
-          roleBadgeEl.textContent = '👨‍🏫 Faculty / Teacher Pass (Fee Exempt)';
+          roleBadgeEl.textContent = showFinance ? '👨‍🏫 Faculty / Teacher Pass' : '👨‍🏫 Faculty / Teacher Pass (Fee Exempt)';
           roleBadgeEl.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/40';
         } else {
           roleBadgeEl.textContent = 'Verified Trip Participant';
@@ -20367,22 +20472,24 @@
         : loggedInParticipant.department;
       document.getElementById('pDashPhone').textContent = loggedInParticipant.phone;
 
-      const totalFee = isTeacher ? 0 : (Number(tripConfig.tripAmount) || 1500);
-      const due = isTeacher ? 0 : getBalanceDue(loggedInParticipant);
+      const paySummary = getStudentPaymentSummary(loggedInParticipant);
+      const totalFee = showFinance ? (paySummary.totalFee || Number(tripConfig.tripAmount) || 1500) : 0;
+      const netPaid = showFinance ? (paySummary.netPaid !== undefined ? paySummary.netPaid : (Number(loggedInParticipant.amountPaid) || 0)) : 0;
+      const due = showFinance ? (paySummary.balanceDue !== undefined ? paySummary.balanceDue : getBalanceDue(loggedInParticipant)) : 0;
 
       document.getElementById('pDashTotalFee').textContent = formatINR(totalFee);
-      document.getElementById('pDashPaid').textContent = formatINR(isTeacher ? 0 : loggedInParticipant.amountPaid);
+      document.getElementById('pDashPaid').textContent = formatINR(netPaid);
       document.getElementById('pDashDue').textContent = formatINR(due);
 
       ['pDashTotalFeeCard', 'pDashPaidCard', 'pDashDueCard', 'pDashHeroReceiptBtn', 'pDashCardReceiptBtn'].forEach(elId => {
         const el = document.getElementById(elId);
-        if (el) el.classList.toggle('hidden', isTeacher);
+        if (el) el.classList.toggle('hidden', !showFinance);
       });
       const tchRoleCard = document.getElementById('pDashTeacherRoleCard');
       const tchExemptCard = document.getElementById('pDashTeacherExemptCard');
       const tchDesigEl = document.getElementById('pDashTeacherDesignation');
-      if (tchRoleCard) tchRoleCard.classList.toggle('hidden', !isTeacher);
-      if (tchExemptCard) tchExemptCard.classList.toggle('hidden', !isTeacher);
+      if (tchRoleCard) tchRoleCard.classList.toggle('hidden', !(isTeacher && !showFinance));
+      if (tchExemptCard) tchExemptCard.classList.toggle('hidden', !(isTeacher && !showFinance));
       if (tchDesigEl && isTeacher) {
         tchDesigEl.textContent = loggedInParticipant.designation || loggedInParticipant.studentClass || 'Teacher / Faculty';
       }
@@ -20399,7 +20506,7 @@
       document.getElementById('pDashCodeDisplay').textContent = loggedInParticipant.accessCode || 'PENDING';
 
       const payBalBtn = document.getElementById('pDashPayBalBtn');
-      if (!isTeacher && due > 0) {
+      if (showFinance && due > 0) {
         payBalBtn.classList.remove('hidden');
         payBalBtn.textContent = `Pay Remaining Balance (${formatINR(due)})`;
       } else {
@@ -21601,18 +21708,19 @@
     function renderKPIs() {
       const studentsOnly = payments.filter(p => !isTeacherRecord(p));
       const activeList = studentsOnly.filter(p => p.status !== 'Rejected');
-      const totalCollected = activeList.reduce((acc, p) => {
+      const activeFinanceList = payments.filter(p => p.status !== 'Rejected' && (!isTeacherRecord(p) || isTeacherPaymentEnabled(p)));
+      const totalCollected = activeFinanceList.reduce((acc, p) => {
         const sum = getStudentPaymentSummary(p);
         return acc + (sum.netPaid !== undefined ? sum.netPaid : (Number(p.amountPaid) || 0));
       }, 0);
 
-      const verifiedList = studentsOnly.filter(p => p.status === 'Verified');
+      const verifiedList = activeFinanceList.filter(p => p.status === 'Verified');
       const verifiedAmount = verifiedList.reduce((acc, p) => {
         const sum = getStudentPaymentSummary(p);
         return acc + (sum.netPaid !== undefined ? sum.netPaid : (Number(p.amountPaid) || 0));
       }, 0);
 
-      const totalDues = activeList.reduce((acc, p) => acc + getBalanceDue(p), 0);
+      const totalDues = activeFinanceList.reduce((acc, p) => acc + getBalanceDue(p), 0);
       const totalExp = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
       const net = totalCollected - totalExp;
 
@@ -21770,6 +21878,20 @@
       }
     }
 
+    function toggleTeacherPaymentFields(forceState = null) {
+      const chk = document.getElementById('teacherEnablePaymentChk');
+      const box = document.getElementById('teacherPaymentFieldsContainer');
+      if (!chk || !box) return;
+      if (typeof forceState === 'boolean') chk.checked = forceState;
+      box.classList.toggle('hidden', !chk.checked);
+      if (chk.checked) {
+        const feeInp = document.getElementById('teacherCustomFeeInput');
+        if (feeInp && (!feeInp.value || Number(feeInp.value) <= 0)) {
+          feeInp.value = String(Number(tripConfig.tripAmount) || 1500);
+        }
+      }
+    }
+
     function openAddTeacherModal() {
       if (!isAdminLoggedIn) { handleAdminAccessClick(); return; }
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
@@ -21793,6 +21915,12 @@
       setVal('teacherRemarksInput', 'Faculty / Teacher Escort (No Fee)');
       setVal('teacherPhotoUrl', '');
       setVal('teacherPhotoFile', '');
+      setVal('teacherCustomFeeInput', String(Number(tripConfig.tripAmount) || 1500));
+      setVal('teacherAmountPaidInput', '0');
+      setVal('teacherPayAppSelect', 'Cash to Coordinator');
+      setVal('teacherPayStatusSelect', 'Verified');
+      setVal('teacherUtrInput', '');
+      toggleTeacherPaymentFields(false);
       renderTeacherModalPhotoPreview('', 'Teacher', 'Faculty');
       const modal = document.getElementById('teacherModal');
       if (modal) {
@@ -21801,14 +21929,15 @@
       }
     }
 
-    function openEditTeacherModal(teacherId) {
+    function openEditTeacherModal(teacherId, focusPayment = false) {
       if (!isAdminLoggedIn) { handleAdminAccessClick(); return; }
       const t = payments.find(p => p.id === teacherId);
       if (!t) return;
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const payEnabled = Boolean(focusPayment || isTeacherPaymentEnabled(t));
       setVal('teacherEditId', t.id);
       const titleEl = document.getElementById('teacherModalTitle');
-      if (titleEl) titleEl.textContent = 'Edit Teacher / Faculty Details';
+      if (titleEl) titleEl.textContent = focusPayment ? 'Add / Manage Faculty Payment' : 'Edit Teacher / Faculty Details';
       setVal('teacherNameInput', t.studentName || '');
       setVal('teacherDesignationInput', t.designation || t.studentClass || 'FACULTY');
       populateTeacherDeptDropdown(t.department || 'Faculty / Staff');
@@ -21826,11 +21955,20 @@
       setVal('teacherRemarksInput', t.remarks || 'Faculty / Teacher Escort');
       setVal('teacherPhotoUrl', t.photoUrl || '');
       setVal('teacherPhotoFile', '');
+      setVal('teacherCustomFeeInput', String(Number(t.teacherCustomFee) > 0 ? Number(t.teacherCustomFee) : (Number(tripConfig.tripAmount) || 1500)));
+      setVal('teacherAmountPaidInput', String(Number(t.amountPaid) || 0));
+      setVal('teacherPayAppSelect', (t.paymentApp && t.paymentApp !== 'Exempt (Faculty)') ? t.paymentApp : 'Cash to Coordinator');
+      setVal('teacherPayStatusSelect', t.status === 'Pending Verification' ? 'Pending Verification' : 'Verified');
+      setVal('teacherUtrInput', (t.utr && t.utr !== 'FACULTY-EXEMPT') ? t.utr : '');
+      toggleTeacherPaymentFields(payEnabled);
       renderTeacherModalPhotoPreview(t.photoUrl || '', t.studentName, t.department);
       const modal = document.getElementById('teacherModal');
       if (modal) {
         modal.classList.remove('hidden');
         lucide.createIcons();
+        if (focusPayment) {
+          setTimeout(() => { document.getElementById('teacherAmountPaidInput')?.focus(); }, 100);
+        }
       }
     }
 
@@ -21859,6 +21997,14 @@
       const remarks = (document.getElementById('teacherRemarksInput')?.value || '').trim() || 'Faculty / Teacher Escort';
       const photoUrl = (document.getElementById('teacherPhotoUrl')?.value || '').trim();
 
+      const enablePayment = Boolean(document.getElementById('teacherEnablePaymentChk')?.checked);
+      const customFeeRaw = Number(document.getElementById('teacherCustomFeeInput')?.value) || Number(tripConfig.tripAmount) || 1500;
+      const customFee = enablePayment ? Math.max(0, customFeeRaw) : 0;
+      const paidVal = enablePayment ? Math.max(0, Number(document.getElementById('teacherAmountPaidInput')?.value) || 0) : 0;
+      const payApp = enablePayment ? (document.getElementById('teacherPayAppSelect')?.value || 'Cash to Coordinator') : 'Exempt (Faculty)';
+      const payStatus = enablePayment ? (document.getElementById('teacherPayStatusSelect')?.value || 'Verified') : 'Verified';
+      const payUtr = enablePayment ? ((document.getElementById('teacherUtrInput')?.value || '').trim() || (paidVal > 0 ? 'FAC-' + Date.now().toString(36).toUpperCase() : '')) : 'FACULTY-EXEMPT';
+
       if (!studentName || cleanPhone.length < 10) {
         showToast('Please enter Teacher Name and a valid 10-digit mobile number.', 'error');
         return;
@@ -21877,11 +22023,36 @@
       try {
         const now = Date.now();
         const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+        const existingRec = editId ? payments.find(p => p.id === editId) : null;
+
+        let installmentsArr = [];
+        let refundsArr = [];
+        if (enablePayment) {
+          if (existingRec && Array.isArray(existingRec.paymentInstallments) && existingRec.paymentInstallments.length > 0 && Number(existingRec.amountPaid) === paidVal) {
+            installmentsArr = [...existingRec.paymentInstallments];
+            refundsArr = Array.isArray(existingRec.refunds) ? [...existingRec.refunds] : [];
+          } else if (paidVal > 0) {
+            installmentsArr = [{
+              id: 'inst_' + now,
+              amount: paidVal,
+              type: paidVal >= customFee ? 'Full Fee' : 'Advance',
+              paymentApp: payApp,
+              utr: payUtr,
+              recordedAt: now,
+              recordedAtStr: nowStr,
+              status: payStatus,
+              remarks: 'Faculty payment added by Admin'
+            }];
+          }
+        }
+
         if (editId) {
           const updatedFields = {
             participantType: 'teacher',
             isTeacher: true,
-            feeExempt: true,
+            requiresPayment: enablePayment,
+            feeExempt: !enablePayment,
+            teacherCustomFee: customFee,
             studentName,
             designation,
             studentClass: designation,
@@ -21897,22 +22068,27 @@
             address,
             remarks,
             photoUrl,
-            amountPaid: 0,
-            paymentApp: 'Exempt (Faculty)',
-            status: 'Verified',
+            amountPaid: paidVal,
+            paymentApp: payApp,
+            utr: payUtr,
+            paymentInstallments: installmentsArr,
+            refunds: refundsArr,
+            status: payStatus,
             updatedAt: now
           };
           await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', editId), updatedFields);
-          logSecurityEvent('TEACHER_UPDATE', cleanPhone, `Updated faculty pass for ${studentName} (${designation})`);
+          logSecurityEvent('TEACHER_UPDATE', cleanPhone, `Updated faculty pass for ${studentName} (${enablePayment ? `Payment enabled: ₹${paidVal}/${customFee}` : 'Fee Exempt'})`);
           refreshAllApplicationViewsAfterPaymentChange(editId, updatedFields);
-          showToast(`Updated teacher pass for ${studentName}!`);
+          showToast(enablePayment ? `Saved faculty payment (${formatINR(paidVal)}) for ${studentName}!` : `Updated fee-exempt faculty pass for ${studentName}!`);
         } else {
           const teachersCount = payments.filter(isTeacherRecord).length;
           const newTeacher = {
             tripId: currentTripId,
             participantType: 'teacher',
             isTeacher: true,
-            feeExempt: true,
+            requiresPayment: enablePayment,
+            feeExempt: !enablePayment,
+            teacherCustomFee: customFee,
             receiptCode: 'FAC-' + now.toString().slice(-6),
             studentTripId: `FAC-${String(currentTripId || 'TRP').slice(0, 4).toUpperCase()}-${String(teachersCount + 1).padStart(2, '0')}`,
             studentName,
@@ -21928,13 +22104,13 @@
             altPhone: '',
             address,
             photoUrl: photoUrl || '',
-            amountPaid: 0,
-            paymentApp: 'Exempt (Faculty)',
-            utr: 'FACULTY-EXEMPT',
-            paymentInstallments: [],
+            amountPaid: paidVal,
+            paymentApp: payApp,
+            utr: payUtr,
+            paymentInstallments: installmentsArr,
             refunds: [],
             remarks,
-            status: 'Verified',
+            status: payStatus,
             accessCode,
             accessStatus,
             boarded: false,
@@ -21945,7 +22121,7 @@
             createdDateStr: nowStr
           };
           await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'trip_payments'), newTeacher);
-          logSecurityEvent('TEACHER_ADD', cleanPhone, `Added teacher pass for ${studentName} (${designation})`);
+          logSecurityEvent('TEACHER_ADD', cleanPhone, `Added teacher pass for ${studentName} (${enablePayment ? `Fee: ₹${customFee}, Paid: ₹${paidVal}` : 'Fee Exempt'})`);
           showToast(`Added Teacher / Faculty pass for ${studentName}! Login Code: ${accessCode}`);
         }
         closeTeacherModal();
@@ -21955,6 +22131,37 @@
         showToast('Failed to save teacher pass: ' + err.message, 'error');
       } finally {
         if (btn) { btn.disabled = false; btn.innerHTML = origHtml || 'Save Teacher Pass'; }
+      }
+    }
+
+    async function removeFacultyPayment(teacherId) {
+      if (!isAdminLoggedIn) return;
+      const t = payments.find(p => p.id === teacherId);
+      if (!t || !isTeacherRecord(t)) return;
+      if (!confirm(`Remove all payment & financial details for ${t.studentName} and revert their pass to ₹0 Fee Exempt?`)) {
+        return;
+      }
+      try {
+        const clearedFields = {
+          requiresPayment: false,
+          feeExempt: true,
+          teacherCustomFee: 0,
+          amountPaid: 0,
+          paymentApp: 'Exempt (Faculty)',
+          utr: 'FACULTY-EXEMPT',
+          paymentInstallments: [],
+          refunds: [],
+          status: 'Verified',
+          updatedAt: Date.now()
+        };
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', teacherId), clearedFields);
+        logSecurityEvent('TEACHER_PAYMENT_REMOVED', t.phone, `Removed all financial details from faculty pass ${t.studentName}`);
+        refreshAllApplicationViewsAfterPaymentChange(teacherId, clearedFields);
+        renderTeachersSection();
+        showToast(`Removed all payment details for ${t.studentName}. Faculty pass is now Fee Exempt (₹0)!`);
+      } catch (err) {
+        console.error('removeFacultyPayment error:', err);
+        showToast('Failed to remove faculty payment: ' + err.message, 'error');
       }
     }
 
@@ -22088,9 +22295,27 @@
       if (tbody) {
         tbody.innerHTML = filtered.map((t, idx) => {
           const isDisabled = t.accessStatus === 'Disabled';
+          const payEnabled = isTeacherPaymentEnabled(t);
+          const paySum = payEnabled ? getStudentPaymentSummary(t) : null;
           const avatarHtml = getStudentAvatarHtml(t.studentName, t.department, 38, t.photoUrl || '');
           const seatTxt = t.trainAllocation?.pnrNumber ? `${t.trainAllocation.coach || ''}-${t.trainAllocation.seatNumber || ''}` : 'No train seat';
           const roomTxt = t.hotelRoomAllocation?.roomNumber ? `Room ${t.hotelRoomAllocation.roomNumber}` : 'No room';
+          const payBadgeHtml = payEnabled
+            ? `<div class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg inline-block mt-1">Fee: ${formatINR(paySum.totalFee)} • Paid: <span class="text-emerald-700">${formatINR(paySum.netPaid)}</span>${paySum.balanceDue > 0 ? ` • Due: <span class="text-rose-700">${formatINR(paySum.balanceDue)}</span>` : ' ✓'}</div>`
+            : `<div class="text-[10px] text-emerald-700 font-bold mt-0.5">₹0 Fee Exempt</div>`;
+          const payControlBtn = payEnabled
+            ? `<button type="button" onclick="openStudentPaymentHistoryModal('${t.id}')" title="View / Add Faculty Installment"
+                class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 transition cursor-pointer">
+                <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="removeFacultyPayment('${t.id}')" title="Remove All Financial Details (Make ₹0 Fee Exempt)"
+                class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer">
+                <i data-lucide="banknote-x" class="w-3.5 h-3.5"></i>
+              </button>`
+            : `<button type="button" onclick="openEditTeacherModal('${t.id}', true)" title="Add Optional Payment for Faculty"
+                class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold transition cursor-pointer">
+                + Pay
+              </button>`;
           return `
             <tr class="hover:bg-purple-50/30 transition">
               <td class="py-3 px-3.5 text-xs font-mono font-bold text-slate-400">${idx + 1}</td>
@@ -22122,7 +22347,7 @@
                     <i data-lucide="refresh-cw" class="w-3 h-3"></i>
                   </button>
                 </div>
-                <div class="text-[10px] text-emerald-700 font-bold mt-0.5">₹0 Fee Exempt</div>
+                ${payBadgeHtml}
               </td>
               <td class="py-3 px-4 text-xs">
                 <div class="flex flex-wrap items-center gap-1">
@@ -22137,6 +22362,7 @@
               </td>
               <td class="py-3 px-4 text-right">
                 <div class="inline-flex items-center gap-1 flex-wrap justify-end">
+                  ${payControlBtn}
                   <button type="button" onclick="shareTeacherPassWhatsApp('${t.id}')" title="Send Login Code via WhatsApp"
                     class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition cursor-pointer">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
@@ -22171,6 +22397,8 @@
       if (mob) {
         mob.innerHTML = filtered.map(t => {
           const isDisabled = t.accessStatus === 'Disabled';
+          const payEnabled = isTeacherPaymentEnabled(t);
+          const paySum = payEnabled ? getStudentPaymentSummary(t) : null;
           const avatarHtml = getStudentAvatarHtml(t.studentName, t.department, 42, t.photoUrl || '');
           return `
             <div class="p-4 rounded-2xl bg-white border border-purple-200/80 shadow-2xs space-y-3">
@@ -22192,10 +22420,16 @@
                   <span class="text-[10px] font-bold text-slate-400 uppercase block">My Pass Code</span>
                   <span class="font-mono font-extrabold text-indigo-700 tracking-widest">${escapeHtml(t.accessCode || 'N/A')}</span>
                 </div>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">₹0 Fee Exempt</span>
+                ${payEnabled
+                  ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Paid ${formatINR(paySum.netPaid)} / ${formatINR(paySum.totalFee)}</span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">₹0 Fee Exempt</span>`}
               </div>
               <div class="admin-scroll-controls flex items-center gap-1.5 pt-1">
                 <button type="button" onclick="openEditTeacherModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-purple-600 text-white text-[11px] font-bold cursor-pointer">Edit</button>
+                ${payEnabled
+                  ? `<button type="button" onclick="openStudentPaymentHistoryModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold cursor-pointer">Payment</button>
+                     <button type="button" onclick="removeFacultyPayment('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold cursor-pointer">Remove Pay</button>`
+                  : `<button type="button" onclick="openEditTeacherModal('${t.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold cursor-pointer">+ Add Payment</button>`}
                 <button type="button" onclick="shareTeacherPassWhatsApp('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer">WhatsApp</button>
                 <button type="button" onclick="openBoardingPassByStudentId('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold cursor-pointer">Pass</button>
                 <button type="button" onclick="togglePassActivation('${t.id}')" class="px-2.5 py-1.5 rounded-lg ${isDisabled ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-[11px] font-bold cursor-pointer">${isDisabled ? 'Enable' : 'Disable'}</button>
@@ -22943,7 +23177,7 @@
       const utrMap = {};
       const auditedRows = [];
 
-      const auditStudents = payments.filter(s => !isTeacherRecord(s));
+      const auditStudents = payments.filter(s => !isTeacherRecord(s) || isTeacherPaymentEnabled(s));
       auditStudents.forEach(s => {
         const sum = getStudentPaymentSummary(s);
         totalGross += sum.grossPaid;
@@ -27606,9 +27840,10 @@ Thank you!`;
 
       container.innerHTML = tripsToDisplay.map(t => {
         const isActive = t.id === currentTripId;
-        const tripPayments = rawPaymentsList.filter(p => (p.tripId || 'default') === t.id);
+        const tripAllRecords = rawPaymentsList.filter(p => (p.tripId || 'default') === t.id);
+        const tripPayments = tripAllRecords.filter(p => !isTeacherRecord(p));
         const verifiedCount = tripPayments.filter(p => p.status === 'Verified').length;
-        const totalCollected = tripPayments.filter(p => p.status === 'Verified').reduce((sum, p) => sum + (Number(p.amountPaid) || 0), 0);
+        const totalCollected = tripAllRecords.filter(p => p.status === 'Verified' && (!isTeacherRecord(p) || isTeacherPaymentEnabled(p))).reduce((sum, p) => sum + (Number(p.amountPaid) || 0), 0);
         const isArchived = t.status === 'Archived' || t.isArchived === true;
         const maxLimit = Number(t.maxStudentsLimit) || 0;
         const capacityPct = maxLimit > 0 ? Math.min(100, Math.round((tripPayments.length / maxLimit) * 100)) : 0;
@@ -29109,13 +29344,14 @@ Thank you!`;
       if (!isBossRole()) return;
       // Grand collections across all trips
       const bossStudentsOnly = rawPaymentsList.filter(p => !isTeacherRecord(p));
-      const totalCol = bossStudentsOnly
+      const bossFinanceList = rawPaymentsList.filter(p => !isTeacherRecord(p) || isTeacherPaymentEnabled(p));
+      const totalCol = bossFinanceList
         .filter(p => p.status !== 'Rejected')
         .reduce((sum, p) => sum + (getStudentPaymentSummary(p).netPaid !== undefined ? getStudentPaymentSummary(p).netPaid : (Number(p.amountPaid) || 0)), 0);
-      const verCol = bossStudentsOnly
+      const verCol = bossFinanceList
         .filter(p => p.status === 'Verified')
         .reduce((sum, p) => sum + (getStudentPaymentSummary(p).netPaid !== undefined ? getStudentPaymentSummary(p).netPaid : (Number(p.amountPaid) || 0)), 0);
-      const totalDues = bossStudentsOnly
+      const totalDues = bossFinanceList
         .filter(p => p.status !== 'Rejected')
         .reduce((sum, p) => sum + getBalanceDue(p), 0);
 
@@ -29481,10 +29717,11 @@ Thank you!`;
 
       container.innerHTML = tripsList.map(t => {
         const isActive = t.id === currentTripId;
-        const tripPayments = rawPaymentsList.filter(p => (p.tripId || 'default') === t.id);
+        const tripAllRecords = rawPaymentsList.filter(p => (p.tripId || 'default') === t.id);
+        const tripPayments = tripAllRecords.filter(p => !isTeacherRecord(p));
         const verifiedCount = tripPayments.filter(p => p.status === 'Verified').length;
-        const totalCollected = tripPayments.filter(p => p.status === 'Verified').reduce((sum, p) => sum + (Number(p.amountPaid) || 0), 0);
-        const totalDue = tripPayments.reduce((sum, p) => sum + getBalanceDue(p), 0);
+        const totalCollected = tripAllRecords.filter(p => p.status === 'Verified' && (!isTeacherRecord(p) || isTeacherPaymentEnabled(p))).reduce((sum, p) => sum + (Number(p.amountPaid) || 0), 0);
+        const totalDue = tripAllRecords.filter(p => !isTeacherRecord(p) || isTeacherPaymentEnabled(p)).reduce((sum, p) => sum + getBalanceDue(p), 0);
         const isArchived = t.status === 'Archived' || t.isArchived === true;
 
         const maxLimit = Number(t.maxStudentsLimit) || (t.id === currentTripId ? (Number(tripConfig.maxStudentsLimit) || 0) : 0);
@@ -39255,9 +39492,49 @@ Guidelines:
           }).join('');
       }
 
-      const studentList = currentAnalyticsDeptFilter === 'all'
+      const scopedAllRecords = currentAnalyticsDeptFilter === 'all'
         ? baseStudentList
         : baseStudentList.filter(p => (p.department || 'General').trim() === currentAnalyticsDeptFilter);
+      const studentList = scopedAllRecords.filter(p => !isTeacherRecord(p));
+      const facultyList = scopedAllRecords.filter(isTeacherRecord);
+
+      // Update Faculty & Teachers Analytics Cards
+      const facTotal = facultyList.length;
+      const facPayEnabled = facultyList.filter(isTeacherPaymentEnabled);
+      const facExemptCount = facTotal - facPayEnabled.length;
+      const facBoarded = facultyList.filter(f => f.boarded).length;
+      const facActivePasses = facultyList.filter(f => f.accessStatus !== 'Disabled').length;
+      const facMale = facultyList.filter(f => normalizeStudentGender(f.gender) === 'Male').length;
+      const facFemale = facultyList.filter(f => normalizeStudentGender(f.gender) === 'Female').length;
+      const facOther = facTotal - facMale - facFemale;
+      const facPaidAmt = facPayEnabled.reduce((a, f) => a + (getStudentPaymentSummary(f).netPaid || 0), 0);
+      const facDueAmt = facPayEnabled.reduce((a, f) => a + (getStudentPaymentSummary(f).balanceDue || 0), 0);
+      const setFacEl = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      setFacEl('analyticsFacultyScopeBadge', `${facTotal} Faculty / Teachers`);
+      setFacEl('kpiAnaTeachersTotal', facTotal);
+      setFacEl('kpiAnaTeachersSub', `${facExemptCount} Fee Exempt • ${facPayEnabled.length} Fee Enabled`);
+      setFacEl('kpiAnaTeachersBoarded', facBoarded);
+      setFacEl('kpiAnaTeachersActiveSub', `${facActivePasses}/${facTotal} active passes`);
+      setFacEl('kpiAnaTeachersGender', `${facMale} M • ${facFemale} F${facOther > 0 ? ` • ${facOther} Other` : ''}`);
+      setFacEl('kpiAnaTeachersGenderSub', facTotal > 0 ? 'Faculty escort breakdown' : 'No faculty added yet');
+      setFacEl('kpiAnaTeachersFinance', facPayEnabled.length > 0 ? formatINR(facPaidAmt) : 'Fee Exempt');
+      setFacEl('kpiAnaTeachersFinanceSub', facPayEnabled.length > 0 ? `${facPayEnabled.length} paid faculty • Due: ${formatINR(facDueAmt)}` : 'All faculty ₹0 exempt');
+      const facDeptsEl = document.getElementById('analyticsFacultyDeptsList');
+      if (facDeptsEl) {
+        if (facTotal === 0) {
+          facDeptsEl.innerHTML = `<span class="text-[11px] text-slate-400 font-medium">No teachers / faculty added in this scope yet.</span>`;
+        } else {
+          const fDeptCounts = {};
+          facultyList.forEach(f => {
+            const d = (f.department || 'Faculty / Staff').trim();
+            fDeptCounts[d] = (fDeptCounts[d] || 0) + 1;
+          });
+          facDeptsEl.innerHTML = `<span class="text-[10px] font-extrabold uppercase text-purple-700 mr-1">Faculty by Dept:</span>` +
+            Object.entries(fDeptCounts).map(([d, cnt]) =>
+              `<span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-bold">${escapeHtml(d)}: ${cnt}</span>`
+            ).join('');
+        }
+      }
 
       // Update Header Badges
       const activeTripBadge = document.getElementById('analyticsActiveTripBadge');
@@ -39285,7 +39562,7 @@ Guidelines:
           : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30';
       }
 
-      // Feature 110: Total Registered Students
+      // Feature 110: Total Registered Students (Max limit is strictly for students, excluding faculty)
       const totalStudents = studentList.length;
       const maxLimit = Number(targetTrip.maxStudentsLimit || tripConfig.maxStudentsLimit) || 0;
       const turnoutPct = (maxLimit > 0) ? Math.min(100, Math.round((totalStudents / maxLimit) * 100)) : 100;
@@ -39294,9 +39571,9 @@ Guidelines:
       if (elTotalStudents) elTotalStudents.textContent = totalStudents;
       const elCapacityText = document.getElementById('kpiAnalyticsCapacityText');
       if (elCapacityText) {
-        elCapacityText.textContent = maxLimit > 0
-          ? `${totalStudents} / ${maxLimit} max limit`
-          : 'Unlimited registration cap';
+        elCapacityText.textContent = (maxLimit > 0
+          ? `${totalStudents} / ${maxLimit} student limit`
+          : 'Unlimited student cap') + (facTotal > 0 ? ` (+${facTotal} faculty)` : '');
       }
       const elCapacityPct = document.getElementById('kpiAnalyticsCapacityPct');
       if (elCapacityPct) elCapacityPct.textContent = maxLimit > 0 ? `${turnoutPct}%` : 'Active';
@@ -40108,12 +40385,13 @@ Guidelines:
 
       tbody.innerHTML = allTrips.map(trip => {
         const isCurrent = (trip.id === currentTripId);
-        const tripStudents = rawPaymentsList.filter(p => (p.tripId || 'default') === trip.id);
+        const tripAllRecords = rawPaymentsList.filter(p => (p.tripId || 'default') === trip.id);
+        const tripStudents = tripAllRecords.filter(p => !isTeacherRecord(p));
         const totalRegistered = tripStudents.length;
         const maxLimit = Number(trip.maxStudentsLimit) || 0;
         const feeRate = Number(trip.tripAmount) || 1500;
-        const totalColl = tripStudents.reduce((acc, p) => acc + (getStudentPaymentSummary(p).netPaid || 0), 0);
-        const totalDues = tripStudents.reduce((acc, p) => acc + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+        const totalColl = tripAllRecords.filter(p => !isTeacherRecord(p) || isTeacherPaymentEnabled(p)).reduce((acc, p) => acc + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const totalDues = tripAllRecords.filter(p => !isTeacherRecord(p) || isTeacherPaymentEnabled(p)).reduce((acc, p) => acc + (getStudentPaymentSummary(p).balanceDue || 0), 0);
 
         // Train seats
         const tripPnrs = rawPnrList.filter(r => (r.tripId || 'default') === trip.id);
@@ -40666,6 +40944,20 @@ Guidelines:
         }
       },
       {
+        id: 'faculty_directory',
+        feature: 139,
+        title: 'Faculty & Teachers Master Report',
+        category: 'attendance',
+        icon: 'graduation-cap',
+        color: 'purple',
+        desc: 'Complete Faculty & Teachers directory showing designation, department, emergency contact, blood group, login pass status, train/hotel seats, and optional payment status.',
+        getStatsText: (records) => {
+          const teachers = (records || []).filter(isTeacherRecord);
+          const boarded = teachers.filter(t => t.boarded).length;
+          return `${teachers.length} Faculty • ${boarded} Boarded`;
+        }
+      },
+      {
         id: 'trip_summary',
         feature: 134,
         title: 'Complete Comprehensive Trip Dossier',
@@ -40920,7 +41212,7 @@ Guidelines:
 
       // 2. Feature 126: Payment Collection Reports
       if (reportType === 'payments') {
-        const feeStudents = studentList.filter(p => !isTeacherRecord(p));
+        const feeStudents = studentList.filter(p => !isTeacherRecord(p) || isTeacherPaymentEnabled(p));
         const headers = ['Sl No', 'Receipt Code', 'Student Name', 'Department', 'Phone', 'Total Fee', 'Net Paid', 'Balance Due', 'Payment App', 'UTR Number', 'Status', 'Date'];
         let totalColl = 0;
         let totalDues = 0;
@@ -41575,13 +41867,69 @@ Guidelines:
         };
       }
 
+      // 9B. Feature 139: Faculty & Teachers Master Report
+      if (reportType === 'faculty_directory') {
+        const teachersList = studentList.filter(isTeacherRecord);
+        const payEnabledList = teachersList.filter(isTeacherPaymentEnabled);
+        const exemptCount = teachersList.length - payEnabledList.length;
+        const boardedCount = teachersList.filter(t => t.boarded).length;
+        const activeCount = teachersList.filter(t => t.accessStatus !== 'Disabled').length;
+
+        const headers = ['Sl No', 'Pass ID', 'Faculty Name', 'Designation', 'Department', 'Mobile', 'Gender', 'Blood Grp', 'Emergency Contact', 'Pass Code', 'Payment Status', 'Boarded', 'Train / Room'];
+        const rows = teachersList.map((t, idx) => {
+          const payEnabled = isTeacherPaymentEnabled(t);
+          const sum = payEnabled ? getStudentPaymentSummary(t) : null;
+          const payText = payEnabled
+            ? `Paid ${formatINR(sum.netPaid)} / Fee ${formatINR(sum.totalFee)}${sum.balanceDue > 0 ? ` (Due ${formatINR(sum.balanceDue)})` : ' ✓'}`
+            : 'Fee Exempt (No Payment)';
+          const seatTxt = t.trainAllocation?.pnrNumber ? `${t.trainAllocation.coach || ''}-${t.trainAllocation.seatNumber || ''}` : '-';
+          const roomTxt = t.hotelRoomAllocation?.roomNumber ? `Rm ${t.hotelRoomAllocation.roomNumber}` : '-';
+          const emergTxt = [t.guardianName, t.guardianPhone].filter(Boolean).join(' • ') || '-';
+          return [
+            idx + 1,
+            t.receiptCode || t.studentTripId || `FAC-${idx + 1}`,
+            formatUpperName(t.studentName, 'N/A'),
+            t.designation || t.studentClass || 'FACULTY',
+            t.department || 'Faculty / Staff',
+            t.phone || '-',
+            t.gender || '-',
+            t.bloodGroup || '-',
+            emergTxt,
+            t.accessCode || '-',
+            payText,
+            t.boarded ? 'BOARDED' : 'PENDING',
+            `${seatTxt} / ${roomTxt}`
+          ];
+        });
+
+        return {
+          id: 'faculty_directory',
+          title: 'FACULTY & TEACHERS MASTER REPORT',
+          subtitle: 'Authorized Teaching Staff & Coordinators Directory (Logistics, Contacts & Pass Status)',
+          meta: baseMeta,
+          kpis: [
+            { label: 'Total Faculty', value: teachersList.length },
+            { label: 'Fee Exempt / Paid', value: `${exemptCount} Exempt • ${payEnabledList.length} Paid` },
+            { label: 'Active Passes', value: `${activeCount}/${teachersList.length}` },
+            { label: 'Faculty Boarded', value: boardedCount }
+          ],
+          headers,
+          rows
+        };
+      }
+
       // 10. Feature 134: Complete Trip Summary Dossier
       if (reportType === 'trip_summary') {
-        const totalStudents = studentList.length;
-        const verifiedCount = studentList.filter(p => p.status === 'Verified').length;
-        const totalCollected = studentList.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
-        const totalDues = studentList.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
-        const deptsCount = new Set(studentList.map(p => p.department)).size;
+        const onlyStudents = studentList.filter(p => !isTeacherRecord(p));
+        const onlyFaculty = studentList.filter(isTeacherRecord);
+        const totalStudents = onlyStudents.length;
+        const verifiedCount = onlyStudents.filter(p => p.status === 'Verified').length;
+        const financeRecords = studentList.filter(p => !isTeacherRecord(p) || isTeacherPaymentEnabled(p));
+        const totalCollected = financeRecords.reduce((a, p) => a + (getStudentPaymentSummary(p).netPaid || 0), 0);
+        const totalDues = financeRecords.reduce((a, p) => a + (getStudentPaymentSummary(p).balanceDue || 0), 0);
+        const deptsCount = new Set(onlyStudents.map(p => p.department)).size;
+        const facPaidCount = onlyFaculty.filter(isTeacherPaymentEnabled).length;
+        const facExemptCount = onlyFaculty.length - facPaidCount;
 
         const onwardPnrs = pnrList.filter(r => r.journeyType !== 'return');
         const returnPnrs = pnrList.filter(r => r.journeyType === 'return');
@@ -41594,13 +41942,14 @@ Guidelines:
           ['1. Expedition Metadata', 'Destination & Route', targetTrip.destination || tripConfig.destination, 'Confirmed'],
           ['1. Expedition Metadata', 'Travel Dates', formatTripDates(targetTrip.startDate || tripConfig.tripDate, targetTrip.endDate), 'Scheduled'],
           ['2. Student Demographics', 'Total Registered Students', `${totalStudents} Students`, `${verifiedCount} Verified`],
-          ['2. Student Demographics', 'Academic Diversity', `${deptsCount} Academic Departments`, targetTrip.maxStudentsLimit ? `Capacity: ${totalStudents}/${targetTrip.maxStudentsLimit}` : 'Unlimited Cap'],
+          ['2. Student Demographics', 'Academic Diversity (Max Student Limit)', `${deptsCount} Academic Departments`, targetTrip.maxStudentsLimit ? `Student Capacity: ${totalStudents}/${targetTrip.maxStudentsLimit}` : 'Unlimited Student Cap'],
+          ['2B. Teachers & Faculty', 'Registered Faculty / Staff Passes', `${onlyFaculty.length} Teachers (${facExemptCount} Exempt • ${facPaidCount} Fee Added)`, `${onlyFaculty.filter(f => f.boarded).length} Boarded`],
           ['3. Financial Ledger', 'Total Realized Collection', formatINR(totalCollected), 'Bank Verified'],
           ['3. Financial Ledger', 'Outstanding Financial Dues', formatINR(totalDues), totalDues > 0 ? 'Pending Recovery' : 'Settled'],
           ['4A. Railway Logistics (Onward)', 'Onward Train Details', onwardTrainDesc, `${onwardPnrs.length} PNRs Booked`],
           ['4B. Railway Logistics (Return)', 'Return Train Details', returnTrainDesc, `${returnPnrs.length} PNRs Booked`],
-          ['5. Attendance & Safety', 'Departure Boarding Rate', `${studentList.filter(p => p.boarded).length}/${totalStudents}`, 'Live QR Synchronized'],
-          ['5. Attendance & Safety', 'Destination Arrival Rate', `${studentList.filter(p => p.arrived).length}/${totalStudents}`, 'Checkpoint Monitored']
+          ['5. Attendance & Safety', 'Departure Boarding Rate', `${studentList.filter(p => p.boarded).length}/${studentList.length}`, 'Live QR Synchronized'],
+          ['5. Attendance & Safety', 'Destination Arrival Rate', `${studentList.filter(p => p.arrived).length}/${studentList.length}`, 'Checkpoint Monitored']
         ];
 
         return {
@@ -49916,6 +50265,9 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       updateGpsUIState,
       updateNavBadge,
       isTeacherRecord,
+      isTeacherPaymentEnabled,
+      toggleTeacherPaymentFields,
+      removeFacultyPayment,
       setPortalLoginRoleHint,
       renderTeachersSection,
       openAddTeacherModal,
