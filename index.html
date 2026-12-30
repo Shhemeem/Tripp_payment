@@ -4433,6 +4433,12 @@
                 <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
                 <span>Rejected (<span id="pillCountRejected">0</span>)</span>
               </button>
+              <button type="button" id="filterPill-left" onclick="setPaymentListPill('Left')"
+                class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                title="Students who left or were removed from trip">
+                <i data-lucide="user-minus" class="w-3.5 h-3.5"></i>
+                <span>Left (<span id="pillCountLeft">0</span>)</span>
+              </button>
             </div>
 
             <!-- Primary Action: Add Student -->
@@ -4452,6 +4458,7 @@
                 <option value="All">All Verification</option>
                 <option value="Verified">Verified Only</option>
                 <option value="Pending Verification">Pending Verification</option>
+                <option value="Left Trip">Left / Removed from Trip</option>
               </select>
 
               <select id="dashDeptFilter" onchange="renderDashboard()"
@@ -14522,9 +14529,14 @@
             <span>Record Installment</span>
           </button>
           <button type="button" onclick="openRecordRefundModal(window.activeHistoryStudentId)"
-            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1.5 transition">
+            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span>Issue Refund</span>
+          </button>
+          <button type="button" onclick="openLeftTripModal(window.activeHistoryStudentId)"
+            class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="user-minus" class="w-3.5 h-3.5"></i>
+            <span>Left / Remove</span>
           </button>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -14766,8 +14778,18 @@
         <input type="hidden" id="refundStudentId" />
 
         <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 leading-relaxed">
-          Refunds decrease the student's net paid balance and automatically increase their balance due.
+          Refunds decrease the participant's net paid balance and are recorded in the trip payment ledger.
           <p id="refundMaxNotice" class="font-bold mt-1 text-rose-900">Max Refundable: ₹0</p>
+          <div id="refundQuickPresets" class="flex items-center gap-1.5 flex-wrap mt-2">
+            <button type="button" onclick="fillRefundPresetAmount(1)"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-300 text-rose-800 text-[11px] font-bold transition cursor-pointer">
+              Full Paid (<span id="refundFullPresetText">₹0</span>)
+            </button>
+            <button type="button" onclick="fillRefundPresetAmount(0.5)"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-300 text-rose-800 text-[11px] font-bold transition cursor-pointer">
+              50% (<span id="refundHalfPresetText">₹0</span>)
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -14814,6 +14836,167 @@
             class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
             <i data-lucide="check" class="w-4 h-4"></i>
             <span>Record Refund</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: LEFT / REMOVE FROM TRIP (WITH OR WITHOUT REFUND)                   -->
+  <!-- ========================================================================= -->
+  <div id="leftTripModal" onclick="if(event.target===this) closeLeftTripModal()"
+    class="fixed inset-0 z-55 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+            <i data-lucide="user-minus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-extrabold text-base text-slate-900">Left / Remove from Trip</h3>
+            <p id="leftTripStudentLabel" class="text-xs text-slate-500 font-medium">Participant</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeLeftTripModal()"
+          class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleLeftTripSubmit(event)" class="space-y-3.5">
+        <input type="hidden" id="leftTripParticipantId" />
+
+        <!-- Paid & Held Financial Summary Banner -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Gross Paid</span>
+            <span id="leftTripGrossPaidText" class="font-display font-extrabold text-sm text-slate-900">₹0</span>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+            <span class="text-[10px] font-bold text-rose-700 uppercase block">Already Refunded</span>
+            <span id="leftTripAlreadyRefundedText" class="font-display font-extrabold text-sm text-rose-800">₹0</span>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+            <span class="text-[10px] font-bold text-emerald-700 uppercase block">Net Held Now</span>
+            <span id="leftTripNetHeldText" class="font-display font-extrabold text-sm text-emerald-800">₹0</span>
+          </div>
+        </div>
+
+        <!-- Leave Mode Selector: Without Refund vs With Refund -->
+        <div class="space-y-2">
+          <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider">Choose Removal / Refund Option *</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label id="leftTripOptionNoRefundLabel"
+              class="flex items-start gap-2.5 p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer transition hover:border-amber-300">
+              <input type="radio" name="leftTripMode" id="leftTripModeWithoutRefund" value="without_refund"
+                onchange="onLeftTripModeChange()" class="mt-0.5 accent-amber-600 cursor-pointer" />
+              <div class="min-w-0">
+                <span class="block text-xs font-extrabold text-slate-900">Without Refund</span>
+                <span class="block text-[11px] text-slate-500 mt-0.5">Mark Left / Removed &amp; retain paid balance (₹0 refunded)</span>
+              </div>
+            </label>
+
+            <label id="leftTripOptionWithRefundLabel"
+              class="flex items-start gap-2.5 p-3 rounded-2xl border-2 border-rose-300 bg-rose-50/60 cursor-pointer transition hover:border-rose-400">
+              <input type="radio" name="leftTripMode" id="leftTripModeWithRefund" value="with_refund"
+                onchange="onLeftTripModeChange()" class="mt-0.5 accent-rose-600 cursor-pointer" checked />
+              <div class="min-w-0">
+                <span class="block text-xs font-extrabold text-rose-900">With Refund (Enter Amount)</span>
+                <span id="leftTripWithRefundHint" class="block text-[11px] text-rose-700 mt-0.5">Issue custom or full refund up to ₹0</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Refund Amount & Mode Fields (Shown when With Refund is selected) -->
+        <div id="leftTripRefundFields" class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-rose-900">Enter Refund Amount (₹)</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="fillLeftTripRefundPreset(1)"
+                class="px-2 py-0.5 rounded-lg bg-white hover:bg-rose-100 border border-rose-300 text-rose-800 text-[10px] font-bold cursor-pointer">
+                Full (<span id="leftTripFullPresetText">₹0</span>)
+              </button>
+              <button type="button" onclick="fillLeftTripRefundPreset(0.5)"
+                class="px-2 py-0.5 rounded-lg bg-white hover:bg-rose-100 border border-rose-300 text-rose-800 text-[10px] font-bold cursor-pointer">
+                50% (<span id="leftTripHalfPresetText">₹0</span>)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Refund Amount (₹) *</label>
+              <input type="number" id="leftTripRefundAmount" min="1" inputmode="numeric" placeholder="Enter amount"
+                oninput="updateLeftTripImpactPreview()"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-rose-300 focus:border-rose-500 focus:outline-none text-sm font-extrabold text-rose-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Refund Mode</label>
+              <select id="leftTripRefundMode"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-rose-500 focus:outline-none text-xs font-semibold text-slate-800">
+                <option value="UPI" selected>UPI Transfer</option>
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer / NEFT</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Refund UTR / Reference (Optional)</label>
+            <input type="text" id="leftTripRefundUtr" placeholder="e.g. UPI Ref / Bank UTR / Receipt #"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-rose-500 focus:outline-none text-xs font-mono font-bold text-slate-800 uppercase" />
+          </div>
+        </div>
+
+        <!-- Live Impact Preview -->
+        <div id="leftTripImpactBox" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+          <div class="flex items-center justify-between font-bold">
+            <span>After Removal — Refund Given:</span>
+            <span id="leftTripPreviewRefund" class="text-rose-700 font-extrabold">₹0</span>
+          </div>
+          <div class="flex items-center justify-between font-bold">
+            <span>Retained by Trip Fund (Net Paid):</span>
+            <span id="leftTripPreviewRetained" class="text-emerald-800 font-extrabold">₹0</span>
+          </div>
+          <p class="text-[11px] text-amber-800 pt-0.5">Balance Due becomes ₹0, seat limit frees up, and My Pass access is disabled.</p>
+        </div>
+
+        <!-- Reason & Remarks -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Reason for Leaving / Removal</label>
+            <select id="leftTripReason"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-xs font-semibold text-slate-800">
+              <option value="Personal / Family Reason" selected>Personal / Family Reason</option>
+              <option value="Schedule / Exam Conflict">Schedule / Exam Conflict</option>
+              <option value="Medical / Health Issue">Medical / Health Issue</option>
+              <option value="Administrative / Disciplinary Removal">Administrative / Disciplinary Removal</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Notes / Remarks (Optional)</label>
+            <input type="text" id="leftTripNotes" placeholder="Optional details..."
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-xs text-slate-800" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs font-semibold text-slate-700">
+          <input type="checkbox" id="leftTripReleaseAllocations" checked class="accent-indigo-600 w-4 h-4 rounded cursor-pointer" />
+          <span>Also release assigned Train Seat &amp; Hotel Room allocations</span>
+        </label>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeLeftTripModal()"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="btnSubmitLeftTrip"
+            class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white font-extrabold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="user-minus" class="w-4 h-4"></i>
+            <span>Confirm Left / Remove</span>
           </button>
         </div>
       </form>
@@ -16045,6 +16228,14 @@
       return Number(r.amountPaid) > 0 || Number(r.teacherCustomFee) > 0;
     }
 
+    function isLeftTripRecord(p) {
+      return Boolean(p && (p.leftTrip === true || p.status === 'Left Trip'));
+    }
+
+    function isInactiveParticipant(p) {
+      return Boolean(p && (p.status === 'Rejected' || isLeftTripRecord(p)));
+    }
+
     // Comprehensive Payment Summary Calculator (Feature 33, 34, 39)
     function getStudentPaymentSummary(p) {
       if (isTeacherRecord(p) && !isTeacherPaymentEnabled(p)) {
@@ -16118,13 +16309,14 @@
       }
 
       const refunds = Array.isArray(p.refunds) ? [...p.refunds] : [];
+      const isLeft = isLeftTripRecord(p);
       const isRecordRejected = p.status === 'Rejected';
       const validInstallments = isRecordRejected ? [] : installments.filter(i => i.status !== 'Rejected');
       const grossPaid = validInstallments.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
       const totalRefunded = refunds.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
       const netPaid = Math.max(0, grossPaid - totalRefunded);
-      const balanceDue = isRecordRejected ? 0 : Math.max(0, totalFee - netPaid);
-      const isOverpaid = netPaid > totalFee;
+      const balanceDue = (isRecordRejected || isLeft) ? 0 : Math.max(0, totalFee - netPaid);
+      const isOverpaid = !isLeft && netPaid > totalFee;
       const overpaidAmount = isOverpaid ? (netPaid - totalFee) : 0;
 
       return {
@@ -16137,7 +16329,8 @@
         refunds,
         isOverpaid,
         overpaidAmount,
-        isFullyPaid: !isRecordRejected && balanceDue === 0 && netPaid > 0
+        leftTrip: isLeft,
+        isFullyPaid: !isRecordRejected && !isLeft && balanceDue === 0 && netPaid > 0
       };
     }
 
@@ -16473,7 +16666,7 @@
       if (window._pendingParticipantPhone && !loggedInParticipant) {
         const restoredPhone = window._pendingParticipantPhone;
         const match = payments.find(p => normalizePhone(p.phone) === restoredPhone);
-        if (match && match.status === 'Verified' && match.accessStatus !== 'Disabled') {
+        if (match && match.status === 'Verified' && !isLeftTripRecord(match) && match.accessStatus !== 'Disabled' && match.accessStatus !== 'Deactivated') {
           loggedInParticipant = match;
           window._pendingParticipantPhone = null;
           updateParticipantDashboardUI();
@@ -17031,11 +17224,11 @@
         maxLimit = Number(activeTrip.maxStudentsLimit) || 0;
       }
 
-      // Enrolled student count for active trip (Max student limit applies strictly to students, not teachers/faculty)
+      // Enrolled student count for active trip (Max student limit applies strictly to active students, excluding teachers & left participants)
       const tripPayments = (Array.isArray(payments) && payments.length > 0)
         ? payments
         : (Array.isArray(rawPaymentsList) ? rawPaymentsList.filter(p => (p.tripId || 'default') === currentTripId) : []);
-      const currentCount = tripPayments.filter(p => !isTeacherRecord(p)).length;
+      const currentCount = tripPayments.filter(p => !isTeacherRecord(p) && !isLeftTripRecord(p)).length;
 
       const capNumbers = document.getElementById('userTripCapacityNumbers');
       const capProgress = document.getElementById('userTripCapacityProgressBar');
@@ -17500,7 +17693,8 @@
       const paid = showTeacherFinance ? ((sum.netPaid !== undefined && sum.netPaid !== null) ? sum.netPaid : (Number(student.amountPaid) || 0)) : 0;
       const due = showTeacherFinance ? ((sum.balanceDue !== undefined && sum.balanceDue !== null) ? sum.balanceDue : Math.max(0, totalFee - paid)) : 0;
       const isVer = student.status === 'Verified';
-      const isDeactivated = student.accessStatus === 'Deactivated' || student.accessStatus === 'Suspended';
+      const isLeft = isLeftTripRecord(student);
+      const isDeactivated = !isLeft && (student.accessStatus === 'Deactivated' || student.accessStatus === 'Suspended' || student.accessStatus === 'Disabled');
       const stTripId = getStudentTripId(student);
 
       applyLogoAcrossApp();
@@ -17526,11 +17720,14 @@
       // Feature 73: Deactivated Pass Visuals & Warning
       const deactBanner = document.getElementById('bpDeactivatedBanner');
       if (deactBanner) {
-        deactBanner.style.display = isDeactivated ? 'flex' : 'none';
+        deactBanner.style.display = (isDeactivated || isLeft) ? 'flex' : 'none';
       }
 
       const stampEl = document.getElementById('bpStatusStamp');
-      if (isDeactivated) {
+      if (isLeft) {
+        stampEl.className = 'mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-600/35 text-slate-200 border border-slate-400/50';
+        stampEl.textContent = sum.totalRefunded > 0 ? `🚪 LEFT TRIP (REFUNDED ${formatINR(sum.totalRefunded)})` : '🚪 LEFT TRIP (NO REFUND)';
+      } else if (isDeactivated) {
         stampEl.className = 'mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-200 border border-rose-400/40';
         stampEl.textContent = '⛔ DEACTIVATED PASS';
       } else if (isTeacher) {
@@ -18737,6 +18934,7 @@
       const sessionView = window.activeAttendanceSessionView || 'boarding';
 
       return payments.filter(p => {
+        if (isLeftTripRecord(p)) return false;
         // Coach filter (Feature 80)
         const pCoach = (p.trainAllocation && p.trainAllocation.coach) ? String(p.trainAllocation.coach).trim() : 'Unassigned';
         if (coachF !== 'all' && pCoach !== coachF) return false;
@@ -18767,9 +18965,10 @@
 
     // Feature 80, 81, 84: Main Attendance Dashboard & Roster Table
     function renderCheckinRoster() {
-      const totalStudents = payments.length;
-      const boardedCount = payments.filter(p => p.boarded).length;
-      const arrivedCount = payments.filter(p => p.arrived).length;
+      const activeRoster = payments.filter(p => !isLeftTripRecord(p));
+      const totalStudents = activeRoster.length;
+      const boardedCount = activeRoster.filter(p => p.boarded).length;
+      const arrivedCount = activeRoster.filter(p => p.arrived).length;
 
       const activeView = window.activeAttendanceSessionView || 'boarding';
       const currentPresentCount = (activeView === 'arrival') ? arrivedCount : boardedCount;
@@ -18812,7 +19011,7 @@
       if (coachSelect) {
         const currentSelectedCoach = coachSelect.value || 'all';
         const coachesMap = {};
-        payments.forEach(p => {
+        activeRoster.forEach(p => {
           const c = (p.trainAllocation && p.trainAllocation.coach) ? String(p.trainAllocation.coach).trim() : 'Unassigned';
           if (!coachesMap[c]) coachesMap[c] = { total: 0, boarded: 0, arrived: 0 };
           coachesMap[c].total++;
@@ -18836,10 +19035,10 @@
       const absentBadge = document.getElementById('absenteeCountBadge');
       const absentPillsList = document.getElementById('absenteePillsList');
 
-      const absentStudents = payments.filter(p => (activeView === 'arrival') ? !p.arrived : !p.boarded);
+      const absentStudents = activeRoster.filter(p => (activeView === 'arrival') ? !p.arrived : !p.boarded);
 
       if (absentBox && absentBadge && absentPillsList) {
-        if (absentStudents.length > 0 && payments.length > 0) {
+        if (absentStudents.length > 0 && activeRoster.length > 0) {
           absentBox.classList.remove('hidden');
           absentBadge.textContent = `${absentStudents.length} Absent for ${activeView === 'arrival' ? 'Arrival' : 'Boarding'}`;
           absentPillsList.innerHTML = absentStudents.slice(0, 15).map(s => {
@@ -20714,12 +20913,18 @@
         return;
       }
 
+      if (isLeftTripRecord(match)) {
+        showToast('This registration was marked as Left / Removed from Trip.', 'error');
+        logSecurityEvent('LOGIN_BLOCKED', cleanPhone, 'Left-trip participant attempted login');
+        return;
+      }
+
       if (match.status !== 'Verified') {
         showToast('Your registration is still pending Admin verification. Contact your trip coordinator.', 'error');
         return;
       }
 
-      if (match.accessStatus === 'Disabled') {
+      if (match.accessStatus === 'Disabled' || match.accessStatus === 'Deactivated') {
         showToast('This access code has been temporarily disabled by Administrator.', 'error');
         logSecurityEvent('LOGIN_BLOCKED', cleanPhone, 'Attempt to login with disabled code');
         return;
@@ -22043,7 +22248,7 @@
 
     function setPaymentListPill(pill) {
       activePillFilter = pill;
-      ['all', 'pending', 'full', 'dues', 'rejected'].forEach(p => {
+      ['all', 'pending', 'full', 'dues', 'rejected', 'left'].forEach(p => {
         const btn = document.getElementById(`filterPill-${p}`);
         if (!btn) return;
         if (p === pill.toLowerCase()) {
@@ -22077,7 +22282,7 @@
 
     function renderKPIs() {
       const studentsOnly = payments.filter(p => !isTeacherRecord(p));
-      const activeList = studentsOnly.filter(p => p.status !== 'Rejected');
+      const activeList = studentsOnly.filter(p => !isInactiveParticipant(p));
       const activeFinanceList = payments.filter(p => p.status !== 'Rejected' && (!isTeacherRecord(p) || isTeacherPaymentEnabled(p)));
       const totalCollected = activeFinanceList.reduce((acc, p) => {
         const sum = getStudentPaymentSummary(p);
@@ -22098,6 +22303,7 @@
       const fullCount = activeList.filter(p => getBalanceDue(p) === 0).length;
       const pendingVerifCount = studentsOnly.filter(p => p.status === 'Pending Verification').length;
       const rejectedCount = studentsOnly.filter(p => p.status === 'Rejected').length;
+      const leftCount = studentsOnly.filter(isLeftTripRecord).length;
 
       document.getElementById('statTotalCollected').textContent = formatINR(totalCollected);
       document.getElementById('statVerifiedAmount').textContent = `Verified: ${formatINR(verifiedAmount)}`;
@@ -22112,6 +22318,7 @@
       document.getElementById('pillCountFull').textContent = fullCount;
       if (document.getElementById('pillCountDues')) document.getElementById('pillCountDues').textContent = duesCount;
       if (document.getElementById('pillCountRejected')) document.getElementById('pillCountRejected').textContent = rejectedCount;
+      if (document.getElementById('pillCountLeft')) document.getElementById('pillCountLeft').textContent = leftCount;
 
       const compList = studentsOnly.map(p => getStudentProfileCompletion(p));
       const avgComp = compList.length > 0
@@ -22665,19 +22872,24 @@
       if (tbody) {
         tbody.innerHTML = filtered.map((t, idx) => {
           const isDisabled = t.accessStatus === 'Disabled';
+          const isLeft = isLeftTripRecord(t);
           const payEnabled = isTeacherPaymentEnabled(t);
           const paySum = payEnabled ? getStudentPaymentSummary(t) : null;
           const avatarHtml = getStudentAvatarHtml(t.studentName, t.department, 38, t.photoUrl || '');
           const seatTxt = t.trainAllocation?.pnrNumber ? `${t.trainAllocation.coach || ''}-${t.trainAllocation.seatNumber || ''}` : 'No train seat';
           const roomTxt = t.hotelRoomAllocation?.roomNumber ? `Room ${t.hotelRoomAllocation.roomNumber}` : 'No room';
           const payBadgeHtml = payEnabled
-            ? `<div class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg inline-block mt-1">Fee: ${formatINR(paySum.totalFee)} • Paid: <span class="text-emerald-700">${formatINR(paySum.netPaid)}</span>${paySum.balanceDue > 0 ? ` • Due: <span class="text-rose-700">${formatINR(paySum.balanceDue)}</span>` : ' ✓'}</div>`
+            ? `<div class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg inline-block mt-1">Fee: ${formatINR(paySum.totalFee)} • Paid: <span class="text-emerald-700">${formatINR(paySum.netPaid)}</span>${paySum.totalRefunded > 0 ? ` • <span class="text-rose-700">Ref: ${formatINR(paySum.totalRefunded)}</span>` : ''}${paySum.balanceDue > 0 ? ` • Due: <span class="text-rose-700">${formatINR(paySum.balanceDue)}</span>` : (isLeft ? ' • Left' : ' ✓')}</div>`
             : `<div class="text-[10px] text-emerald-700 font-bold mt-0.5">₹0 Fee Exempt</div>`;
           const payControlBtn = payEnabled
             ? `<button type="button" onclick="openStudentPaymentHistoryModal('${t.id}')" title="View / Add Faculty Installment"
                 class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 transition cursor-pointer">
                 <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i>
               </button>
+              ${paySum.netPaid > 0 ? `<button type="button" onclick="openRecordRefundModal('${t.id}')" title="Issue Refund to Faculty"
+                class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              </button>` : ''}
               <button type="button" onclick="removeFacultyPayment('${t.id}')" title="Remove All Financial Details (Make ₹0 Fee Exempt)"
                 class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer">
                 <i data-lucide="banknote-x" class="w-3.5 h-3.5"></i>
@@ -22686,8 +22898,17 @@
                 class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold transition cursor-pointer">
                 + Pay
               </button>`;
+          const leftTripBtn = isLeft
+            ? `<button type="button" onclick="restoreLeftTripParticipant('${t.id}')" title="Restore Faculty to Trip"
+                class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-extrabold transition cursor-pointer">
+                Restore
+              </button>`
+            : `<button type="button" onclick="openLeftTripModal('${t.id}')" title="Mark Left / Remove from Trip (With or Without Refund)"
+                class="p-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 transition cursor-pointer">
+                <i data-lucide="user-minus" class="w-3.5 h-3.5"></i>
+              </button>`;
           return `
-            <tr class="hover:bg-purple-50/30 transition">
+            <tr class="hover:bg-purple-50/30 transition ${isLeft ? 'bg-slate-100/75 opacity-85' : ''}">
               <td class="py-3 px-3.5 text-xs font-mono font-bold text-slate-400">${idx + 1}</td>
               <td class="py-3 px-4">
                 <div class="flex items-center gap-2.5">
@@ -22721,6 +22942,7 @@
               </td>
               <td class="py-3 px-4 text-xs">
                 <div class="flex flex-wrap items-center gap-1">
+                  ${isLeft ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-800 border border-slate-300">🚪 Left Trip</span>` : ''}
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isDisabled ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
                     ${isDisabled ? 'Disabled' : 'Active Pass'}
                   </span>
@@ -22733,6 +22955,7 @@
               <td class="py-3 px-4 text-right">
                 <div class="inline-flex items-center gap-1 flex-wrap justify-end">
                   ${payControlBtn}
+                  ${leftTripBtn}
                   <button type="button" onclick="shareTeacherPassWhatsApp('${t.id}')" title="Send Login Code via WhatsApp"
                     class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition cursor-pointer">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
@@ -22753,7 +22976,7 @@
                     class="p-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 transition cursor-pointer">
                     <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                   </button>
-                  <button type="button" onclick="openDeleteDialog('${t.id}')" title="Delete Teacher Pass"
+                  <button type="button" onclick="openDeleteDialog('payment', '${t.id}', '${escapeHtml(t.studentName)}')" title="Delete Teacher Pass"
                     class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
@@ -22767,11 +22990,12 @@
       if (mob) {
         mob.innerHTML = filtered.map(t => {
           const isDisabled = t.accessStatus === 'Disabled';
+          const isLeft = isLeftTripRecord(t);
           const payEnabled = isTeacherPaymentEnabled(t);
           const paySum = payEnabled ? getStudentPaymentSummary(t) : null;
           const avatarHtml = getStudentAvatarHtml(t.studentName, t.department, 42, t.photoUrl || '');
           return `
-            <div class="p-4 rounded-2xl bg-white border border-purple-200/80 shadow-2xs space-y-3">
+            <div class="p-4 rounded-2xl bg-white border border-purple-200/80 shadow-2xs space-y-3 ${isLeft ? 'bg-slate-100/80 opacity-85' : ''}">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   ${avatarHtml}
@@ -22781,8 +23005,8 @@
                     <p class="text-[11px] font-mono text-slate-500">${escapeHtml(t.phone || '-')}</p>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${isDisabled ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
-                  ${isDisabled ? 'Disabled' : 'Active'}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${isLeft ? 'bg-slate-200 text-slate-800' : (isDisabled ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800')}">
+                  ${isLeft ? '🚪 Left Trip' : (isDisabled ? 'Disabled' : 'Active')}
                 </span>
               </div>
               <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 text-xs border border-slate-200/80">
@@ -22791,20 +23015,24 @@
                   <span class="font-mono font-extrabold text-indigo-700 tracking-widest">${escapeHtml(t.accessCode || 'N/A')}</span>
                 </div>
                 ${payEnabled
-                  ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Paid ${formatINR(paySum.netPaid)} / ${formatINR(paySum.totalFee)}</span>`
+                  ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Paid ${formatINR(paySum.netPaid)} / ${formatINR(paySum.totalFee)}${paySum.totalRefunded > 0 ? ` • Ref ${formatINR(paySum.totalRefunded)}` : ''}</span>`
                   : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">₹0 Fee Exempt</span>`}
               </div>
               <div class="admin-scroll-controls flex items-center gap-1.5 pt-1">
                 <button type="button" onclick="openEditTeacherModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-purple-600 text-white text-[11px] font-bold cursor-pointer">Edit</button>
                 ${payEnabled
                   ? `<button type="button" onclick="openStudentPaymentHistoryModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold cursor-pointer">Payment</button>
+                     ${paySum.netPaid > 0 ? `<button type="button" onclick="openRecordRefundModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold cursor-pointer">Refund</button>` : ''}
                      <button type="button" onclick="removeFacultyPayment('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold cursor-pointer">Remove Pay</button>`
                   : `<button type="button" onclick="openEditTeacherModal('${t.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold cursor-pointer">+ Add Payment</button>`}
+                ${isLeft
+                  ? `<button type="button" onclick="restoreLeftTripParticipant('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold cursor-pointer">Restore</button>`
+                  : `<button type="button" onclick="openLeftTripModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold cursor-pointer">Left Trip</button>`}
                 <button type="button" onclick="shareTeacherPassWhatsApp('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer">WhatsApp</button>
                 <button type="button" onclick="openBoardingPassByStudentId('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold cursor-pointer">Pass</button>
                 <button type="button" onclick="togglePassActivation('${t.id}')" class="px-2.5 py-1.5 rounded-lg ${isDisabled ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-[11px] font-bold cursor-pointer">${isDisabled ? 'Enable' : 'Disable'}</button>
                 <button type="button" onclick="regenerateTeacherAccessCode('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">New Code</button>
-                <button type="button" onclick="openDeleteDialog('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">Delete</button>
+                <button type="button" onclick="openDeleteDialog('payment', '${t.id}', '${escapeHtml(t.studentName)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">Delete</button>
               </div>
             </div>
           `;
@@ -22894,13 +23122,15 @@
         const isVer = p.status === 'Verified';
         const isPendingVer = p.status === 'Pending Verification';
         const isRejected = p.status === 'Rejected';
+        const isLeft = isLeftTripRecord(p);
 
         const matchPill =
           activePillFilter === 'All' ||
-          (activePillFilter === 'Pending' && isPendingVer) ||
-          (activePillFilter === 'Full' && bal === 0) ||
-          (activePillFilter === 'Dues' && bal > 0) ||
-          (activePillFilter === 'Rejected' && isRejected);
+          (activePillFilter === 'Pending' && isPendingVer && !isLeft) ||
+          (activePillFilter === 'Full' && !isRejected && !isLeft && bal === 0) ||
+          (activePillFilter === 'Dues' && !isRejected && !isLeft && bal > 0) ||
+          (activePillFilter === 'Rejected' && isRejected) ||
+          (activePillFilter === 'Left' && isLeft);
 
         const matchStatus = statusF === 'All' || p.status === statusF;
         const matchDept = deptF === 'All' || p.department === deptF;
@@ -23001,6 +23231,7 @@
       const bal = summary.balanceDue;
       const isVer = s.status === 'Verified' || s.status === 'Approved';
       const isRej = s.status === 'Rejected';
+      const isLeft = isLeftTripRecord(s);
       const isBoarded = Boolean(s.boarded);
       const utrDup = s.utr ? checkDuplicateUtr(s.utr, s.id) : null;
       const studentRoom = (Array.isArray(rawRoomsList) ? rawRoomsList : []).find(r => (r.assignedStudents || []).some(st => (st.id || st) === s.id));
@@ -23008,7 +23239,7 @@
       const comp = getStudentProfileCompletion(s);
 
       return `
-        <tr class="hover:bg-indigo-50/40 transition group align-middle ${isRej ? 'bg-rose-50/30' : ''}">
+        <tr class="hover:bg-indigo-50/40 transition group align-middle ${isLeft ? 'bg-slate-100/80 opacity-85' : (isRej ? 'bg-rose-50/30' : '')}">
           <td class="py-3.5 px-3.5 font-mono text-xs text-slate-400 font-bold text-center">${idx + 1}</td>
 
           <!-- Col 2: Student Identity (Clickable to open full Details Popup) -->
@@ -23078,8 +23309,8 @@
             <div class="space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-display font-extrabold text-sm text-emerald-700">${formatINR(summary.netPaid)}</span>
-                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${bal > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : (summary.isOverpaid ? 'bg-purple-100 text-purple-800 border border-purple-200' : (summary.netPaid > 0 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200'))}">
-                  ${bal > 0 ? `Due: ${formatINR(bal)}` : (summary.isOverpaid ? `+${formatINR(summary.overpaidAmount)}` : (summary.netPaid > 0 ? 'Full Paid' : 'Unpaid'))}
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${isLeft ? 'bg-slate-200 text-slate-800 border border-slate-300' : (bal > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : (summary.isOverpaid ? 'bg-purple-100 text-purple-800 border border-purple-200' : (summary.netPaid > 0 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200')))}">
+                  ${isLeft ? (summary.totalRefunded > 0 ? `Left • Ref ${formatINR(summary.totalRefunded)}` : 'Left • No Refund') : (bal > 0 ? `Due: ${formatINR(bal)}` : (summary.isOverpaid ? `+${formatINR(summary.overpaidAmount)}` : (summary.netPaid > 0 ? 'Full Paid' : 'Unpaid')))}
                 </span>
               </div>
               <div class="text-[10px] text-slate-500 flex items-center gap-1 flex-wrap">
@@ -23101,9 +23332,9 @@
           <td class="py-3.5 px-4">
             <div class="space-y-1">
               <div class="flex items-center gap-1 flex-wrap">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${isVer ? 'bg-emerald-100 text-emerald-800' : (isRej ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')}">
-                  <i data-lucide="${isVer ? 'check' : (isRej ? 'x-circle' : 'clock')}" class="w-3 h-3"></i>
-                  <span>${escapeHtml(s.status || 'Pending')}</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${isLeft ? 'bg-slate-200 text-slate-800 border border-slate-300' : (isVer ? 'bg-emerald-100 text-emerald-800' : (isRej ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'))}">
+                  <i data-lucide="${isLeft ? 'user-minus' : (isVer ? 'check' : (isRej ? 'x-circle' : 'clock'))}" class="w-3 h-3"></i>
+                  <span>${isLeft ? 'Left Trip' : escapeHtml(s.status || 'Pending')}</span>
                 </span>
                 ${isBoarded ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800">Boarded ✅</span>` : ''}
               </div>
@@ -23113,6 +23344,7 @@
                 ${studentRoom ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200" title="Assigned Hotel Room">Rm ${escapeHtml(studentRoom.roomNumber || '-')}</span>` : ''}
               </div>
               ${s.rejectionReason ? `<p class="text-[10px] text-rose-600 font-medium truncate max-w-[160px]" title="${escapeHtml(s.rejectionReason)}">Reason: ${escapeHtml(s.rejectionReason)}</p>` : ''}
+              ${isLeft && s.leftReason ? `<p class="text-[10px] text-slate-600 font-medium truncate max-w-[160px]" title="${escapeHtml(s.leftReason)}">Left: ${escapeHtml(s.leftReason)}</p>` : ''}
             </div>
           </td>
 
@@ -23138,9 +23370,14 @@
                 </button>
               </div>
 
-              <!-- Row 2: Verification & Utilities -->
-              <div class="inline-flex items-center gap-1">
-                ${!isVer ? `
+              <!-- Row 2: Verification, Refund, Left Trip & Utilities -->
+              <div class="inline-flex items-center gap-1 flex-wrap justify-end">
+                ${isLeft ? `
+                  <button type="button" onclick="restoreLeftTripParticipant('${s.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="Restore student back into active trip">
+                    <i data-lucide="rotate-cw" class="w-3 h-3"></i>
+                    <span>Restore</span>
+                  </button>
+                ` : (!isVer ? `
                   <button type="button" onclick="approveStudentPayment('${s.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="Approve Payment">
                     <i data-lucide="check" class="w-3 h-3"></i>
                     <span>Approve</span>
@@ -23155,7 +23392,19 @@
                   <button type="button" onclick="toggleVerifyStudent('${s.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition cursor-pointer" title="Mark as Pending">
                     Unverify
                   </button>
-                `}
+                `)}
+                ${summary.netPaid > 0 ? `
+                  <button type="button" onclick="openRecordRefundModal('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="Issue Payment Refund">
+                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                    <span>Refund</span>
+                  </button>
+                ` : ''}
+                ${!isLeft ? `
+                  <button type="button" onclick="openLeftTripModal('${s.id}')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="Left / Remove from Trip (With or Without Refund)">
+                    <i data-lucide="user-minus" class="w-3 h-3"></i>
+                    <span>Left</span>
+                  </button>
+                ` : ''}
                 <button type="button" onclick="downloadPaymentDetailsPDF('${s.id}')" class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition cursor-pointer" title="Download Receipt PDF">
                   <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
                 </button>
@@ -23185,6 +23434,7 @@
       const bal = summary.balanceDue;
       const isVer = s.status === 'Verified' || s.status === 'Approved';
       const isRej = s.status === 'Rejected';
+      const isLeft = isLeftTripRecord(s);
       const isBoarded = Boolean(s.boarded);
       const utrDup = s.utr ? checkDuplicateUtr(s.utr, s.id) : null;
       const studentRoom = (Array.isArray(rawRoomsList) ? rawRoomsList : []).find(r => (r.assignedStudents || []).some(st => (st.id || st) === s.id));
@@ -23192,7 +23442,7 @@
       const comp = getStudentProfileCompletion(s);
 
       return `
-        <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden transition hover:shadow-md ${isRej ? 'border-rose-300 bg-rose-50/20' : ''}">
+        <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden transition hover:shadow-md ${isLeft ? 'border-slate-300 bg-slate-100/75 opacity-85' : (isRej ? 'border-rose-300 bg-rose-50/20' : '')}">
           <!-- Card Header: Avatar, Name, Status & Net Paid -->
           <div class="flex items-start justify-between px-4 pt-4 pb-3 border-b border-slate-100">
             <div class="flex items-start gap-3 min-w-0 flex-1">
@@ -23201,8 +23451,8 @@
               </button>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${isVer ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (isRej ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200')}">
-                    ${isVer ? '✅ Verified' : (isRej ? '❌ Rejected' : '⏳ Pending')}
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${isLeft ? 'bg-slate-200 text-slate-800 border-slate-300' : (isVer ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (isRej ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'))}">
+                    ${isLeft ? '🚪 Left Trip' : (isVer ? '✅ Verified' : (isRej ? '❌ Rejected' : '⏳ Pending'))}
                   </span>
                   <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${comp.badgeClass}">${comp.pct}% Profile</span>
                   ${isBoarded ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">🚌 Boarded</span>` : ''}
@@ -23219,7 +23469,7 @@
             </div>
             <div class="text-right ml-3 shrink-0">
               <p class="font-display font-extrabold text-lg text-emerald-600 leading-tight">${formatINR(summary.netPaid)}</p>
-              <p class="text-[10px] font-bold ${bal > 0 ? 'text-amber-600' : 'text-emerald-500'}">${bal > 0 ? `Due ${formatINR(bal)}` : (summary.isOverpaid ? `Overpaid: +${formatINR(summary.overpaidAmount)}` : 'Fully Paid')}</p>
+              <p class="text-[10px] font-bold ${isLeft ? 'text-slate-600' : (bal > 0 ? 'text-amber-600' : 'text-emerald-500')}">${isLeft ? (summary.totalRefunded > 0 ? `Left • Ref ${formatINR(summary.totalRefunded)}` : 'Left • No Refund') : (bal > 0 ? `Due ${formatINR(bal)}` : (summary.isOverpaid ? `Overpaid: +${formatINR(summary.overpaidAmount)}` : 'Fully Paid'))}</p>
               ${summary.totalRefunded > 0 ? `<p class="text-[9px] font-bold text-rose-600">Ref: -${formatINR(summary.totalRefunded)}</p>` : ''}
             </div>
           </div>
@@ -23323,7 +23573,12 @@
                 <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
                 <span>Ledger</span>
               </button>
-              ${!isVer ? `
+              ${isLeft ? `
+                <button type="button" onclick="restoreLeftTripParticipant('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 text-xs font-bold flex items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                  <span>Restore</span>
+                </button>
+              ` : (!isVer ? `
                 <button type="button" onclick="approveStudentPayment('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 text-xs font-bold flex items-center gap-1 transition cursor-pointer">
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                   <span>Approve</span>
@@ -23338,7 +23593,19 @@
                 <button type="button" onclick="toggleVerifyStudent('${s.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-200 text-slate-600 hover:bg-slate-300 cursor-pointer">
                   Unverify
                 </button>
-              `}
+              `)}
+              ${summary.netPaid > 0 ? `
+                <button type="button" onclick="openRecordRefundModal('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>Refund</span>
+                </button>
+              ` : ''}
+              ${!isLeft ? `
+                <button type="button" onclick="openLeftTripModal('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="user-minus" class="w-3.5 h-3.5"></i>
+                  <span>Left</span>
+                </button>
+              ` : ''}
               ${bal > 0 ? `
                 <button type="button" onclick="sendSingleBalanceReminderWhatsApp('${s.id}')" class="p-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 transition cursor-pointer" title="Send WhatsApp Reminder">
                   <i data-lucide="bell" class="w-3.5 h-3.5"></i>
@@ -23373,24 +23640,26 @@
       if (activeStudentSeparationMode === 'status') {
         const full = filtered.filter(s => {
           const sum = getStudentPaymentSummary(s);
-          return sum.balanceDue === 0 && s.status !== 'Rejected' && sum.netPaid > 0;
+          return !isLeftTripRecord(s) && sum.balanceDue === 0 && s.status !== 'Rejected' && sum.netPaid > 0;
         });
         const dues = filtered.filter(s => {
           const sum = getStudentPaymentSummary(s);
-          return sum.balanceDue > 0 && sum.netPaid > 0 && s.status !== 'Rejected';
+          return !isLeftTripRecord(s) && sum.balanceDue > 0 && sum.netPaid > 0 && s.status !== 'Rejected';
         });
-        const pending = filtered.filter(s => s.status === 'Pending Verification');
+        const pending = filtered.filter(s => !isLeftTripRecord(s) && s.status === 'Pending Verification');
         const unpaid = filtered.filter(s => {
           const sum = getStudentPaymentSummary(s);
-          return sum.netPaid === 0 && s.status !== 'Rejected' && s.status !== 'Pending Verification';
+          return !isLeftTripRecord(s) && sum.netPaid === 0 && s.status !== 'Rejected' && s.status !== 'Pending Verification';
         });
-        const rejected = filtered.filter(s => s.status === 'Rejected' || s.accessStatus === 'Deactivated');
+        const left = filtered.filter(s => isLeftTripRecord(s));
+        const rejected = filtered.filter(s => !isLeftTripRecord(s) && (s.status === 'Rejected' || s.accessStatus === 'Deactivated'));
 
         groups = [
           { key: 'full', title: '🟢 Fully Paid Students', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300', students: full },
           { key: 'dues', title: '🟡 Advance / Balance Due Students', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300', students: dues },
           { key: 'pending', title: '⏳ Pending Verification Records', badgeClass: 'bg-sky-100 text-sky-800 border-sky-300', students: pending },
           { key: 'unpaid', title: '⚪ Zero Paid / Registered Only', badgeClass: 'bg-slate-100 text-slate-800 border-slate-300', students: unpaid },
+          { key: 'left', title: '🚪 Left / Removed from Trip', badgeClass: 'bg-slate-200 text-slate-800 border-slate-400', students: left },
           { key: 'rejected', title: '🔴 Rejected / Suspended Records', badgeClass: 'bg-rose-100 text-rose-800 border-rose-300', students: rejected }
         ].filter(g => g.students.length > 0);
       } else if (activeStudentSeparationMode === 'dept') {
@@ -24218,15 +24487,31 @@ Thank you.`;
 
     // Record Refund Modal (Feature 39 & 45)
     function openRecordRefundModal(studentId) {
-      const p = payments.find(x => x.id === studentId);
+      const p = payments.find(x => x.id === studentId) || rawPaymentsList.find(x => x.id === studentId);
       if (!p) return;
 
       const summary = getStudentPaymentSummary(p);
       document.getElementById('refundStudentId').value = studentId;
-      document.getElementById('refundStudentLabel').textContent = `${p.studentName} (${p.department}) • Net Paid: ${formatINR(summary.netPaid)}`;
-      document.getElementById('refundMaxNotice').textContent = `Max Refundable: ${formatINR(summary.netPaid)}`;
-      document.getElementById('refundAmount').value = '';
-      document.getElementById('refundAmount').max = summary.netPaid;
+      document.getElementById('refundStudentLabel').textContent = `${p.studentName} (${p.department || 'Participant'}) • Net Paid: ${formatINR(summary.netPaid)}`;
+      document.getElementById('refundMaxNotice').textContent = summary.netPaid > 0
+        ? `Max Refundable: ${formatINR(summary.netPaid)} (Gross Paid: ${formatINR(summary.grossPaid)} • Refunded: ${formatINR(summary.totalRefunded)})`
+        : 'No refundable balance remaining (₹0 net paid).';
+      const fullPresetEl = document.getElementById('refundFullPresetText');
+      const halfPresetEl = document.getElementById('refundHalfPresetText');
+      if (fullPresetEl) fullPresetEl.textContent = formatINR(summary.netPaid);
+      if (halfPresetEl) halfPresetEl.textContent = formatINR(Math.round(summary.netPaid / 2));
+      const presetsBox = document.getElementById('refundQuickPresets');
+      if (presetsBox) presetsBox.classList.toggle('hidden', summary.netPaid <= 0);
+
+      const amtInput = document.getElementById('refundAmount');
+      if (amtInput) {
+        amtInput.value = '';
+        amtInput.max = summary.netPaid;
+        amtInput.disabled = summary.netPaid <= 0;
+      }
+      const submitBtn = document.getElementById('btnSubmitRefund');
+      if (submitBtn) submitBtn.disabled = summary.netPaid <= 0;
+
       document.getElementById('refundUtr').value = '';
       document.getElementById('refundReason').selectedIndex = 0;
       document.getElementById('refundMode').selectedIndex = 0;
@@ -24238,6 +24523,16 @@ Thank you.`;
       }
     }
 
+    function fillRefundPresetAmount(fraction) {
+      const id = document.getElementById('refundStudentId')?.value;
+      const p = payments.find(x => x.id === id) || rawPaymentsList.find(x => x.id === id);
+      if (!p) return;
+      const net = getStudentPaymentSummary(p).netPaid || 0;
+      const target = Math.max(0, Math.round(net * (Number(fraction) || 1)));
+      const amtInput = document.getElementById('refundAmount');
+      if (amtInput && target > 0) amtInput.value = String(target);
+    }
+
     function closeRecordRefundModal() {
       const modal = document.getElementById('recordRefundModal');
       if (modal) modal.classList.add('hidden');
@@ -24246,7 +24541,7 @@ Thank you.`;
     async function handleRecordRefundSubmit(e) {
       e.preventDefault();
       const id = document.getElementById('refundStudentId').value;
-      const p = payments.find(x => x.id === id);
+      const p = payments.find(x => x.id === id) || rawPaymentsList.find(x => x.id === id);
       if (!p) return;
 
       const summary = getStudentPaymentSummary(p);
@@ -24271,11 +24566,12 @@ Thank you.`;
         refundUtr,
         refundedAt: now,
         refundedAtStr: nowStr,
-        refundedBy: 'Admin'
+        refundedBy: currentAdminUser?.name || currentAdminUser?.email || 'Admin'
       };
 
       const refunds = Array.isArray(p.refunds) ? [...p.refunds, newRefund] : [newRefund];
       const newNet = Math.max(0, summary.grossPaid - refunds.reduce((sum, r) => sum + (Number(r.amount) || 0), 0));
+      const historyWasOpen = !document.getElementById('studentPaymentHistoryModal')?.classList.contains('hidden');
 
       try {
         const ref = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', id);
@@ -24285,9 +24581,10 @@ Thank you.`;
         });
         logSecurityEvent('RECORD_REFUND', p.phone, `Issued refund of ₹${amount} (${reason})`);
         refreshAllApplicationViewsAfterPaymentChange(id, { refunds, amountPaid: newNet });
+        if (typeof renderTeachersSection === 'function') renderTeachersSection();
         closeRecordRefundModal();
-        showToast(`Issued refund of ₹${amount} for ${p.studentName}!`, 'success');
-        openStudentPaymentHistoryModal(id);
+        showToast(`Issued refund of ${formatINR(amount)} for ${p.studentName}!`, 'success');
+        if (historyWasOpen) openStudentPaymentHistoryModal(id);
       } catch (err) {
         console.error(err);
         showToast('Failed to record refund.', 'error');
@@ -24296,13 +24593,14 @@ Thank you.`;
 
     // Delete Student Refund
     async function deleteStudentRefund(studentId, refId) {
-      const p = payments.find(x => x.id === studentId);
+      const p = payments.find(x => x.id === studentId) || rawPaymentsList.find(x => x.id === studentId);
       if (!p || !Array.isArray(p.refunds)) return;
       if (!confirm('Are you sure you want to remove this refund record?')) return;
 
       const updated = p.refunds.filter(r => r.refundId !== refId);
       const summary = getStudentPaymentSummary(p);
       const newNet = Math.max(0, summary.grossPaid - updated.reduce((sum, r) => sum + (Number(r.amount) || 0), 0));
+      const historyWasOpen = !document.getElementById('studentPaymentHistoryModal')?.classList.contains('hidden');
 
       try {
         const ref = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', studentId);
@@ -24311,10 +24609,269 @@ Thank you.`;
           amountPaid: newNet
         });
         logSecurityEvent('DELETE_REFUND', p.phone, `Deleted refund ${refId}`);
+        refreshAllApplicationViewsAfterPaymentChange(studentId, { refunds: updated, amountPaid: newNet });
+        if (typeof renderTeachersSection === 'function') renderTeachersSection();
         showToast('Refund record removed.', 'info');
-        openStudentPaymentHistoryModal(studentId);
+        if (historyWasOpen) openStudentPaymentHistoryModal(studentId);
       } catch (e) {
         showToast('Failed to delete refund.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // LEFT / REMOVE FROM TRIP (WITH OR WITHOUT REFUND)
+    // =========================================================================
+    function openLeftTripModal(participantId) {
+      const p = payments.find(x => x.id === participantId) || rawPaymentsList.find(x => x.id === participantId);
+      if (!p) {
+        showToast('Participant record not found.', 'error');
+        return;
+      }
+      const summary = getStudentPaymentSummary(p);
+      const netHeld = Number(summary.netPaid) || 0;
+
+      document.getElementById('leftTripParticipantId').value = participantId;
+      const roleTag = isTeacherRecord(p) ? 'Faculty' : 'Student';
+      document.getElementById('leftTripStudentLabel').textContent = `${p.studentName} (${roleTag} • ${p.department || 'General'})`;
+      document.getElementById('leftTripGrossPaidText').textContent = formatINR(summary.grossPaid);
+      document.getElementById('leftTripAlreadyRefundedText').textContent = formatINR(summary.totalRefunded);
+      document.getElementById('leftTripNetHeldText').textContent = formatINR(netHeld);
+
+      document.getElementById('leftTripFullPresetText').textContent = formatINR(netHeld);
+      document.getElementById('leftTripHalfPresetText').textContent = formatINR(Math.round(netHeld / 2));
+
+      const withRadio = document.getElementById('leftTripModeWithRefund');
+      const withoutRadio = document.getElementById('leftTripModeWithoutRefund');
+      const hintEl = document.getElementById('leftTripWithRefundHint');
+      const amtInput = document.getElementById('leftTripRefundAmount');
+
+      if (amtInput) {
+        amtInput.max = netHeld;
+        amtInput.value = netHeld > 0 ? String(netHeld) : '';
+      }
+
+      if (netHeld <= 0) {
+        withRadio.disabled = true;
+        withoutRadio.checked = true;
+        withRadio.checked = false;
+        if (hintEl) hintEl.textContent = '₹0 net paid held — only Without Refund available';
+      } else {
+        withRadio.disabled = false;
+        withRadio.checked = true;
+        withoutRadio.checked = false;
+        if (hintEl) hintEl.textContent = `Issue custom or full refund up to ${formatINR(netHeld)}`;
+      }
+
+      document.getElementById('leftTripRefundMode').selectedIndex = 0;
+      document.getElementById('leftTripRefundUtr').value = '';
+      document.getElementById('leftTripReason').selectedIndex = 0;
+      document.getElementById('leftTripNotes').value = '';
+      document.getElementById('leftTripReleaseAllocations').checked = true;
+
+      onLeftTripModeChange();
+      const modal = document.getElementById('leftTripModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function closeLeftTripModal() {
+      const modal = document.getElementById('leftTripModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function onLeftTripModeChange() {
+      const withRefund = Boolean(document.getElementById('leftTripModeWithRefund')?.checked);
+      const refundFields = document.getElementById('leftTripRefundFields');
+      const amtInput = document.getElementById('leftTripRefundAmount');
+      const noLabel = document.getElementById('leftTripOptionNoRefundLabel');
+      const yesLabel = document.getElementById('leftTripOptionWithRefundLabel');
+
+      if (refundFields) refundFields.classList.toggle('hidden', !withRefund);
+      if (amtInput) amtInput.required = withRefund;
+
+      if (noLabel && yesLabel) {
+        noLabel.className = `flex items-start gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition ${!withRefund ? 'border-amber-500 bg-amber-50' : 'border-slate-200 bg-slate-50 hover:border-amber-300'}`;
+        yesLabel.className = `flex items-start gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition ${withRefund ? 'border-rose-500 bg-rose-50' : 'border-slate-200 bg-slate-50 hover:border-rose-300'}`;
+      }
+      updateLeftTripImpactPreview();
+    }
+
+    function fillLeftTripRefundPreset(fraction) {
+      const id = document.getElementById('leftTripParticipantId')?.value;
+      const p = payments.find(x => x.id === id) || rawPaymentsList.find(x => x.id === id);
+      if (!p) return;
+      const net = getStudentPaymentSummary(p).netPaid || 0;
+      const val = Math.max(0, Math.round(net * (Number(fraction) || 1)));
+      const amtInput = document.getElementById('leftTripRefundAmount');
+      if (amtInput && val > 0) amtInput.value = String(val);
+      updateLeftTripImpactPreview();
+    }
+
+    function updateLeftTripImpactPreview() {
+      const id = document.getElementById('leftTripParticipantId')?.value;
+      const p = payments.find(x => x.id === id) || rawPaymentsList.find(x => x.id === id);
+      const netHeld = p ? (getStudentPaymentSummary(p).netPaid || 0) : 0;
+      const withRefund = Boolean(document.getElementById('leftTripModeWithRefund')?.checked);
+      const rawAmt = withRefund ? (Number(document.getElementById('leftTripRefundAmount')?.value) || 0) : 0;
+      const clampedRefund = Math.max(0, Math.min(netHeld, rawAmt));
+      const retained = Math.max(0, netHeld - clampedRefund);
+
+      const refEl = document.getElementById('leftTripPreviewRefund');
+      const retEl = document.getElementById('leftTripPreviewRetained');
+      if (refEl) refEl.textContent = formatINR(rawAmt > 0 && withRefund ? rawAmt : 0);
+      if (retEl) retEl.textContent = formatINR(retained);
+    }
+
+    async function handleLeftTripSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('leftTripParticipantId')?.value;
+      const p = payments.find(x => x.id === id) || rawPaymentsList.find(x => x.id === id);
+      if (!p) return;
+
+      const summary = getStudentPaymentSummary(p);
+      const netHeld = Number(summary.netPaid) || 0;
+      const withRefund = Boolean(document.getElementById('leftTripModeWithRefund')?.checked);
+      const refundAmount = withRefund ? (Number(document.getElementById('leftTripRefundAmount')?.value) || 0) : 0;
+
+      if (withRefund) {
+        if (netHeld <= 0) {
+          showToast('No paid balance available to refund. Choose "Without Refund".', 'error');
+          return;
+        }
+        if (refundAmount <= 0 || refundAmount > netHeld) {
+          showToast(`Please enter a refund amount between ₹1 and ${formatINR(netHeld)}.`, 'error');
+          return;
+        }
+      }
+
+      const refundMode = document.getElementById('leftTripRefundMode')?.value || 'UPI';
+      const refundUtr = (document.getElementById('leftTripRefundUtr')?.value || '').trim();
+      const reasonBase = (document.getElementById('leftTripReason')?.value || 'Left Trip').trim();
+      const notes = (document.getElementById('leftTripNotes')?.value || '').trim();
+      const releaseAlloc = Boolean(document.getElementById('leftTripReleaseAllocations')?.checked);
+      const fullReason = notes ? `${reasonBase} — ${notes}` : reasonBase;
+
+      const now = Date.now();
+      const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      const adminActor = currentAdminUser?.name || currentAdminUser?.email || 'Admin';
+
+      let refunds = Array.isArray(p.refunds) ? [...p.refunds] : [];
+      if (withRefund && refundAmount > 0) {
+        refunds.push({
+          refundId: 'ref_' + now,
+          amount: refundAmount,
+          reason: `Left / Removed from Trip: ${fullReason}`,
+          mode: refundMode,
+          refundUtr,
+          refundedAt: now,
+          refundedAtStr: nowStr,
+          refundedBy: adminActor
+        });
+      }
+
+      const totalRefundedAfter = refunds.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      const newNet = Math.max(0, summary.grossPaid - totalRefundedAfter);
+
+      const updatePayload = {
+        status: 'Left Trip',
+        leftTrip: true,
+        leftAt: now,
+        leftAtStr: nowStr,
+        leftType: withRefund ? 'with_refund' : 'without_refund',
+        leftRefundAmount: refundAmount,
+        leftReason: fullReason,
+        leftBy: adminActor,
+        previousStatus: p.leftTrip ? (p.previousStatus || 'Verified') : (p.status || 'Verified'),
+        previousAccessStatus: p.leftTrip ? (p.previousAccessStatus || 'Active') : (p.accessStatus || 'Active'),
+        accessStatus: 'Disabled',
+        boarded: false,
+        arrived: false,
+        refunds,
+        amountPaid: newNet
+      };
+
+      if (releaseAlloc) {
+        updatePayload.trainAllocation = null;
+        updatePayload.returnTrainAllocation = null;
+        updatePayload.hotelRoomAllocation = null;
+      }
+
+      const historyWasOpen = !document.getElementById('studentPaymentHistoryModal')?.classList.contains('hidden');
+
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', id), updatePayload);
+
+        // Also remove from any hotel room allocations in trip_rooms if checked
+        if (releaseAlloc && Array.isArray(rawRoomsList) && rawRoomsList.length > 0) {
+          const matchingRooms = rawRoomsList.filter(rm =>
+            (rm.tripId || 'default') === currentTripId &&
+            Array.isArray(rm.assignedStudents) &&
+            rm.assignedStudents.some(st => (st.id || st) === id)
+          );
+          for (const rm of matchingRooms) {
+            const nextAssigned = rm.assignedStudents.filter(st => (st.id || st) !== id);
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_rooms', rm.id), {
+              assignedStudents: nextAssigned
+            });
+            rm.assignedStudents = nextAssigned;
+          }
+        }
+
+        const logMsg = withRefund
+          ? `Marked ${p.studentName} Left/Removed from trip WITH refund of ${formatINR(refundAmount)} (${fullReason})`
+          : `Marked ${p.studentName} Left/Removed from trip WITHOUT refund (${fullReason})`;
+        logSecurityEvent('PARTICIPANT_LEFT_TRIP', p.phone || id, logMsg);
+
+        refreshAllApplicationViewsAfterPaymentChange(id, updatePayload);
+        if (typeof renderTeachersSection === 'function') renderTeachersSection();
+        if (typeof renderCheckinRoster === 'function') renderCheckinRoster();
+        if (typeof renderRoomsMatrix === 'function') renderRoomsMatrix();
+
+        closeLeftTripModal();
+        showToast(
+          withRefund
+            ? `${p.studentName} marked Left Trip with ${formatINR(refundAmount)} refund.`
+            : `${p.studentName} marked Left Trip (without refund).`,
+          'success'
+        );
+        if (historyWasOpen) openStudentPaymentHistoryModal(id);
+      } catch (err) {
+        console.error('Left trip update error:', err);
+        showToast('Failed to update participant status.', 'error');
+      }
+    }
+
+    async function restoreLeftTripParticipant(id) {
+      const p = payments.find(x => x.id === id) || rawPaymentsList.find(x => x.id === id);
+      if (!p) return;
+      if (!confirm(`Restore ${p.studentName} back into the active trip roster?`)) return;
+
+      const restoredStatus = (p.previousStatus && p.previousStatus !== 'Left Trip') ? p.previousStatus : 'Verified';
+      const restoredAccess = (p.previousAccessStatus && p.previousAccessStatus !== 'Disabled') ? p.previousAccessStatus : 'Active';
+
+      const updatePayload = {
+        status: restoredStatus,
+        leftTrip: false,
+        leftAt: null,
+        leftAtStr: '',
+        leftType: '',
+        leftRefundAmount: 0,
+        leftReason: '',
+        accessStatus: restoredAccess
+      };
+
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', id), updatePayload);
+        logSecurityEvent('PARTICIPANT_RESTORED', p.phone || id, `Restored ${p.studentName} to active trip roster`);
+        refreshAllApplicationViewsAfterPaymentChange(id, updatePayload);
+        if (typeof renderTeachersSection === 'function') renderTeachersSection();
+        if (typeof renderCheckinRoster === 'function') renderCheckinRoster();
+        showToast(`${p.studentName} restored to the active trip!`, 'success');
+      } catch (err) {
+        console.error('Restore participant error:', err);
+        showToast('Failed to restore participant.', 'error');
       }
     }
 
@@ -24352,7 +24909,7 @@ Thank you.`;
         const s = getStudentPaymentSummary(p);
         deptMap[dept].totalStudents++;
         if (p.status === 'Verified') deptMap[dept].verifiedStudents++;
-        deptMap[dept].expectedRevenue += s.totalFee;
+        deptMap[dept].expectedRevenue += (s.leftTrip ? s.netPaid : s.totalFee);
         deptMap[dept].collectedRevenue += s.netPaid;
         deptMap[dept].pendingDues += s.balanceDue;
         deptMap[dept].refundedAmount += s.totalRefunded;
@@ -27611,9 +28168,10 @@ Thank you!`;
       const bal = summary.balanceDue;
       const isVer = s.status === 'Verified' || s.status === 'Approved';
       const isRej = s.status === 'Rejected';
+      const isLeft = isLeftTripRecord(s);
       const isBoarded = Boolean(s.boarded);
       const isArrived = Boolean(s.arrived);
-      const isDeactivated = s.accessStatus === 'Deactivated';
+      const isDeactivated = s.accessStatus === 'Deactivated' || s.accessStatus === 'Disabled';
       const utrDup = s.utr ? checkDuplicateUtr(s.utr, s.id) : null;
       const studentRoom = (Array.isArray(rawRoomsList) ? rawRoomsList : []).find(r => (r.assignedStudents || []).some(st => (st.id || st) === s.id));
       const roomMates = studentRoom ? (studentRoom.assignedStudents || []).filter(st => (st.id || st) !== s.id).map(m => m.name || m) : [];
@@ -27631,8 +28189,8 @@ Thank you!`;
       if (tripIdBadge) tripIdBadge.textContent = getStudentTripId(s);
       const statusBadge = document.getElementById('asdStatusBadge');
       if (statusBadge) {
-        statusBadge.className = `text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${isVer ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (isRej ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200')}`;
-        statusBadge.textContent = isVer ? '✅ Verified' : (isRej ? '❌ Rejected' : '⏳ Pending Verification');
+        statusBadge.className = `text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${isLeft ? 'bg-slate-200 text-slate-800 border-slate-300' : (isVer ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (isRej ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'))}`;
+        statusBadge.textContent = isLeft ? '🚪 Left Trip' : (isVer ? '✅ Verified' : (isRej ? '❌ Rejected' : '⏳ Pending Verification'));
       }
       const accessBadge = document.getElementById('asdAccessBadge');
       if (accessBadge) {
@@ -27858,6 +28416,13 @@ Thank you!`;
                     <button type="button" onclick="closeAdminStudentDetailsModal(); openConsentVaultModal('${s.id}')" class="block text-[10px] font-extrabold text-indigo-600 hover:underline mt-0.5 cursor-pointer">Open Consent Form</button>
                   </div>
                 </div>
+                ${isLeft ? `
+                  <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                    <p class="text-[11px] text-amber-900 font-extrabold">🚪 Left / Removed from Trip (${s.leftType === 'with_refund' ? `With Refund: ${formatINR(s.leftRefundAmount || summary.totalRefunded)}` : 'Without Refund'})</p>
+                    ${s.leftReason ? `<p class="text-[11px] text-amber-800 mt-0.5">Reason: ${escapeHtml(s.leftReason)}</p>` : ''}
+                    ${s.leftAtStr ? `<p class="text-[10px] text-amber-700 mt-0.5">Recorded: ${escapeHtml(s.leftAtStr)}</p>` : ''}
+                  </div>
+                ` : ''}
                 ${(s.remarks || s.rejectionReason) ? `
                   <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
                     ${s.remarks ? `<p class="text-[11px] text-slate-700"><strong class="text-slate-500">Remarks:</strong> ${escapeHtml(s.remarks)}</p>` : ''}
@@ -27890,9 +28455,22 @@ Thank you!`;
               <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
               <span>Ledger</span>
             </button>
+            ${summary.netPaid > 0 ? `
+              <button type="button" onclick="closeAdminStudentDetailsModal(); openRecordRefundModal('${s.id}')"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Refund</span>
+              </button>
+            ` : ''}
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            ${!isVer ? `
+            ${isLeft ? `
+              <button type="button" onclick="closeAdminStudentDetailsModal(); restoreLeftTripParticipant('${s.id}')"
+                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 transition cursor-pointer">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                <span>Restore to Trip</span>
+              </button>
+            ` : (!isVer ? `
               <button type="button" onclick="(async () => { await approveStudentPayment('${s.id}'); openAdminStudentDetailsModal('${s.id}'); })()"
                 class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 transition cursor-pointer">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i>
@@ -27903,7 +28481,14 @@ Thank you!`;
                 class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">
                 Mark Pending
               </button>
-            `}
+            `)}
+            ${!isLeft ? `
+              <button type="button" onclick="closeAdminStudentDetailsModal(); openLeftTripModal('${s.id}')"
+                class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1 transition cursor-pointer">
+                <i data-lucide="user-minus" class="w-3.5 h-3.5"></i>
+                <span>Left / Remove</span>
+              </button>
+            ` : ''}
             <button type="button" onclick="closeAdminStudentDetailsModal(); openAdminEditModal('${s.id}')"
               class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1 transition cursor-pointer">
               <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
@@ -51401,7 +51986,17 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       downloadAttachedItineraryPdf,
       handleItineraryPhotosUpload,
       addItineraryPhotoByUrl,
-      removeItineraryPhoto
+      removeItineraryPhoto,
+      isLeftTripRecord,
+      isInactiveParticipant,
+      fillRefundPresetAmount,
+      openLeftTripModal,
+      closeLeftTripModal,
+      onLeftTripModeChange,
+      fillLeftTripRefundPreset,
+      updateLeftTripImpactPreview,
+      handleLeftTripSubmit,
+      restoreLeftTripParticipant
     });
 
     // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
