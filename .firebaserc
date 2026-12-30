@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "tripp-pay",
+    "Tripp": "tripp-pay",
+    "tripp": "tripp-pay"
+  },
+  "targets": {},
+  "etags": {}
+}

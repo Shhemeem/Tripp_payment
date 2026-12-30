@@ -1,18 +1,49 @@
 {
-  "firestore": {
-    "rules": "firestore.rules"
+  "hosting": {
+    "site": "tripp-pay",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      ".git",
+      ".git/**",
+      ".firebase",
+      ".firebase/**",
+      ".vscode",
+      ".vscode/**",
+      ".venv",
+      ".venv/**",
+      ".dist",
+      ".dist/**",
+      "node_modules",
+      "node_modules/**",
+      "public",
+      "public/**",
+      "**/.*",
+      "**/node_modules/**",
+      "*.backup",
+      "*.original",
+      "*.pre_milestone1_backup",
+      "*.security_backup",
+      "*.log",
+      "*.pdf",
+      "package.json",
+      "package-lock.json",
+      "pnrService.js",
+      "verify_syntax.js",
+      "README.md"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
   },
-  "emulators": {
-    "firestore": {
-      "port": 8080
-    },
-    "auth": {
-      "port": 9099
-    },
-    "ui": {
-      "enabled": true,
-      "port": 4000
-    }
+  "firestore": {
+    "database": "(default)",
+    "location": "nam5",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   }
 }
-
