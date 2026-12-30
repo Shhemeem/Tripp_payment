@@ -15811,7 +15811,7 @@
     }
     let activeShareTargetTripId = currentTripId;
 
-    let tripConfig = {
+    const DEFAULT_TRIP_CONFIG = Object.freeze({
       tripTitle: 'Annual College Industrial & Leisure Trip',
       destination: 'Munnar, Vagamon & Kochi',
       tripDate: '2026-11-15',
@@ -15824,6 +15824,9 @@
       inChargePhone: '',
       adminEmail: 'admin@trippay.com',
       customLogoUrl: DEFAULT_LOGO_URL,
+      heroBannerUrl: '',
+      maxStudentsLimit: 0,
+      registrationDeadline: '',
       departments: ['BCA', 'B.Sc Computer Science', 'B.Com', 'BBA', 'BA English', 'B.Sc Psychology'],
       expenseCategories: ['Transportation', 'Resort / Stay', 'Food & Snacks', 'Entry & Permits', 'Toll & Fuel', 'Medical & First Aid', 'Campfire & DJ', 'Misc / Other'],
       showItineraryToUsers: true,
@@ -15835,6 +15838,165 @@
       itineraryPdfUrl: '',
       itineraryPdfName: '',
       itineraryPhotos: []
+    });
+
+    const tripSettingsLoadedMap = {};
+
+    function getCachedTripConfig(tripId) {
+      try {
+        const raw = localStorage.getItem('trippay_trip_config_' + (tripId || 'default'));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveCachedTripConfig(tripId, cfg) {
+      try {
+        if (!cfg || typeof cfg !== 'object') return;
+        const safeCopy = { ...cfg };
+        delete safeCopy.bossPassword;
+        delete safeCopy.bossMasterPin;
+        localStorage.setItem('trippay_trip_config_' + (tripId || 'default'), JSON.stringify(safeCopy));
+      } catch (e) {
+        // Ignore quota errors (e.g. large base64 cover/PDF already stored in Firestore)
+      }
+    }
+
+    function downloadCsvFile(csvText, filename) {
+      const clean = String(csvText || '');
+      const bomText = clean.startsWith('\uFEFF') ? clean : ('\uFEFF' + clean);
+      const blob = new Blob([bomText], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || `TripPay_Export_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 6000);
+    }
+
+    async function exportHtmlToPagedPDF({ element = null, html = '', filename = 'TripPay_Document.pdf', orientation = 'portrait', widthPx = 920 } = {}) {
+      if (typeof html2canvas === 'undefined') {
+        throw new Error('html2canvas library not loaded');
+      }
+      const jsPDFClass =
+        (window.jspdf && window.jspdf.jsPDF) ||
+        (window.jsPDF) ||
+        (typeof jsPDF !== 'undefined' ? jsPDF : null);
+      if (!jsPDFClass) {
+        throw new Error('jsPDF library not available');
+      }
+
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = [
+        'position:fixed',
+        'left:0',
+        'top:0',
+        'z-index:-9999',
+        `width:${Number(widthPx) || 920}px`,
+        `min-width:${Number(widthPx) || 920}px`,
+        `max-width:${Number(widthPx) || 920}px`,
+        'background:#ffffff',
+        'color:#0f172a',
+        'padding:24px',
+        'box-sizing:border-box',
+        'pointer-events:none',
+        'visibility:visible',
+        'opacity:1'
+      ].join(';');
+
+      if (element) {
+        const cloned = element.cloneNode(true);
+        cloned.style.width = '100%';
+        cloned.style.maxWidth = '100%';
+        cloned.style.margin = '0';
+        wrapper.appendChild(cloned);
+      } else {
+        wrapper.innerHTML = html || '';
+      }
+
+      document.body.appendChild(wrapper);
+      try {
+        const imgs = Array.from(wrapper.querySelectorAll('img'));
+        await Promise.all(imgs.map(img => {
+          if (img.complete) return Promise.resolve();
+          return new Promise(resolve => {
+            const t = setTimeout(done, 3500);
+            function done() {
+              clearTimeout(t);
+              img.removeEventListener('load', done);
+              img.removeEventListener('error', done);
+              resolve();
+            }
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          });
+        }));
+        if (document.fonts?.ready) {
+          try { await document.fonts.ready; } catch (e) { }
+        }
+        await new Promise(r => setTimeout(r, 150));
+
+        const w = Math.max(wrapper.scrollWidth, Number(widthPx) || 920);
+        const canvas = await html2canvas(wrapper, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+          backgroundColor: '#ffffff',
+          width: w,
+          windowWidth: w,
+          scrollX: 0,
+          scrollY: 0
+        });
+
+        const pdf = new jsPDFClass({ unit: 'mm', format: 'a4', orientation: orientation === 'landscape' ? 'landscape' : 'portrait' });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+        const usableW = pageWidth - margin * 2;
+        const usableH = pageHeight - margin * 2;
+        const imgW = usableW;
+        const imgTotalH = (canvas.height * imgW) / canvas.width;
+
+        if (imgTotalH <= usableH) {
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.97), 'JPEG', margin, margin, imgW, imgTotalH);
+        } else {
+          const sliceHeightPx = Math.max(1, Math.floor(canvas.width * (usableH / usableW)));
+          let offsetY = 0;
+          let pageIdx = 0;
+          while (offsetY < canvas.height) {
+            const currentSlicePx = Math.min(sliceHeightPx, canvas.height - offsetY);
+            const pageCanvas = document.createElement('canvas');
+            pageCanvas.width = canvas.width;
+            pageCanvas.height = currentSlicePx;
+            const ctx = pageCanvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+            ctx.drawImage(canvas, 0, offsetY, canvas.width, currentSlicePx, 0, 0, canvas.width, currentSlicePx);
+
+            if (pageIdx > 0) pdf.addPage();
+            const sliceMmH = (currentSlicePx * imgW) / canvas.width;
+            pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.97), 'JPEG', margin, margin, imgW, sliceMmH);
+            offsetY += currentSlicePx;
+            pageIdx++;
+          }
+        }
+
+        pdf.save(filename || `TripPay_Document_${Date.now()}.pdf`);
+        return true;
+      } finally {
+        if (wrapper.parentNode) document.body.removeChild(wrapper);
+      }
+    }
+
+    let tripConfig = {
+      ...DEFAULT_TRIP_CONFIG,
+      ...(getCachedTripConfig(currentTripId) || {})
     };
 
     // Raw unfiltered collections from Firestore
@@ -16493,19 +16655,34 @@
       if (unsubConfig) {
         try { unsubConfig(); } catch (e) { }
       }
-      const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
+      const listeningTripId = currentTripId || 'default';
+      const cached = getCachedTripConfig(listeningTripId);
+      if (cached) {
+        tripConfig = { ...DEFAULT_TRIP_CONFIG, ...cached };
+        applyTripConfigToUI();
+      }
+      const configDocId = listeningTripId === 'default' ? 'main_config' : 'trip_' + listeningTripId;
       const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId);
-      if (typeof listenToGpsTelemetry === 'function') listenToGpsTelemetry(currentTripId);
-      if (typeof listenToRooms === 'function') listenToRooms(currentTripId);
+      if (typeof listenToGpsTelemetry === 'function') listenToGpsTelemetry(listeningTripId);
+      if (typeof listenToRooms === 'function') listenToRooms(listeningTripId);
       unsubConfig = onSnapshot(configDocRef, (snap) => {
+        if (listeningTripId !== currentTripId) return;
         if (snap.exists()) {
-          const d = snap.data();
+          const d = snap.data() || {};
+          const meta = allTrips.find(t => t.id === listeningTripId);
+          tripSettingsLoadedMap[listeningTripId] = true;
           tripConfig = {
-            ...tripConfig,
-            itineraryPdfUrl: '',
-            itineraryPdfName: '',
-            itineraryPhotos: [],
+            ...DEFAULT_TRIP_CONFIG,
+            ...(meta || {}),
             ...d,
+            departments: (Array.isArray(d.departments) && d.departments.length > 0)
+              ? [...d.departments]
+              : ((meta && Array.isArray(meta.departments) && meta.departments.length > 0) ? [...meta.departments] : [...DEFAULT_TRIP_CONFIG.departments]),
+            expenseCategories: (Array.isArray(d.expenseCategories) && d.expenseCategories.length > 0)
+              ? [...d.expenseCategories]
+              : [...DEFAULT_TRIP_CONFIG.expenseCategories],
+            showItineraryToUsers: d.showItineraryToUsers !== false,
+            showContactsToUsers: d.showContactsToUsers !== false,
             itineraryPhotos: Array.isArray(d.itineraryPhotos) ? d.itineraryPhotos : []
           };
           // Sync RapidAPI and AI Assistant settings from cloud across devices
@@ -16521,6 +16698,7 @@
           if (globalBossSecurity.bossEmail) tripConfig.bossEmail = globalBossSecurity.bossEmail;
           if (globalBossSecurity.bossPassword) tripConfig.bossPassword = globalBossSecurity.bossPassword;
           if (globalBossSecurity.bossMasterPin) tripConfig.bossMasterPin = globalBossSecurity.bossMasterPin;
+          saveCachedTripConfig(listeningTripId, tripConfig);
           applyTripConfigToUI();
           renderItinerary();
           renderContacts();
@@ -16530,35 +16708,24 @@
           }
           if (loggedInParticipant) updateParticipantDashboardUI();
         } else {
-          // If no custom doc yet for this trip, check allTrips metadata
-          const meta = allTrips.find(t => t.id === currentTripId);
-          if (meta) {
-            tripConfig = {
-              ...tripConfig,
-              tripTitle: meta.tripTitle || tripConfig.tripTitle,
-              destination: meta.destination || tripConfig.destination,
-              tripDate: meta.tripDate || tripConfig.tripDate,
-              tripAmount: Number(meta.tripAmount) || tripConfig.tripAmount,
-              advanceAmount: Number(meta.advanceAmount) || tripConfig.advanceAmount,
-              upiId: meta.upiId || tripConfig.upiId,
-              receiverName: meta.receiverName || tripConfig.receiverName,
-              inChargeName: meta.inChargeName || tripConfig.inChargeName || 'FACULTY IN-CHARGE',
-              inChargePhone: meta.inChargePhone || meta.coordinatorPhone || tripConfig.inChargePhone || '',
-              customLogoUrl: meta.customLogoUrl || tripConfig.customLogoUrl,
-              maxStudentsLimit: meta.maxStudentsLimit !== undefined ? Number(meta.maxStudentsLimit) : (Number(tripConfig.maxStudentsLimit) || 0),
-              consentLetterOrg: meta.consentLetterOrg || '',
-              consentLetterTo: meta.consentLetterTo || '',
-              consentLetterSubject: meta.consentLetterSubject || '',
-              consentLetterTemplate: meta.consentLetterTemplate || '',
-              itineraryPdfUrl: meta.itineraryPdfUrl || '',
-              itineraryPdfName: meta.itineraryPdfName || '',
-              itineraryPhotos: Array.isArray(meta.itineraryPhotos) ? meta.itineraryPhotos : []
-            };
-            applyTripConfigToUI();
-            syncPaymentCapacityUI();
-            if (isAdminLoggedIn) renderDashboard();
-            if (loggedInParticipant) updateParticipantDashboardUI();
-          }
+          // If no custom doc yet for this trip, fall back cleanly to trip metadata without leaking prior trip config
+          const meta = allTrips.find(t => t.id === listeningTripId);
+          tripConfig = {
+            ...DEFAULT_TRIP_CONFIG,
+            ...(meta || {}),
+            departments: (meta && Array.isArray(meta.departments) && meta.departments.length > 0) ? [...meta.departments] : [...DEFAULT_TRIP_CONFIG.departments],
+            expenseCategories: (meta && Array.isArray(meta.expenseCategories) && meta.expenseCategories.length > 0) ? [...meta.expenseCategories] : [...DEFAULT_TRIP_CONFIG.expenseCategories],
+            itineraryPhotos: Array.isArray(meta?.itineraryPhotos) ? meta.itineraryPhotos : []
+          };
+          if (globalBossSecurity.bossEmail) tripConfig.bossEmail = globalBossSecurity.bossEmail;
+          if (globalBossSecurity.bossPassword) tripConfig.bossPassword = globalBossSecurity.bossPassword;
+          if (globalBossSecurity.bossMasterPin) tripConfig.bossMasterPin = globalBossSecurity.bossMasterPin;
+          applyTripConfigToUI();
+          syncPaymentCapacityUI();
+          renderItinerary();
+          renderContacts();
+          if (isAdminLoggedIn) renderDashboard();
+          if (loggedInParticipant) updateParticipantDashboardUI();
         }
       }, (err) => console.error('Trip config error:', err));
     }
@@ -16729,7 +16896,7 @@
           createdAt: 1730000000000
         };
 
-        if (allTrips.length === 0 || !allTrips.some(t => t.id === 'default')) {
+        if ((allTrips.length === 0 || !allTrips.some(t => t.id === 'default')) && !(snap.metadata && snap.metadata.fromCache)) {
           try {
             await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trips_master', 'default'), defaultTripData, { merge: true });
           } catch (e) {
@@ -16741,7 +16908,7 @@
         }
 
         const curActiveMeta = allTrips.find(t => t.id === currentTripId);
-        if (curActiveMeta && curActiveMeta.maxStudentsLimit !== undefined) {
+        if (!tripSettingsLoadedMap[currentTripId] && curActiveMeta && curActiveMeta.maxStudentsLimit !== undefined) {
           tripConfig.maxStudentsLimit = Number(curActiveMeta.maxStudentsLimit) || 0;
         }
         updateActiveTripUI();
@@ -17444,6 +17611,7 @@
       }
 
       updateUserTabsVisibility();
+      saveCachedTripConfig(currentTripId, tripConfig);
 
       const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
       const ref = doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId);
@@ -19429,20 +19597,21 @@
 
     // Feature 85: Export Official Attendance Register PDF
     async function exportAttendancePDF() {
-      if (typeof html2pdf === 'undefined') {
-        showToast('PDF export library loading, please wait.', 'error');
+      const rosterList = payments.filter(p => !isLeftTripRecord(p));
+      if (rosterList.length === 0) {
+        showToast('No active participants found to export.', 'warning');
         return;
       }
 
-      const totalStudents = payments.length;
-      const boardedCount = payments.filter(p => p.boarded).length;
-      const arrivedCount = payments.filter(p => p.arrived).length;
+      const totalStudents = rosterList.length;
+      const boardedCount = rosterList.filter(p => p.boarded).length;
+      const arrivedCount = rosterList.filter(p => p.arrived).length;
       const boardedPct = totalStudents > 0 ? Math.round((boardedCount / totalStudents) * 100) : 0;
       const arrivedPct = totalStudents > 0 ? Math.round((arrivedCount / totalStudents) * 100) : 0;
 
       // Group coach summary
       const coachMap = {};
-      payments.forEach(p => {
+      rosterList.forEach(p => {
         const c = (p.trainAllocation && p.trainAllocation.coach) ? String(p.trainAllocation.coach).trim() : 'Unassigned';
         if (!coachMap[c]) coachMap[c] = { total: 0, boarded: 0, arrived: 0 };
         coachMap[c].total++;
@@ -19450,10 +19619,8 @@
         if (p.arrived) coachMap[c].arrived++;
       });
 
-      const printDiv = document.createElement('div');
-      printDiv.style.cssText = 'padding:24px; font-family:"Plus Jakarta Sans",Arial,sans-serif; color:#0f172a; background:#ffffff;';
-
-      printDiv.innerHTML = `
+      const html = `
+        <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif; color:#0f172a; background:#ffffff;">
         <div style="border-bottom:2px solid #059669; padding-bottom:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
           <div>
             <h1 style="font-size:20px; font-weight:900; margin:0; color:#065f46;">OFFICIAL TRIP ATTENDANCE REGISTER</h1>
@@ -19468,11 +19635,10 @@
           </div>
         </div>
 
-        
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; margin-bottom:14px; font-size:11px;">
           <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px 12px; border-radius:8px;">
-            <span style="color:#64748b; font-weight:700; display:block; font-size:9px;">TOTAL ENROLLED</span>
-            <strong style="font-size:16px; color:#0f172a;">${totalStudents} Students</strong>
+            <span style="color:#64748b; font-weight:700; display:block; font-size:9px;">TOTAL ACTIVE ROSTER</span>
+            <strong style="font-size:16px; color:#0f172a;">${totalStudents} Participants</strong>
           </div>
           <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:8px 12px; border-radius:8px;">
             <span style="color:#047857; font-weight:700; display:block; font-size:9px;">BOARDING ATTENDANCE</span>
@@ -19488,7 +19654,6 @@
           </div>
         </div>
 
-        
         <div style="margin-bottom:14px;">
           <p style="font-size:11px; font-weight:800; color:#334155; margin:0 0 6px; text-transform:uppercase; letter-spacing:0.05em;">Coach / Bus Breakdown</p>
           <table style="width:100%; border-collapse:collapse; font-size:10px; text-align:left;">
@@ -19518,13 +19683,12 @@
           </table>
         </div>
 
-        
-        <p style="font-size:11px; font-weight:800; color:#334155; margin:0 0 6px; text-transform:uppercase; letter-spacing:0.05em;">Student Participation Register</p>
+        <p style="font-size:11px; font-weight:800; color:#334155; margin:0 0 6px; text-transform:uppercase; letter-spacing:0.05em;">Participant Attendance Register</p>
         <table style="width:100%; border-collapse:collapse; font-size:10px; text-align:left;">
           <thead>
             <tr style="background:#0f172a; color:#ffffff;">
               <th style="padding:6px 6px;">#</th>
-              <th style="padding:6px 8px;">Student Name</th>
+              <th style="padding:6px 8px;">Name</th>
               <th style="padding:6px 8px;">Trip ID</th>
               <th style="padding:6px 8px;">Dept</th>
               <th style="padding:6px 8px;">Coach / Seat</th>
@@ -19534,7 +19698,7 @@
             </tr>
           </thead>
           <tbody>
-            ${payments.map((s, i) => {
+            ${rosterList.map((s, i) => {
         const coachStr = (s.trainAllocation && s.trainAllocation.coach) ? `Coach ${s.trainAllocation.coach} - ${s.trainAllocation.seatNumber || ''}` : '-';
         return `
                 <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
@@ -19556,7 +19720,6 @@
           </tbody>
         </table>
 
-        
         <div style="margin-top:28px; display:flex; justify-content:space-between; align-items:flex-end; font-size:11px;">
           <div>
             <p style="margin:0; border-top:1px solid #94a3b8; width:160px; padding-top:4px; font-weight:bold;">Student Coordinator</p>
@@ -19568,19 +19731,18 @@
             <p style="margin:0; border-top:1px solid #94a3b8; width:160px; padding-top:4px; font-weight:bold;">Principal / HoD</p>
           </div>
         </div>
+        </div>
       `;
 
-      const opt = {
-        margin: [8, 8, 8, 8],
-        filename: `TripPay_Attendance_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
+      showToast('Generating Official Attendance Register PDF...', 'info');
       try {
-        await html2pdf().set(opt).from(printDiv).save();
-        showToast('Official Attendance Register PDF exported!');
+        await exportHtmlToPagedPDF({
+          html,
+          filename: `TripPay_Attendance_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.pdf`,
+          orientation: 'portrait',
+          widthPx: 900
+        });
+        showToast('Official Attendance Register PDF exported! ✅');
       } catch (e) {
         console.error('PDF export error:', e);
         showToast('PDF generation failed. Try CSV export.', 'error');
@@ -19589,6 +19751,11 @@
 
     // Feature 85: Export Attendance CSV
     function exportAttendanceCSV() {
+      const rosterList = payments.filter(p => !isLeftTripRecord(p));
+      if (rosterList.length === 0) {
+        showToast('No active participants found to export.', 'warning');
+        return;
+      }
       const headers = [
         'Sl No',
         'Student Trip ID',
@@ -19610,7 +19777,7 @@
         'Remarks'
       ];
 
-      const rows = payments.map((p, idx) => {
+      const rows = rosterList.map((p, idx) => {
         const ta = p.trainAllocation;
         return [
           idx + 1,
@@ -19635,15 +19802,7 @@
       });
 
       const csvContent = [headers.join(','), ...rows].join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TripPay_Attendance_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 6000);
+      downloadCsvFile(csvContent, `TripPay_Attendance_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.csv`);
       showToast('Attendance CSV exported successfully!');
     }
 
@@ -22801,15 +22960,7 @@
         ].map(esc).join(',');
       });
       const csv = [headers.map(esc).join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Teachers_Faculty_${currentTripId || 'trip'}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      downloadCsvFile(csv, `Teachers_Faculty_${currentTripId || 'trip'}.csv`);
       showToast(`Exported ${teachers.length} teacher pass record(s)!`);
     }
 
@@ -24022,12 +24173,8 @@
         csv += `"${s.studentName}","${s.department || ''}","${s.phone || ''}","${s.receiptCode || ''}",${sum.totalFee},${sum.grossPaid},${sum.totalRefunded},${sum.netPaid},${sum.balanceDue},"${s.status || 'Pending'}","${r.anomaly || 'Verified'}"\n`;
       });
 
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `TripPay_Payment_Amounts_Audit_${currentTripId}_${Date.now()}.csv`;
-      link.click();
+      const filename = `TripPay_Payment_Amounts_Audit_${currentTripId}_${Date.now()}.csv`;
+      downloadCsvFile(csv, filename);
       showToast('Payment Amounts Audit CSV exported! 📊', 'success');
     }
 
@@ -25060,14 +25207,9 @@ Thank you.`;
         `${stats.totals.collectionRate}%`
       ]);
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `TripPay_Dept_Collection_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const csvText = rows.map(e => e.join(',')).join('\n');
+      downloadCsvFile(csvText, `TripPay_Dept_Collection_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`);
+      showToast('Department collection CSV downloaded!', 'success');
     }
 
     function printDeptCollectionReport() {
@@ -25290,28 +25432,24 @@ Thank you!`;
     }
 
     async function downloadStudentStatementPDF(studentId) {
-      const s = payments.find(p => p.id === studentId);
+      const s = payments.find(p => p.id === studentId) || rawPaymentsList.find(p => p.id === studentId);
       if (!s) return;
 
       const element = document.getElementById('studentStatementPrintable');
       if (!element) return;
 
-      if (typeof html2pdf !== 'undefined') {
-        showToast('Generating official account statement PDF...', 'info');
-        const opt = {
-          margin: 10,
+      showToast('Generating official account statement PDF...', 'info');
+      try {
+        await exportHtmlToPagedPDF({
+          element,
           filename: `Statement_${(s.studentName || 'Student').replace(/[^a-zA-Z0-9]/g, '_')}_${s.receiptCode || Date.now()}.pdf`,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-        html2pdf().set(opt).from(element).save().then(() => {
-          showToast('Statement PDF downloaded successfully!', 'success');
-        }).catch(err => {
-          console.error(err);
-          window.print();
+          orientation: 'portrait',
+          widthPx: 820
         });
-      } else {
+        showToast('Statement PDF downloaded successfully! ✅', 'success');
+      } catch (err) {
+        console.error('Statement PDF error:', err);
+        showToast('PDF failed, opening print view...', 'error');
         window.print();
       }
     }
@@ -26169,11 +26307,7 @@ Thank you!`;
         n.deliveryStatus || ''
       ]);
       const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${(tripConfig.tripTitle || 'TripPay').replace(/\s+/g, '_')}_Notification_History_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
+      downloadCsvFile(csv, `${(tripConfig.tripTitle || 'TripPay').replace(/\s+/g, '_')}_Notification_History_${new Date().toISOString().slice(0, 10)}.csv`);
       showToast('Notification History CSV exported successfully!');
     }
 
@@ -26702,6 +26836,7 @@ Thank you!`;
           updatedAt: new Date().toISOString()
         }, { merge: true });
         tripConfig = { ...tripConfig, ...patch };
+        saveCachedTripConfig(currentTripId, tripConfig);
         renderItineraryAttachments();
         return true;
       } catch (err) {
@@ -27391,19 +27526,6 @@ Thank you!`;
 
       showToast('Generating Official Itinerary PDF...', 'info');
 
-      // Create temporary printable A4 container
-      const printDiv = document.createElement('div');
-      printDiv.id = 'itineraryPdfPrintContainer';
-      printDiv.style.position = 'fixed';
-      printDiv.style.left = '-9999px';
-      printDiv.style.top = '0';
-      printDiv.style.width = '210mm';
-      printDiv.style.backgroundColor = '#ffffff';
-      printDiv.style.color = '#0f172a';
-      printDiv.style.fontFamily = 'system-ui, -apple-system, sans-serif';
-      printDiv.style.padding = '12mm';
-      printDiv.style.boxSizing = 'border-box';
-
       // 1. Assigned Trip Coordinators Card (Feature 96)
       const leadStaffName = tripConfig.inChargeName || tripConfig.receiverName || 'Faculty Staff In-Charge';
       const leadStaffPhone = tripConfig.inChargePhone || tripConfig.coordinatorPhone || (tripConfig.adminPhone || tripConfig.upiId || '').split('@')[0].replace(/\D/g, '').slice(-10) || '9876543210';
@@ -27427,6 +27549,7 @@ Thank you!`;
       });
 
       const htmlContent = `
+        <div style="font-family:system-ui,-apple-system,sans-serif; color:#0f172a; background:#ffffff;">
         <div style="border-bottom: 2px solid #059669; padding-bottom: 12px; margin-bottom: 14px;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
@@ -27529,32 +27652,22 @@ Thank you!`;
           <div>Faculty In-Charge: _______________________</div>
           <div>Principal / Head of Institution: _______________________</div>
         </div>
+        </div>
       `;
 
-      printDiv.innerHTML = htmlContent;
-      document.body.appendChild(printDiv);
-
-      if (typeof html2pdf !== 'undefined') {
-        const cleanTitle = (tripConfig.tripTitle || 'TripPay_Tour').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const opt = {
-          margin: [8, 8, 8, 8],
+      const cleanTitle = (tripConfig.tripTitle || 'TripPay_Tour').replace(/[^a-zA-Z0-9_-]/g, '_');
+      try {
+        await exportHtmlToPagedPDF({
+          html: htmlContent,
           filename: `${cleanTitle}_Official_Itinerary_${new Date().toISOString().slice(0, 10)}.pdf`,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-
-        html2pdf().set(opt).from(printDiv).save().then(() => {
-          document.body.removeChild(printDiv);
-          showToast('Itinerary PDF downloaded successfully!', 'success');
-        }).catch(err => {
-          console.error(err);
-          document.body.removeChild(printDiv);
-          window.print();
+          orientation: 'portrait',
+          widthPx: 860
         });
-      } else {
+        showToast('Itinerary PDF downloaded successfully! ✅', 'success');
+      } catch (err) {
+        console.error('Itinerary PDF error:', err);
+        showToast('PDF failed, opening print view...', 'error');
         window.print();
-        document.body.removeChild(printDiv);
       }
     }
 
@@ -27660,15 +27773,18 @@ Thank you!`;
       const sortF = window.activeSortFilter || 'newest';
 
       const list = payments.filter(p => {
+        if (isTeacherRecord(p)) return false;
         const bal = getBalanceDue(p);
         const isPendingVer = p.status === 'Pending Verification';
         const isRejected = p.status === 'Rejected';
+        const isLeft = isLeftTripRecord(p);
         const matchPill =
           activePillFilter === 'All' ||
-          (activePillFilter === 'Pending' && isPendingVer) ||
-          (activePillFilter === 'Full' && bal === 0) ||
-          (activePillFilter === 'Dues' && bal > 0) ||
-          (activePillFilter === 'Rejected' && isRejected);
+          (activePillFilter === 'Pending' && isPendingVer && !isLeft) ||
+          (activePillFilter === 'Full' && !isRejected && !isLeft && bal === 0) ||
+          (activePillFilter === 'Dues' && !isRejected && !isLeft && bal > 0) ||
+          (activePillFilter === 'Rejected' && isRejected) ||
+          (activePillFilter === 'Left' && isLeft);
 
         const matchStatus = statusF === 'All' || p.status === statusF;
         const matchDept = deptF === 'All' || p.department === deptF;
@@ -27922,7 +28038,7 @@ Thank you!`;
     }
 
     function exportStudentsExcel() {
-      const list = [...payments];
+      const list = payments.filter(p => !isTeacherRecord(p));
       if (list.length === 0) {
         showToast('No student records to export.', 'error');
         return;
@@ -27947,6 +28063,7 @@ Thank you!`;
         const onwardStr = ta && ta.pnrNumber ? `${ta.trainNumber || ''} ${ta.coach || ''}/${ta.seatNumber || ta.seat || ''} (PNR:${ta.pnrNumber})`.trim() : '';
         const returnStr = rta && rta.pnrNumber ? `${rta.trainNumber || ''} ${rta.coach || ''}/${rta.seatNumber || rta.seat || ''} (PNR:${rta.pnrNumber})`.trim() : '';
         const roomStr = rm ? `${rm.hotelName || 'Hotel'} - Rm ${rm.roomNumber || ''}` : '';
+        const statusStr = isLeftTripRecord(p) ? `Left Trip (${p.leftType === 'with_refund' ? 'With Refund' : 'No Refund'})` : (p.status || '');
         const bg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
 
         return `<tr style="background:${bg};">
@@ -27968,7 +28085,7 @@ Thank you!`;
           ${numCell(sum.netPaid)}
           ${numCell(sum.balanceDue)}
           ${numCell(sum.totalRefunded)}
-          ${textCell(p.status || '')}
+          ${textCell(statusStr)}
           ${textCell(p.paymentApp || '')}
           ${textCell(p.utr || '')}
           ${textCell(p.accessCode || '')}
@@ -27977,7 +28094,7 @@ Thank you!`;
           ${textCell(onwardStr)}
           ${textCell(returnStr)}
           ${textCell(roomStr)}
-          ${textCell(p.remarks || '')}
+          ${textCell(isLeftTripRecord(p) && p.leftReason ? `Left: ${p.leftReason}${p.remarks ? ' | ' + p.remarks : ''}` : (p.remarks || ''))}
           ${textCell(p.createdDateStr || '')}
         </tr>`;
       }).join('');
@@ -28013,7 +28130,11 @@ Thank you!`;
     }
 
     function exportStudentsCSV() {
-      const list = payments;
+      const list = payments.filter(p => !isTeacherRecord(p));
+      if (list.length === 0) {
+        showToast('No student records to export.', 'error');
+        return;
+      }
       const roomsArr = Array.isArray(rawRoomsList) ? rawRoomsList : [];
       const escCsv = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
       const headers = [
@@ -28030,6 +28151,8 @@ Thank you!`;
         const onwardStr = ta && ta.pnrNumber ? `${ta.trainNumber || ''} ${ta.coach || ''}/${ta.seatNumber || ta.seat || ''} (PNR:${ta.pnrNumber})`.trim() : '';
         const returnStr = rta && rta.pnrNumber ? `${rta.trainNumber || ''} ${rta.coach || ''}/${rta.seatNumber || rta.seat || ''} (PNR:${rta.pnrNumber})`.trim() : '';
         const roomStr = rm ? `${rm.hotelName || 'Hotel'} - Rm ${rm.roomNumber || ''}` : '';
+        const statusStr = isLeftTripRecord(p) ? `Left Trip (${p.leftType === 'with_refund' ? 'With Refund' : 'No Refund'})` : (p.status || '');
+        const remarksStr = isLeftTripRecord(p) && p.leftReason ? `Left: ${p.leftReason}${p.remarks ? ' | ' + p.remarks : ''}` : (p.remarks || '');
         return [
           idx + 1,
           escCsv(getStudentTripId(p)),
@@ -28049,7 +28172,7 @@ Thank you!`;
           sum.netPaid,
           sum.balanceDue,
           sum.totalRefunded,
-          escCsv(p.status || ''),
+          escCsv(statusStr),
           escCsv(p.paymentApp || ''),
           escCsv(p.utr || ''),
           escCsv(p.accessCode || ''),
@@ -28058,16 +28181,12 @@ Thank you!`;
           escCsv(onwardStr),
           escCsv(returnStr),
           escCsv(roomStr),
-          escCsv(p.remarks || ''),
+          escCsv(remarksStr),
           escCsv(p.createdDateStr || '')
         ];
       });
-      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Complete_Student_Details_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      downloadCsvFile(csv, `Complete_Student_Details_${new Date().toISOString().slice(0, 10)}.csv`);
       showToast(`Complete Student CSV downloaded (${list.length} records)!`);
     }
 
@@ -28719,12 +28838,13 @@ Thank you!`;
       }
 
       const activeTrip = (Array.isArray(allTrips) ? allTrips.find(t => t.id === currentTripId) : null) || {};
+      const pickSetting = (cfgVal, metaVal, fallback = '') => (cfgVal !== undefined && cfgVal !== null && String(cfgVal).trim() !== '') ? cfgVal : ((metaVal !== undefined && metaVal !== null && String(metaVal).trim() !== '') ? metaVal : fallback);
 
-      // Effective trip values merging active multi-trip metadata and tripConfig
-      const effectiveLogo = activeTrip.customLogoUrl || tripConfig.customLogoUrl || DEFAULT_LOGO_URL;
-      const effectiveTitle = activeTrip.tripTitle || tripConfig.tripTitle || '';
-      const effectiveDest = activeTrip.destination || tripConfig.destination || '';
-      let effectiveDate = activeTrip.tripDate || tripConfig.tripDate || '';
+      // Authoritative settings: prefer live tripConfig (trip_settings) first, fall back to trips_master metadata
+      const effectiveLogo = pickSetting(tripConfig.customLogoUrl, activeTrip.customLogoUrl, DEFAULT_LOGO_URL);
+      const effectiveTitle = pickSetting(tripConfig.tripTitle, activeTrip.tripTitle, '');
+      const effectiveDest = pickSetting(tripConfig.destination, activeTrip.destination, '');
+      let effectiveDate = pickSetting(tripConfig.tripDate, activeTrip.tripDate, '');
       // Ensure date format compatibility with HTML5 input date (YYYY-MM-DD)
       if (effectiveDate && !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
         try {
@@ -28734,23 +28854,24 @@ Thank you!`;
           }
         } catch (e) { }
       }
-      const effectiveAmount = activeTrip.tripAmount !== undefined ? Number(activeTrip.tripAmount) : (Number(tripConfig.tripAmount) || 1500);
-      const effectiveAdvance = activeTrip.advanceAmount !== undefined ? Number(activeTrip.advanceAmount) : (Number(tripConfig.advanceAmount) || 500);
-      const effectiveCap = activeTrip.maxStudentsLimit !== undefined ? (Number(activeTrip.maxStudentsLimit) || '') : (Number(tripConfig.maxStudentsLimit) || '');
-      const effectiveUpi = activeTrip.upiId || tripConfig.upiId || '';
-      const effectiveReceiver = activeTrip.receiverName || tripConfig.receiverName || '';
+      const effectiveAmount = (tripConfig.tripAmount !== undefined && Number(tripConfig.tripAmount) > 0) ? Number(tripConfig.tripAmount) : (activeTrip.tripAmount !== undefined ? Number(activeTrip.tripAmount) : 1500);
+      const effectiveAdvance = (tripConfig.advanceAmount !== undefined && tripConfig.advanceAmount !== null && tripConfig.advanceAmount !== '') ? Number(tripConfig.advanceAmount) : (activeTrip.advanceAmount !== undefined ? Number(activeTrip.advanceAmount) : 500);
+      const capNum = (tripConfig.maxStudentsLimit !== undefined && tripConfig.maxStudentsLimit !== null && tripConfig.maxStudentsLimit !== '') ? Number(tripConfig.maxStudentsLimit) : Number(activeTrip.maxStudentsLimit);
+      const effectiveCap = capNum > 0 ? capNum : '';
+      const effectiveUpi = pickSetting(tripConfig.upiId, activeTrip.upiId, '');
+      const effectiveReceiver = pickSetting(tripConfig.receiverName, activeTrip.receiverName, '');
       const effectiveEmail = tripConfig.adminEmail || 'admin@trippay.com';
 
-      const effectiveBanner = activeTrip.heroBannerUrl || tripConfig.heroBannerUrl || '';
+      const effectiveBanner = pickSetting(tripConfig.heroBannerUrl, activeTrip.heroBannerUrl, '');
       const bannerInp = document.getElementById('setHeroBannerUrl');
       if (bannerInp) bannerInp.value = effectiveBanner;
       previewHeroBannerUrl(effectiveBanner);
 
-      const effectiveInCharge = activeTrip.inChargeName || tripConfig.inChargeName || '';
+      const effectiveInCharge = pickSetting(tripConfig.inChargeName, activeTrip.inChargeName, '');
       const inChargeInp = document.getElementById('setInChargeName');
       if (inChargeInp) inChargeInp.value = formatUpperName(effectiveInCharge);
 
-      const effectiveInChargePhone = activeTrip.inChargePhone || activeTrip.coordinatorPhone || tripConfig.inChargePhone || tripConfig.coordinatorPhone || '';
+      const effectiveInChargePhone = pickSetting(tripConfig.inChargePhone || tripConfig.coordinatorPhone, activeTrip.inChargePhone || activeTrip.coordinatorPhone, '');
       const inChargePhoneInp = document.getElementById('setInChargePhone');
       if (inChargePhoneInp) inChargePhoneInp.value = effectiveInChargePhone;
 
@@ -28768,7 +28889,7 @@ Thank you!`;
       if (dateInp) dateInp.value = effectiveDate;
 
       // Effective Registration Deadline for datetime-local
-      let effectiveDeadline = activeTrip.registrationDeadline || tripConfig.registrationDeadline || '';
+      let effectiveDeadline = pickSetting(tripConfig.registrationDeadline, activeTrip.registrationDeadline, '');
       if (effectiveDeadline && effectiveDeadline.length > 16) {
         effectiveDeadline = effectiveDeadline.slice(0, 16);
       }
@@ -28980,6 +29101,8 @@ Thank you!`;
         }
 
         tripConfig = { ...tripConfig, ...updated };
+        tripSettingsLoadedMap[currentTripId] = true;
+        saveCachedTripConfig(currentTripId, tripConfig);
         // Keep in-memory allTrips entry in sync
         const curIdx = allTrips.findIndex(t => t.id === currentTripId);
         if (curIdx !== -1) {
@@ -29822,23 +29945,30 @@ Thank you!`;
     }
 
     function openEditTripModal(tripId) {
-      const trip = allTrips.find(t => t.id === tripId) || {
-        id: tripId,
-        tripTitle: tripConfig.tripTitle || '',
-        destination: tripConfig.destination || '',
-        description: tripConfig.description || '',
-        startDate: tripConfig.startDate || '',
-        endDate: tripConfig.endDate || '',
-        tripDate: tripConfig.tripDate || '',
-        registrationDeadline: tripConfig.registrationDeadline || '',
-        status: tripConfig.status || 'Active',
-        tripAmount: tripConfig.tripAmount || 1500,
-        advanceAmount: tripConfig.advanceAmount || 500,
-        maxStudentsLimit: tripConfig.maxStudentsLimit || '',
-        allowedDepartments: tripConfig.allowedDepartments || ['All'],
-        upiId: tripConfig.upiId || '',
-        receiverName: tripConfig.receiverName || ''
-      };
+      const baseMeta = allTrips.find(t => t.id === tripId) || {};
+      const trip = (tripId === currentTripId)
+        ? { ...baseMeta, ...tripConfig, id: tripId }
+        : {
+          id: tripId,
+          tripTitle: baseMeta.tripTitle || '',
+          destination: baseMeta.destination || '',
+          description: baseMeta.description || '',
+          startDate: baseMeta.startDate || '',
+          endDate: baseMeta.endDate || '',
+          tripDate: baseMeta.tripDate || '',
+          registrationDeadline: baseMeta.registrationDeadline || '',
+          status: baseMeta.status || 'Active',
+          tripAmount: baseMeta.tripAmount || 1500,
+          advanceAmount: baseMeta.advanceAmount !== undefined ? baseMeta.advanceAmount : 500,
+          maxStudentsLimit: baseMeta.maxStudentsLimit || '',
+          allowedDepartments: baseMeta.allowedDepartments || ['All'],
+          upiId: baseMeta.upiId || tripConfig.upiId || '',
+          receiverName: baseMeta.receiverName || tripConfig.receiverName || '',
+          inChargeName: baseMeta.inChargeName || tripConfig.inChargeName || '',
+          inChargePhone: baseMeta.inChargePhone || baseMeta.coordinatorPhone || tripConfig.inChargePhone || '',
+          assignedAdmins: baseMeta.assignedAdmins || [],
+          isArchived: baseMeta.isArchived
+        };
 
       const editIdInp = document.getElementById('editTripId');
       if (editIdInp) editIdInp.value = trip.id;
@@ -30057,6 +30187,8 @@ Thank you!`;
         // 4. If currently active, sync config and update UI
         if (tripId === currentTripId) {
           tripConfig = { ...tripConfig, ...updatedTripMeta };
+          tripSettingsLoadedMap[currentTripId] = true;
+          saveCachedTripConfig(currentTripId, tripConfig);
           applyTripConfigToUI();
           updateActiveTripUI();
           if (isAdminLoggedIn) renderDashboard();
@@ -30550,12 +30682,8 @@ Thank you!`;
         escCsv(p.returnTrainAllocation ? (p.returnTrainAllocation.coach || '') + '/' + (p.returnTrainAllocation.seatNumber || p.returnTrainAllocation.seat || '') : '')
       ]);
 
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `Trip_Students_Manifest_${currentTripStudentsTargetId}_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      downloadCsvFile(csvContent, `Trip_Students_Manifest_${currentTripStudentsTargetId}_${new Date().toISOString().slice(0, 10)}.csv`);
       showToast(`Exported complete student manifest for #${currentTripStudentsTargetId}! ✅`, 'success');
     }
 
@@ -35068,14 +35196,9 @@ Thank you!`;
         ]);
       });
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `TripPay_Waiting_List_Report_${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csvText = rows.map(e => e.map(esc).join(',')).join('\n');
+      downloadCsvFile(csvText, `TripPay_Waiting_List_Report_${new Date().toISOString().slice(0, 10)}.csv`);
       showToast('Waiting List CSV report downloaded!', 'success');
     }
 
@@ -35086,13 +35209,8 @@ Thank you!`;
         return;
       }
 
-      const printDiv = document.createElement('div');
-      printDiv.style.padding = '24px';
-      printDiv.style.fontFamily = 'Arial, sans-serif';
-      printDiv.style.color = '#0f172a';
-      printDiv.style.background = '#ffffff';
-
-      let htmlContent = `
+      const htmlContent = `
+        <div style="font-family:Arial,sans-serif; color:#0f172a; background:#ffffff;">
         <div style="border-bottom:2px solid #e11d48; padding-bottom:12px; margin-bottom:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
@@ -35121,7 +35239,7 @@ Thank you!`;
           <tbody>
             ${list.map((p, idx) => `
               <tr style="border-bottom:1px solid #e2e8f0;">
-                <td style="padding:6px 8px; border:1px solid #e2e8f0; font-mono;">${idx + 1}</td>
+                <td style="padding:6px 8px; border:1px solid #e2e8f0; font-family:monospace;">${idx + 1}</td>
                 <td style="padding:6px 8px; border:1px solid #e2e8f0; font-weight:bold;">${escapeHtml(p.studentName)}</td>
                 <td style="padding:6px 8px; border:1px solid #e2e8f0;">${escapeHtml(p.studentDept)} (${escapeHtml(p.studentRoll)})</td>
                 <td style="padding:6px 8px; border:1px solid #e2e8f0; font-family:monospace;">${escapeHtml(p.studentPhone)}</td>
@@ -35133,31 +35251,22 @@ Thank you!`;
             `).join('')}
           </tbody>
         </table>
+        </div>
       `;
 
-      printDiv.innerHTML = htmlContent;
-      document.body.appendChild(printDiv);
-
-      if (typeof html2pdf !== 'undefined') {
-        showToast('Generating Waiting List PDF...', 'info');
-        const opt = {
-          margin: 10,
+      showToast('Generating Waiting List PDF...', 'info');
+      try {
+        await exportHtmlToPagedPDF({
+          html: htmlContent,
           filename: `TripPay_Waiting_List_Report_${new Date().toISOString().slice(0, 10)}.pdf`,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-        };
-        html2pdf().set(opt).from(printDiv).save().then(() => {
-          document.body.removeChild(printDiv);
-          showToast('Waiting List PDF downloaded!', 'success');
-        }).catch(err => {
-          console.error(err);
-          window.print();
-          document.body.removeChild(printDiv);
+          orientation: 'landscape',
+          widthPx: 1120
         });
-      } else {
+        showToast('Waiting List PDF downloaded! ✅', 'success');
+      } catch (err) {
+        console.error('Waiting list PDF error:', err);
+        showToast('PDF failed, opening print view...', 'error');
         window.print();
-        document.body.removeChild(printDiv);
       }
     }
 
@@ -36256,20 +36365,12 @@ Thank you!`;
       parseCoachRowsForType('onward', '🚂 ONWARD JOURNEY COACH PASSENGERS');
       parseCoachRowsForType('return', '🔄 RETURN JOURNEY COACH PASSENGERS');
 
-      const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TripPay_Railway_Coach_List_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const csvContent = rows.map(r => r.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      downloadCsvFile(csvContent, `TripPay_Railway_Coach_List_${new Date().toISOString().slice(0, 10)}.csv`);
       showToast('Coach-wise passenger list (Onward & Return separated) exported! ✅', 'success');
     }
 
-    function exportRailwayCoachManifestPDF() {
+    async function exportRailwayCoachManifestPDF() {
       if (!pnrRecords || pnrRecords.length === 0) {
         showToast('No railway PNR records available to export.', 'error');
         return;
@@ -36304,13 +36405,6 @@ Thank you!`;
 
       const onwardCoachMap = buildCoachMapForJourney('onward');
       const returnCoachMap = buildCoachMapForJourney('return');
-
-      const printDiv = document.createElement('div');
-      printDiv.id = 'tempRailwayManifestPrint';
-      printDiv.style.padding = '24px';
-      printDiv.style.fontFamily = 'Arial, sans-serif';
-      printDiv.style.color = '#0f172a';
-      printDiv.style.background = '#ffffff';
 
       const renderCoachSectionHtml = (title, coachMap, badgeColor) => {
         const coaches = Object.keys(coachMap).sort();
@@ -36364,7 +36458,8 @@ Thank you!`;
         return secHtml;
       };
 
-      let htmlContent = `
+      const htmlContent = `
+        <div style="font-family:Arial,sans-serif; color:#0f172a; background:#ffffff;">
         <div style="border-bottom:2px solid #0f172a; padding-bottom:12px; margin-bottom:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
@@ -36379,28 +36474,23 @@ Thank you!`;
         </div>
         ${renderCoachSectionHtml('🚂 ONWARD JOURNEY COACH MANIFESTS', onwardCoachMap, 'emerald')}
         ${renderCoachSectionHtml('🔄 RETURN JOURNEY COACH MANIFESTS', returnCoachMap, 'purple')}
+        </div>
       `;
 
-      printDiv.innerHTML = htmlContent;
-      document.body.appendChild(printDiv);
-
-      const opt = {
-        margin: [8, 8, 8, 8],
-        filename: `Coach_Manifest_${currentTripId}_${Date.now()}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      html2pdf().set(opt).from(printDiv).save().then(() => {
-        document.body.removeChild(printDiv);
+      showToast('Generating Coach Manifest PDF...', 'info');
+      try {
+        await exportHtmlToPagedPDF({
+          html: htmlContent,
+          filename: `Coach_Manifest_${currentTripId}_${Date.now()}.pdf`,
+          orientation: 'portrait',
+          widthPx: 860
+        });
         showToast('Separated coach manifest PDF downloaded! ✅', 'success');
-      }).catch(err => {
+      } catch (err) {
         console.error('Coach manifest PDF generation error:', err);
-        if (document.body.contains(printDiv)) document.body.removeChild(printDiv);
         showToast('Failed to export PDF, opening print preview instead.', 'info');
         window.print();
-      });
+      }
     }
 
     async function handleRefreshPNRStatus(pnrNumber) {
@@ -38549,9 +38639,17 @@ Thank you!`;
 
       try {
         tripConfig.destination = destStr;
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trips_master', currentTripId), {
-          destination: destStr
+        const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId), {
+          destination: destStr,
+          updatedAt: Date.now()
         }, { merge: true });
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trips_master', currentTripId), {
+          destination: destStr,
+          updatedAt: Date.now()
+        }, { merge: true });
+        saveCachedTripConfig(currentTripId, tripConfig);
+        applyTripConfigToUI();
         updateActiveTripUI();
         showToast(`Trip destination updated to ${destStr}!`);
         logSecurityEvent('TRIP_DESTINATION_UPDATED', currentTripId, `Railway Station: ${destStr}`);
@@ -42039,14 +42137,8 @@ Guidelines:
         ]);
       });
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `Executive_Analytics_${currentTripId}_${Date.now()}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const csvContent = rows.map(e => e.map(val => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadCsvFile(csvContent, `Executive_Analytics_${currentTripId}_${Date.now()}.csv`);
       showToast('Executive Analytics CSV exported successfully!', 'success');
     }
 
@@ -42068,14 +42160,8 @@ Guidelines:
         rows.push(['Activity', title, desc, 'User/Admin', time]);
       });
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `Activity_Audit_Log_${currentTripId}_${Date.now()}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const csvContent = rows.map(e => e.map(val => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadCsvFile(csvContent, `Activity_Audit_Log_${currentTripId}_${Date.now()}.csv`);
       showToast('Activity Log CSV exported successfully!', 'success');
     }
 
@@ -44040,41 +44126,27 @@ Guidelines:
       window.print();
     }
 
-    function generateAndDownloadReportPDF(reportType, customOpts = {}) {
-      if (typeof html2pdf === 'undefined') {
-        showToast('PDF export library is loading, please try again.', 'error');
-        return;
-      }
-
+    async function generateAndDownloadReportPDF(reportType, customOpts = {}) {
       const journeyChoice = customOpts.journey || document.getElementById('reportSelectJourney_' + reportType)?.value || 'both';
       const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_' + reportType)?.value || 'all';
       const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_' + reportType)?.value || 'both';
-      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice });
+      const profileChoice = customOpts.profile || document.getElementById('reportSelectProfile_' + reportType)?.value || 'all';
+      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice, profile: profileChoice });
       if (!reportData) return;
 
       showToast(`Generating PDF for ${reportData.title}...`, 'info');
-
-      const container = document.createElement('div');
-      container.style.cssText = `position:fixed;left:-9999px;top:0;width:${reportData.landscape ? '1100px' : '800px'};background:#ffffff;padding:24px;color:#0f172a;font-family:Inter,sans-serif;`;
-      container.innerHTML = renderReportDocumentHtml(reportData);
-      document.body.appendChild(container);
-
-      const opt = {
-        margin: [8, 8, 10, 8],
-        filename: `${reportData.id}_${currentTripId}_${Date.now()}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: reportData.landscape ? 'landscape' : 'portrait' }
-      };
-
-      html2pdf().set(opt).from(container).save().then(() => {
-        document.body.removeChild(container);
+      try {
+        await exportHtmlToPagedPDF({
+          html: `<div style="font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#ffffff;">${renderReportDocumentHtml(reportData)}</div>`,
+          filename: `${reportData.id}_${currentTripId}_${Date.now()}.pdf`,
+          orientation: reportData.landscape ? 'landscape' : 'portrait',
+          widthPx: reportData.landscape ? 1140 : 860
+        });
         showToast('PDF downloaded successfully! ✅', 'success');
-      }).catch(err => {
-        console.error('PDF generation error:', err);
-        if (document.body.contains(container)) document.body.removeChild(container);
+      } catch (err) {
+        console.error('Report PDF generation error:', err);
         showToast('Failed to generate PDF.', 'error');
-      });
+      }
     }
 
     function downloadCurrentReportPDF() {
@@ -44085,7 +44157,8 @@ Guidelines:
       const journeyChoice = customOpts.journey || document.getElementById('reportSelectJourney_' + reportType)?.value || 'both';
       const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_' + reportType)?.value || 'all';
       const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_' + reportType)?.value || 'both';
-      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice });
+      const profileChoice = customOpts.profile || document.getElementById('reportSelectProfile_' + reportType)?.value || 'all';
+      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice, profile: profileChoice });
       if (!reportData) return;
 
       const title = reportData.title;
@@ -44141,13 +44214,15 @@ Guidelines:
         '<' + '/body>' +
         '<' + '/html>';
 
-      const blob = new Blob([excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const blob = new Blob(['\uFEFF' + excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const excelUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = excelUrl;
       a.download = `${reportData.id}_${currentTripId}_${Date.now()}.xls`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(excelUrl), 5000);
       showToast(`${reportData.title} exported to Excel! ✅`, 'success');
     }
 
@@ -44159,7 +44234,8 @@ Guidelines:
       const journeyChoice = customOpts.journey || document.getElementById('reportSelectJourney_' + reportType)?.value || 'both';
       const deptChoice = customOpts.dept || document.getElementById('reportSelectDept_' + reportType)?.value || 'all';
       const genderChoice = customOpts.gender || document.getElementById('reportSelectGender_' + reportType)?.value || 'both';
-      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice });
+      const profileChoice = customOpts.profile || document.getElementById('reportSelectProfile_' + reportType)?.value || 'all';
+      const reportData = buildMasterReportData(reportType, { ...customOpts, journey: journeyChoice, dept: deptChoice, gender: genderChoice, profile: profileChoice });
       if (!reportData) return;
 
       const rows = [
@@ -44182,14 +44258,8 @@ Guidelines:
         (reportData.rows || []).forEach(row => rows.push(row.map(cell => `"${String(cell !== undefined ? cell : '').replace(/"/g, '""')}"`)));
       }
 
-      const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${reportData.id}_${currentTripId}_${Date.now()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      const csvContent = rows.map(r => r.join(',')).join('\n');
+      downloadCsvFile(csvContent, `${reportData.id}_${currentTripId}_${Date.now()}.csv`);
       showToast(`${reportData.title} exported to CSV! ✅`, 'success');
     }
 
@@ -44546,6 +44616,7 @@ Guidelines:
       const val = prompt('Enter Total Target Budget for this trip (₹):', current);
       if (val && !isNaN(val)) {
         tripConfig.tripBudget = Number(val);
+        saveCachedTripConfig(currentTripId, tripConfig);
         const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
         setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId), {
           tripBudget: Number(val)
@@ -45842,12 +45913,29 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
         tripConfig.upiId = upi;
         tripConfig.receiverName = receiver;
 
+        const activeConfigDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', 'main_config'), {
           paymentGateway: gw,
           upiId: upi,
           receiverName: receiver,
           updatedAt: Date.now()
         }, { merge: true });
+        if (activeConfigDocId !== 'main_config') {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', activeConfigDocId), {
+            paymentGateway: gw,
+            upiId: upi,
+            receiverName: receiver,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trips_master', currentTripId), {
+          upiId: upi,
+          receiverName: receiver,
+          updatedAt: Date.now()
+        }, { merge: true });
+        saveCachedTripConfig(currentTripId, tripConfig);
+        applyTripConfigToUI();
+        updateDynamicUpiLinks();
 
         showToast('Universal payment gateway settings saved and synced to cloud! ✓', 'success');
       } catch (e) {
@@ -47436,12 +47524,7 @@ Found ${duplicates.length} duplicate UTR numbers across multiple students:
         csv += `"${r.roomNumber || ''}","${r.floor || ''}","${r.roomType || ''}",${r.capacity || 4},${assigned.length},"${occupantsStr.replace(/"/g, '""')}","${r.checkInStatus || 'Pending'}","${(r.hotelName || '').replace(/"/g, '""')}"\n`;
       });
 
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `TripPay_Hotel_Room_Allocation_${currentTripId}_${Date.now()}.csv`;
-      link.click();
+      downloadCsvFile(csv, `TripPay_Hotel_Room_Allocation_${currentTripId}_${Date.now()}.csv`);
       showToast('Room Allocation CSV exported! 📋', 'success');
     }
 
@@ -48622,12 +48705,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       csv += `Room Sharing Density,4-Quad,${sharingDensity}-Sharing,${sharingDensity - 4}\n`;
       csv += `Contingency Reserve,10%,${currentSimReservePct}%,0%\n`;
 
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TripPay_Simulation_Report_${currentTripId}_${Date.now()}.csv`;
-      a.click();
+      downloadCsvFile(csv, `TripPay_Simulation_Report_${currentTripId}_${Date.now()}.csv`);
       showToast('Simulation Report CSV exported! 📋', 'success');
     }
 
@@ -49191,6 +49269,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       tripConfig.consentLetterTo = consentLetterTo;
       tripConfig.consentLetterSubject = consentLetterSubject;
       tripConfig.consentLetterTemplate = safeBody;
+      saveCachedTripConfig(currentTripId, tripConfig);
 
       try {
         const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
@@ -49217,6 +49296,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       tripConfig.consentLetterTo = '';
       tripConfig.consentLetterSubject = '';
       tripConfig.consentLetterTemplate = '';
+      saveCachedTripConfig(currentTripId, tripConfig);
       try {
         const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId), {
@@ -51996,7 +52076,11 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       fillLeftTripRefundPreset,
       updateLeftTripImpactPreview,
       handleLeftTripSubmit,
-      restoreLeftTripParticipant
+      restoreLeftTripParticipant,
+      getCachedTripConfig,
+      saveCachedTripConfig,
+      downloadCsvFile,
+      exportHtmlToPagedPDF
     });
 
     // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
