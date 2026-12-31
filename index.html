@@ -2071,6 +2071,41 @@
           </div>
         </div>
 
+        <!-- Participant Checkpoint Attendance & Checkpoint Details Card -->
+        <div id="pDashAttendanceSection" class="expressive-card border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+                <i data-lucide="map-pin-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-display font-extrabold text-base sm:text-lg text-slate-900">Trip Checkpoints &amp; My Attendance</h4>
+                <p class="text-xs text-slate-500">Live verification status and details across all trip checkpoints</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="pDashAttendanceSummaryBadge"
+                class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                0 / 0 Checkpoints Attended
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+              <span>Overall Checkpoint Completion</span>
+              <span id="pDashAttendancePctText" class="font-mono font-extrabold text-emerald-700">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden border border-slate-200/80">
+              <div id="pDashAttendanceBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div id="pDashAttendanceCheckpointsList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Populated dynamically via renderParticipantCheckpointAttendance() -->
+          </div>
+        </div>
+
         <div id="userTrainTicketCardContainer"></div>
       </div>
     </section>
@@ -4819,32 +4854,37 @@
             </div>
             <!-- Actions Ribbon (Features 75, 78, 85) -->
             <div class="admin-scroll-controls flex items-center gap-2">
+              <button type="button" onclick="openCheckpointModal()"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition shrink-0">
+                <i data-lucide="map-pin-plus" class="w-4 h-4"></i>
+                <span>+ Add Checkpoint</span>
+              </button>
               <button type="button" onclick="openQrScannerModal()"
-                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-xs flex items-center gap-2 shadow-md transition">
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-xs flex items-center gap-2 shadow-md transition shrink-0">
                 <i data-lucide="camera" class="w-4 h-4"></i>
                 <span>Launch QR Scanner</span>
               </button>
               <button type="button" onclick="markAllVisibleAttendance(true)"
-                class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition"
-                title="Mark all currently visible students present for the active session">
+                class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition shrink-0"
+                title="Mark all currently visible students present for the active checkpoint">
                 <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
                 <span>Mark All Present</span>
               </button>
               <button type="button" onclick="exportAttendancePDF()"
-                class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition"
-                title="Download printable official Attendance Register PDF">
+                class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition shrink-0"
+                title="Download printable official Checkpoint Attendance Register PDF">
                 <i data-lucide="file-text" class="w-3.5 h-3.5 text-emerald-400"></i>
                 <span class="hidden sm:inline">Export PDF</span>
                 <span class="sm:hidden">PDF</span>
               </button>
               <button type="button" onclick="exportAttendanceCSV()"
-                class="px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition"
+                class="px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition shrink-0"
                 title="Download CSV spreadsheet for Excel / Google Sheets">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                 <span>CSV</span>
               </button>
               <button type="button" onclick="shareAttendanceWhatsApp()"
-                class="px-3.5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition"
+                class="px-3.5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition shrink-0"
                 title="Share formatted Attendance Report on WhatsApp">
                 <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline">Share Report</span>
@@ -4853,30 +4893,57 @@
             </div>
           </div>
 
+          <!-- Multi-Checkpoint Selector & Checkpoint Details Command Panel -->
+          <div id="checkpointsCommandPanel" class="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="milestone" class="w-4 h-4 text-emerald-600"></i>
+                  <span>Trip Checkpoints &amp; Roll-Call Stages</span>
+                </span>
+                <span id="checkpointsTotalCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">2 Checkpoints</span>
+              </div>
+              <button type="button" onclick="openCheckpointModal()"
+                class="text-[11px] font-extrabold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                <i data-lucide="plus" class="w-3 h-3"></i> New Checkpoint
+              </button>
+            </div>
+
+            <!-- Interactive Checkpoint Pills Bar -->
+            <div id="checkpointsPillBar" class="admin-scroll-controls flex items-center gap-2 overflow-x-auto pb-1">
+              <!-- Populated dynamically by renderCheckinRoster() -->
+            </div>
+
+            <!-- Active Checkpoint Details Card -->
+            <div id="activeCheckpointDetailCard" class="rounded-2xl bg-white border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs">
+              <!-- Populated dynamically by renderActiveCheckpointDetailsCard() -->
+            </div>
+          </div>
+
           <!-- Attendance Statistics & Percentages Strip (Feature 84) -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <!-- 1. Boarding Attendance (Feature 76) -->
+            <!-- 1. Active Checkpoint Attendance -->
             <div
               class="p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200/80 flex items-center justify-between shadow-2xs">
-              <div>
-                <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">1. Boarding (Campus)</p>
-                <div class="flex items-baseline gap-2 mt-0.5">
+              <div class="min-w-0">
+                <p id="checkinActiveCardLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 truncate">1. Boarding (Campus)</p>
+                <div class="flex items-baseline gap-2 mt-0.5 flex-wrap">
                   <p id="checkinCountBoarded" class="font-display text-2xl font-extrabold text-emerald-900">0</p>
                   <span id="checkinPctBoarded"
                     class="text-xs font-mono font-bold text-emerald-700 bg-emerald-200/60 px-1.5 py-0.2 rounded-md">0%</span>
                 </div>
-                <p class="text-[10px] text-emerald-700/80 mt-1">Bus Departure Attendance</p>
+                <p id="checkinActiveCardSub" class="text-[10px] text-emerald-700/80 mt-1 truncate">Active Checkpoint Present</p>
               </div>
               <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                <i data-lucide="bus" class="w-5 h-5"></i>
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
               </div>
             </div>
 
-            <!-- 2. Arrival Attendance (Feature 77) -->
+            <!-- 2. Arrival / Overall Checkpoint Average -->
             <div
               class="p-4 rounded-2xl bg-sky-50/90 border border-sky-200/80 flex items-center justify-between shadow-2xs">
               <div>
-                <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">2. Destination Arrival</p>
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Destination Arrival</p>
                 <div class="flex items-baseline gap-2 mt-0.5">
                   <p id="checkinCountArrived" class="font-display text-2xl font-extrabold text-sky-900">0</p>
                   <span id="checkinPctArrived"
@@ -4899,7 +4966,7 @@
                   <span id="checkinPctAbsent"
                     class="text-xs font-mono font-bold text-amber-700 bg-amber-200/60 px-1.5 py-0.2 rounded-md">0%</span>
                 </div>
-                <p class="text-[10px] text-amber-700/80 mt-1">Pending Checkpoint</p>
+                <p class="text-[10px] text-amber-700/80 mt-1">Pending Active Checkpoint</p>
               </div>
               <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                 <i data-lucide="clock" class="w-5 h-5"></i>
@@ -4915,7 +4982,7 @@
                   <p id="checkinCountTotal" class="font-display text-2xl font-extrabold text-slate-900">0</p>
                   <span class="text-xs text-slate-500 font-bold">Students</span>
                 </div>
-                <p class="text-[10px] text-slate-500 mt-1">Verified & Active Roster</p>
+                <p class="text-[10px] text-slate-500 mt-1">Verified &amp; Active Roster</p>
               </div>
               <div class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0">
                 <i data-lucide="users" class="w-5 h-5"></i>
@@ -4926,7 +4993,7 @@
           <!-- Overall Attendance Progress Bar -->
           <div class="bg-slate-100 rounded-full h-3 overflow-hidden flex shadow-inner">
             <div id="attendanceProgressBarBoarded" class="bg-emerald-500 h-full transition-all duration-500"
-              style="width: 0%" title="Boarding %"></div>
+              style="width: 0%" title="Active Checkpoint %"></div>
             <div id="attendanceProgressBarArrived" class="bg-sky-500 h-full transition-all duration-500"
               style="width: 0%" title="Arrival %"></div>
           </div>
@@ -4963,7 +5030,7 @@
 
           <!-- Filters & Controls Bar (Features 78, 80, 81) -->
           <div
-            class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs">
+            class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs flex-wrap">
             <!-- Search Input -->
             <div class="relative flex-1 w-full md:w-auto md:min-w-[200px]">
               <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -4972,19 +5039,29 @@
                 class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-emerald-500 text-xs text-slate-900 font-bold" />
             </div>
 
-            <!-- Session Tabs (Boarding vs Arrival vs Dual) (Features 76, 77) -->
+            <!-- Active Checkpoint Filter Select + Quick Switch -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label for="attendanceCheckpointSelect" class="font-bold text-emerald-700 text-[11px] shrink-0">Checkpoint:</label>
+              <select id="attendanceCheckpointSelect" onchange="selectActiveAttendanceCheckpoint(this.value)"
+                class="px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-300 text-xs font-extrabold text-emerald-950 focus:outline-none max-w-[210px]">
+                <option value="chk_boarding">1. Boarding (Departure)</option>
+                <option value="chk_arrival">2. Destination Arrival</option>
+              </select>
+            </div>
+
+            <!-- Legacy Quick Buttons (Boarding vs Arrival vs Both) kept in sync -->
             <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shrink-0">
               <button type="button" id="attSessionBtn-boarding" onclick="switchAttendanceSessionView('boarding')"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition">
                 🚌 Boarding
               </button>
               <button type="button" id="attSessionBtn-arrival" onclick="switchAttendanceSessionView('arrival')"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
                 📍 Arrival
               </button>
               <button type="button" id="attSessionBtn-both" onclick="switchAttendanceSessionView('both')"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
-                📋 Dual Summary
+                class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+                📋 All Matrix
               </button>
             </div>
 
@@ -5036,8 +5113,8 @@
                   <th class="py-3 px-4">#</th>
                   <th class="py-3 px-4">Participant Profile</th>
                   <th class="py-3 px-4">Coach / Berth</th>
-                  <th class="py-3 px-4">1. Boarding Attendance</th>
-                  <th class="py-3 px-4">2. Destination Arrival</th>
+                  <th id="checkinTableActiveColHeader" class="py-3 px-4">Active Checkpoint</th>
+                  <th class="py-3 px-4">All Checkpoints Progress</th>
                   <th class="py-3 px-4 text-right">Attendance Actions</th>
                 </tr>
               </thead>
@@ -11130,18 +11207,29 @@
         </button>
       </div>
 
-      <!-- Active Checkpoint Selector (Features 75, 76, 77) -->
-      <div class="p-1 bg-slate-100 rounded-2xl grid grid-cols-2 gap-1 text-xs">
-        <button type="button" id="btnScanSessionBoarding" onclick="setScannerAttendanceSession('boarding')"
-          class="py-2 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition bg-white text-emerald-800 shadow-xs">
-          <i data-lucide="bus" class="w-3.5 h-3.5"></i>
-          <span>1. Boarding (Departure)</span>
-        </button>
-        <button type="button" id="btnScanSessionArrival" onclick="setScannerAttendanceSession('arrival')"
-          class="py-2 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-900">
-          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-          <span>2. Destination Arrival</span>
-        </button>
+      <!-- Active Checkpoint Selector (Supports All Checkpoints + Boarding & Arrival) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <label for="scannerCheckpointSelect" class="font-extrabold text-slate-700">Active Scan Checkpoint:</label>
+          <span id="scannerCheckpointLocHint" class="text-[11px] font-semibold text-emerald-700 truncate max-w-[230px]">Campus Departure Point</span>
+        </div>
+        <select id="scannerCheckpointSelect" onchange="setScannerAttendanceSession(this.value)"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-300 text-xs font-extrabold text-emerald-950 focus:outline-none">
+          <option value="chk_boarding">1. 🚌 Boarding (Campus Departure)</option>
+          <option value="chk_arrival">2. 📍 Destination Arrival</option>
+        </select>
+        <div class="p-1 bg-slate-100 rounded-2xl grid grid-cols-2 gap-1 text-xs">
+          <button type="button" id="btnScanSessionBoarding" onclick="setScannerAttendanceSession('chk_boarding')"
+            class="py-1.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition bg-white text-emerald-800 shadow-xs">
+            <i data-lucide="bus" class="w-3.5 h-3.5"></i>
+            <span>Boarding</span>
+          </button>
+          <button type="button" id="btnScanSessionArrival" onclick="setScannerAttendanceSession('chk_arrival')"
+            class="py-1.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-900">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+            <span>Arrival</span>
+          </button>
+        </div>
       </div>
 
       <!-- Auto Check-In Option Bar -->
@@ -11244,42 +11332,9 @@
           </div>
         </div>
 
-        <!-- 1. Boarding Checkpoint -->
-        <div class="p-3 bg-emerald-50/50 rounded-2xl border border-emerald-200 space-y-2">
-          <label class="block text-xs font-extrabold text-emerald-900">1. Boarding Checkpoint (Campus Departure)</label>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label
-              class="flex items-center gap-2 p-2 bg-white rounded-xl border border-emerald-200 cursor-pointer font-bold text-slate-800">
-              <input type="radio" name="corrBoardingState" value="present" id="corrBoardingPresent"
-                class="accent-emerald-600" />
-              <span>✅ Present / Boarded</span>
-            </label>
-            <label
-              class="flex items-center gap-2 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer font-bold text-slate-600">
-              <input type="radio" name="corrBoardingState" value="absent" id="corrBoardingAbsent"
-                class="accent-rose-600" />
-              <span>❌ Absent / Missing</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- 2. Arrival Checkpoint -->
-        <div class="p-3 bg-sky-50/50 rounded-2xl border border-sky-200 space-y-2">
-          <label class="block text-xs font-extrabold text-sky-900">2. Destination Arrival Checkpoint</label>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label
-              class="flex items-center gap-2 p-2 bg-white rounded-xl border border-sky-200 cursor-pointer font-bold text-slate-800">
-              <input type="radio" name="corrArrivalState" value="present" id="corrArrivalPresent"
-                class="accent-sky-600" />
-              <span>✅ Present / Arrived</span>
-            </label>
-            <label
-              class="flex items-center gap-2 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer font-bold text-slate-600">
-              <input type="radio" name="corrArrivalState" value="absent" id="corrArrivalAbsent"
-                class="accent-rose-600" />
-              <span>❌ Absent / Missing</span>
-            </label>
-          </div>
+        <!-- Dynamic Multi-Checkpoint Toggles -->
+        <div id="corrDynamicCheckpointsContainer" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+          <!-- Populated dynamically by openAttendanceCorrectionModal() -->
         </div>
 
         <!-- Correction Reason (Feature 82) -->
@@ -11311,6 +11366,109 @@
           <button type="submit"
             class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition">
             Save Correction
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: ADD / EDIT TRIP CHECKPOINT & DETAILS                               -->
+  <!-- ========================================================================= -->
+  <div id="checkpointModal"
+    class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin-plus" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="checkpointModalTitle" class="font-display text-base font-extrabold text-slate-900">Add Attendance Checkpoint</h3>
+            <p class="text-[11px] text-slate-500">Define checkpoint details, location, timing &amp; roll-call instructions</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCheckpointModal()"
+          class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="checkpointForm" onsubmit="handleSaveCheckpointSubmit(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="cpEditId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Checkpoint Title *</label>
+            <input type="text" id="cpTitle" required placeholder="e.g. Hotel Check-In / Sightseeing Gate 1"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none font-bold text-slate-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Sequence #</label>
+            <input type="number" id="cpOrder" min="1" max="999" value="2"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none font-mono font-bold text-slate-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Location / Venue Details *</label>
+            <input type="text" id="cpLocation" required placeholder="e.g. Mysore Palace Main Entrance"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none font-semibold text-slate-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Scheduled Date / Time</label>
+            <input type="text" id="cpScheduledTime" placeholder="e.g. Day 1 • 09:30 AM"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none font-semibold text-slate-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Category</label>
+            <select id="cpCategory"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800 focus:outline-none">
+              <option value="Transit / Boarding">🚌 Transit / Boarding</option>
+              <option value="Railway Station">🚆 Railway Station</option>
+              <option value="Hotel / Stay">🏨 Hotel / Stay</option>
+              <option value="Sightseeing / Stop">📸 Sightseeing / Stop</option>
+              <option value="Meal / Rest">🍽️ Meal / Rest Stop</option>
+              <option value="Headcount / Roll Call">📋 Night Headcount</option>
+              <option value="Destination Arrival">📍 Destination Arrival</option>
+              <option value="Return Journey">🔄 Return Journey</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Checkpoint In-Charge</label>
+            <input type="text" id="cpInCharge" placeholder="e.g. Prof. Ramesh / Team Lead"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none font-semibold text-slate-900" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Stage Status</label>
+            <select id="cpStatus"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800 focus:outline-none">
+              <option value="Upcoming">⏳ Upcoming</option>
+              <option value="Active">🟢 Active Roll-Call</option>
+              <option value="Completed">✅ Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Checkpoint Details &amp; Instructions</label>
+          <textarea id="cpNotes" rows="3" placeholder="Assembly instructions, reporting notes, gate details, ID card requirements..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 focus:outline-none text-slate-800 font-medium"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeCheckpointModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+            <span>Save Checkpoint</span>
           </button>
         </div>
       </form>
@@ -15749,6 +15907,7 @@
     let unsubItinerary = null;
     let unsubContacts = null;
     let unsubAudit = null;
+    let unsubCheckpoints = null;
 
     // Multi-Trip Identifier helper
     function getTripIdFromUrl() {
@@ -16020,6 +16179,7 @@
     let rawAuditList = [];
     let rawVendorsList = [];
     let rawLostFoundList = [];
+    let rawCheckpointsList = [];
     let allLoginHistory = [];
 
     // Filtered collections for currentTripId
@@ -16028,6 +16188,7 @@
     let itineraries = [];
     let contacts = [];
     let auditLogs = [];
+    let tripCheckpoints = [];
     let notifications = [];
     let rawNotifList = [];
     let unsubNotifications = null;
@@ -16768,6 +16929,7 @@
       pnrRecords = rawPnrList.filter(p => (p.tripId || 'default') === currentTripId);
       pnrRecords.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       renderSavedPNRRecords();
+      tripCheckpoints = rawCheckpointsList.filter(c => (c.tripId || 'default') === currentTripId);
       allTripVendors = rawVendorsList.filter(v => (v.tripId || 'default') === currentTripId);
       allLostFoundItems = rawLostFoundList.filter(i => (i.tripId || 'default') === currentTripId);
 
@@ -17087,6 +17249,21 @@
           if (typeof renderBossLoginHistoryTable === 'function') renderBossLoginHistoryTable();
         }, (err) => console.warn('Login history sync error:', err));
       } catch (eLogin) { console.warn('Login history init error:', eLogin); }
+
+      // 14. Trip Checkpoints & Roll-Call Details Listener
+      try {
+        const checkpointsCol = collection(db, 'artifacts', appId, 'public', 'data', 'trip_checkpoints');
+        unsubCheckpoints = onSnapshot(checkpointsCol, (snap) => {
+          rawCheckpointsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          tripCheckpoints = rawCheckpointsList.filter(c => (c.tripId || 'default') === currentTripId);
+          if (typeof renderCheckinRoster === 'function') renderCheckinRoster();
+          if (typeof updateScannerModalCounters === 'function') updateScannerModalCounters();
+          if (typeof renderReportsHub === 'function') renderReportsHub();
+          if (typeof loggedInParticipant !== 'undefined' && loggedInParticipant && typeof renderParticipantCheckpointAttendance === 'function') {
+            renderParticipantCheckpointAttendance(loggedInParticipant);
+          }
+        }, (err) => console.warn('Trip checkpoints sync error:', err));
+      } catch (eCp) { console.warn('Checkpoints init error:', eCp); }
     }
 
     async function logSecurityEvent(action, target, details) {
@@ -18661,11 +18838,359 @@
     // =========================================================================
     // ADMIN QR SCANNER & PARTICIPANT CHECK-IN / BOARDING SYSTEM
     // =========================================================================
+    // =========================================================================
+    // MULTI-CHECKPOINT SYSTEM & CHECKPOINT DETAILS ENGINE
+    // =========================================================================
+    window.activeAttendanceCheckpointId = 'chk_boarding';
+    window.activeScannerSession = 'chk_boarding';
+    window.activeAttendanceSessionView = 'boarding';
+
+    function normalizeCheckpointKey(sessionOrId) {
+      const raw = String(sessionOrId || '').trim();
+      if (!raw || raw === 'boarding' || raw === 'chk_boarding') return 'chk_boarding';
+      if (raw === 'arrival' || raw === 'chk_arrival') return 'chk_arrival';
+      return raw;
+    }
+
+    function getCheckpointCategoryIcon(cat = '', cpId = '') {
+      const id = normalizeCheckpointKey(cpId);
+      const c = String(cat || '').toLowerCase();
+      if (id === 'chk_boarding' || c.includes('boarding') || c.includes('transit')) return 'bus';
+      if (c.includes('rail') || c.includes('train')) return 'train';
+      if (c.includes('hotel') || c.includes('stay')) return 'bed-double';
+      if (c.includes('sight') || c.includes('spot') || c.includes('camera')) return 'camera';
+      if (c.includes('meal') || c.includes('rest')) return 'utensils';
+      if (c.includes('headcount')) return 'clipboard-check';
+      if (c.includes('return')) return 'repeat';
+      if (id === 'chk_arrival' || c.includes('arrival') || c.includes('dest')) return 'map-pin';
+      return 'flag';
+    }
+
+    function getDefaultSystemCheckpoints(tId = currentTripId) {
+      const dest = (typeof tripConfig !== 'undefined' && tripConfig.destination) ? tripConfig.destination : 'Trip Destination';
+      const dt = (typeof tripConfig !== 'undefined' && tripConfig.tripDate) ? tripConfig.tripDate : 'Departure Day';
+      const inCharge = (typeof getTripInChargeName === 'function' && typeof tripConfig !== 'undefined')
+        ? getTripInChargeName(tripConfig)
+        : 'Trip In-Charge';
+      return [
+        {
+          id: 'chk_boarding',
+          cpKey: 'chk_boarding',
+          tripId: tId || 'default',
+          title: 'Campus Departure Boarding',
+          location: 'College Campus Assembly Gate',
+          scheduledTime: `${dt} • Departure`,
+          category: 'Transit / Boarding',
+          inChargeName: inCharge,
+          status: 'Active',
+          notes: 'Initial roll-call before boarding the bus / train. Verify boarding pass QR & ID.',
+          order: 1,
+          isSystem: true
+        },
+        {
+          id: 'chk_arrival',
+          cpKey: 'chk_arrival',
+          tripId: tId || 'default',
+          title: 'Destination Arrival Check-In',
+          location: `${dest} Arrival Point`,
+          scheduledTime: 'On Arrival',
+          category: 'Destination Arrival',
+          inChargeName: inCharge,
+          status: 'Upcoming',
+          notes: 'Mandatory headcount immediately after reaching the destination.',
+          order: 99,
+          isSystem: true
+        }
+      ];
+    }
+
+    function getAllTripCheckpoints(tId = currentTripId) {
+      const activeTrip = tId || currentTripId || 'default';
+      const defaults = getDefaultSystemCheckpoints(activeTrip);
+      const sourceList = (activeTrip === (currentTripId || 'default') && Array.isArray(tripCheckpoints))
+        ? tripCheckpoints
+        : (Array.isArray(rawCheckpointsList) ? rawCheckpointsList.filter(c => (c.tripId || 'default') === activeTrip) : []);
+
+      const overridesByKey = new Map();
+      const customList = [];
+      sourceList.forEach(c => {
+        const k = c.cpKey || c.id;
+        if (k === 'chk_boarding' || k === 'chk_arrival') {
+          overridesByKey.set(k, { ...c, cpKey: k, isSystem: true });
+        } else {
+          customList.push({ ...c, cpKey: k, isSystem: false });
+        }
+      });
+
+      const merged = [
+        ...defaults.map(d => overridesByKey.has(d.cpKey) ? { ...d, ...overridesByKey.get(d.cpKey), id: d.id, cpKey: d.cpKey, isSystem: true } : d),
+        ...customList
+      ];
+      merged.sort((a, b) => (Number(a.order) || 50) - (Number(b.order) || 50) || (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+      return merged;
+    }
+
+    function getActiveAttendanceCheckpoint(preferredId = null) {
+      const list = getAllTripCheckpoints();
+      const targetId = normalizeCheckpointKey(preferredId || window.activeAttendanceCheckpointId || 'chk_boarding');
+      return list.find(c => c.id === targetId || c.cpKey === targetId) || list[0];
+    }
+
+    function isParticipantPresentAtCheckpoint(p, cpOrId) {
+      if (!p) return false;
+      const key = normalizeCheckpointKey(typeof cpOrId === 'string' ? cpOrId : (cpOrId?.cpKey || cpOrId?.id));
+      const mapRec = p.checkpointAttendance && p.checkpointAttendance[key];
+      if (key === 'chk_boarding') {
+        if (mapRec && typeof mapRec.present === 'boolean') return mapRec.present || Boolean(p.boarded);
+        return Boolean(p.boarded);
+      }
+      if (key === 'chk_arrival') {
+        if (mapRec && typeof mapRec.present === 'boolean') return mapRec.present || Boolean(p.arrived);
+        return Boolean(p.arrived);
+      }
+      return Boolean(mapRec && mapRec.present);
+    }
+
+    function getParticipantCheckpointRecord(p, cpOrId) {
+      const key = normalizeCheckpointKey(typeof cpOrId === 'string' ? cpOrId : (cpOrId?.cpKey || cpOrId?.id));
+      const mapRec = (p && p.checkpointAttendance && p.checkpointAttendance[key]) ? p.checkpointAttendance[key] : null;
+      if (key === 'chk_boarding') {
+        const present = isParticipantPresentAtCheckpoint(p, key);
+        return {
+          present,
+          markedAt: (mapRec && mapRec.markedAt) || p?.boardedAt || 0,
+          markedAtStr: (mapRec && mapRec.markedAtStr) || p?.boardedAtStr || '',
+          method: (mapRec && mapRec.method) || p?.boardingMethod || '',
+          markedBy: (mapRec && mapRec.markedBy) || 'Coordinator',
+          note: (mapRec && mapRec.note) || ''
+        };
+      }
+      if (key === 'chk_arrival') {
+        const present = isParticipantPresentAtCheckpoint(p, key);
+        return {
+          present,
+          markedAt: (mapRec && mapRec.markedAt) || p?.arrivedAt || 0,
+          markedAtStr: (mapRec && mapRec.markedAtStr) || p?.arrivedAtStr || '',
+          method: (mapRec && mapRec.method) || p?.arrivalMethod || '',
+          markedBy: (mapRec && mapRec.markedBy) || 'Coordinator',
+          note: (mapRec && mapRec.note) || ''
+        };
+      }
+      return {
+        present: Boolean(mapRec && mapRec.present),
+        markedAt: (mapRec && mapRec.markedAt) || 0,
+        markedAtStr: (mapRec && mapRec.markedAtStr) || '',
+        method: (mapRec && mapRec.method) || '',
+        markedBy: (mapRec && mapRec.markedBy) || 'Coordinator',
+        note: (mapRec && mapRec.note) || ''
+      };
+    }
+
+    function selectActiveAttendanceCheckpoint(cpId) {
+      const key = normalizeCheckpointKey(cpId);
+      window.activeAttendanceCheckpointId = key;
+      window.activeScannerSession = key;
+      if (key === 'chk_boarding') {
+        window.activeAttendanceSessionView = 'boarding';
+      } else if (key === 'chk_arrival') {
+        window.activeAttendanceSessionView = 'arrival';
+      } else {
+        window.activeAttendanceSessionView = 'checkpoint';
+      }
+      renderCheckinRoster();
+      setScannerAttendanceSession(key);
+    }
+
+    function openCheckpointModal(cpId = '') {
+      if (!isAdminLoggedIn) {
+        handleAdminAccessClick();
+        return;
+      }
+      const list = getAllTripCheckpoints();
+      const existing = cpId ? list.find(c => c.id === cpId || c.cpKey === cpId) : null;
+      const modalTitle = document.getElementById('checkpointModalTitle');
+      if (modalTitle) {
+        modalTitle.textContent = existing ? 'Edit Checkpoint Details' : 'Add New Trip Checkpoint';
+      }
+      document.getElementById('cpEditId').value = existing ? (existing.cpKey || existing.id) : '';
+      document.getElementById('cpTitle').value = existing ? (existing.title || '') : '';
+      document.getElementById('cpLocation').value = existing ? (existing.location || '') : '';
+      document.getElementById('cpScheduledTime').value = existing ? (existing.scheduledTime || '') : '';
+      document.getElementById('cpCategory').value = existing ? (existing.category || 'Sightseeing / Stop') : 'Sightseeing / Stop';
+      document.getElementById('cpInCharge').value = existing ? (existing.inChargeName || '') : (getTripInChargeName(tripConfig) || '');
+      const nextOrder = existing ? (existing.order || 2) : (list.filter(c => !c.isSystem).length + 2);
+      document.getElementById('cpOrder').value = nextOrder;
+      document.getElementById('cpStatus').value = existing ? (existing.status || 'Active') : 'Active';
+      document.getElementById('cpNotes').value = existing ? (existing.notes || '') : '';
+
+      document.getElementById('checkpointModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCheckpointModal() {
+      const m = document.getElementById('checkpointModal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function handleSaveCheckpointSubmit(e) {
+      e.preventDefault();
+      const editKey = (document.getElementById('cpEditId')?.value || '').trim();
+      const title = (document.getElementById('cpTitle')?.value || '').trim();
+      const location = (document.getElementById('cpLocation')?.value || '').trim();
+      const scheduledTime = (document.getElementById('cpScheduledTime')?.value || '').trim();
+      const category = (document.getElementById('cpCategory')?.value || 'Sightseeing / Stop').trim();
+      const inChargeName = (document.getElementById('cpInCharge')?.value || '').trim();
+      const order = parseInt(document.getElementById('cpOrder')?.value, 10) || 2;
+      const status = (document.getElementById('cpStatus')?.value || 'Active').trim();
+      const notes = (document.getElementById('cpNotes')?.value || '').trim();
+
+      if (!title || !location) {
+        showToast('Please enter Checkpoint Title and Location.', 'error');
+        return;
+      }
+
+      const now = Date.now();
+      const isSystem = (editKey === 'chk_boarding' || editKey === 'chk_arrival');
+      const cpKey = editKey || ('cp_' + now + '_' + Math.random().toString(36).slice(2, 6));
+      const docId = isSystem ? `${currentTripId || 'default'}__${cpKey}` : cpKey;
+      const existing = tripCheckpoints.find(c => c.id === docId || c.cpKey === cpKey);
+
+      const payload = {
+        tripId: currentTripId || 'default',
+        cpKey,
+        title,
+        location,
+        scheduledTime,
+        category,
+        inChargeName,
+        order,
+        status,
+        notes,
+        isSystem,
+        createdAt: existing?.createdAt || now,
+        updatedAt: now
+      };
+
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_checkpoints', docId), payload, { merge: true });
+        closeCheckpointModal();
+        selectActiveAttendanceCheckpoint(cpKey);
+        logSecurityEvent('CHECKPOINT_SAVED', title, `${isSystem ? 'Updated default' : (editKey ? 'Updated' : 'Created')} checkpoint at ${location}`);
+        showToast(editKey ? `Checkpoint "${title}" updated!` : `Checkpoint "${title}" added!`);
+      } catch (err) {
+        console.error('Error saving checkpoint:', err);
+        showToast('Failed to save checkpoint: ' + (err.message || err), 'error');
+      }
+    }
+
+    async function deleteTripCheckpoint(cpId) {
+      const cp = getAllTripCheckpoints().find(c => c.id === cpId || c.cpKey === cpId);
+      if (!cp) return;
+      if (cp.isSystem) {
+        showToast('Built-in Boarding and Arrival checkpoints can be edited, not deleted.', 'error');
+        return;
+      }
+      if (!window.confirm(`Delete checkpoint "${cp.title}"? Recorded check-ins for this checkpoint will be hidden.`)) return;
+
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_checkpoints', cp.id);
+        await deleteDoc(docRef);
+        if (window.activeAttendanceCheckpointId === cp.id || window.activeAttendanceCheckpointId === cp.cpKey) {
+          selectActiveAttendanceCheckpoint('chk_boarding');
+        }
+        logSecurityEvent('CHECKPOINT_DELETED', cp.title, `Removed custom checkpoint from trip ${currentTripId}`);
+        showToast(`Checkpoint "${cp.title}" removed.`);
+      } catch (err) {
+        console.error('Error deleting checkpoint:', err);
+        showToast('Failed to delete checkpoint.', 'error');
+      }
+    }
+
+    function renderParticipantCheckpointAttendance(participant) {
+      const listEl = document.getElementById('pDashAttendanceCheckpointsList');
+      const badgeEl = document.getElementById('pDashAttendanceSummaryBadge');
+      const pctEl = document.getElementById('pDashAttendancePctText');
+      const barEl = document.getElementById('pDashAttendanceBar');
+      if (!listEl || !participant) return;
+
+      const checkpoints = getAllTripCheckpoints();
+      let presentCount = 0;
+
+      const cardsHtml = checkpoints.map((cp, index) => {
+        const rec = getParticipantCheckpointRecord(participant, cp);
+        if (rec.present) presentCount++;
+        const iconName = getCheckpointCategoryIcon(cp.category, cp.cpKey);
+        const statusBadge = rec.present
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0"><i data-lucide="check-circle-2" class="w-3 h-3"></i> PRESENT</span>`
+          : (cp.status === 'Completed'
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300 shrink-0"><i data-lucide="x-circle" class="w-3 h-3"></i> ABSENT</span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 shrink-0"><i data-lucide="clock" class="w-3 h-3"></i> ${cp.status === 'Active' ? 'CHECK-IN OPEN' : 'PENDING'}</span>`);
+
+        const methodTag = rec.present && rec.method
+          ? (rec.method === 'QR_SCAN' ? 'QR Scan' : (rec.method === 'ADMIN_CORRECTION' ? 'Coordinator Update' : 'Roll-Call'))
+          : '';
+
+        return `
+          <div class="p-3.5 rounded-2xl border ${rec.present ? 'bg-emerald-50/55 border-emerald-200/90' : 'bg-slate-50/90 border-slate-200/90'} space-y-2 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl ${rec.present ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'} flex items-center justify-center shrink-0">
+                  <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-mono font-extrabold text-slate-400">#${index + 1}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-white border border-slate-200 text-slate-600">${escapeHtml(cp.category || 'Checkpoint')}</span>
+                  </div>
+                  <h5 class="font-display font-extrabold text-sm text-slate-900 truncate mt-0.5">${escapeHtml(cp.title)}</h5>
+                </div>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-600 bg-white/80 rounded-xl p-2 border border-slate-200/60">
+              <div class="flex items-center gap-1.5 truncate">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i>
+                <span class="font-semibold text-slate-800 truncate" title="${escapeHtml(cp.location)}">${escapeHtml(cp.location || 'Venue TBA')}</span>
+              </div>
+              <div class="flex items-center gap-1.5 truncate">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>
+                <span class="font-medium truncate">${escapeHtml(cp.scheduledTime || 'Scheduled on trip')}</span>
+              </div>
+            </div>
+
+            ${cp.notes ? `<p class="text-[11px] text-slate-600 leading-snug"><strong class="text-slate-800">Details:</strong> ${escapeHtml(cp.notes)}</p>` : ''}
+
+            <div class="flex items-center justify-between gap-2 text-[10px] pt-1 border-t border-slate-200/60">
+              <span class="font-semibold ${rec.present ? 'text-emerald-700' : 'text-slate-500'}">
+                ${rec.present
+                  ? `Checked in: <strong>${escapeHtml(rec.markedAtStr || 'Confirmed')}</strong>${methodTag ? ` • ${methodTag}` : ''}`
+                  : `Stage: ${escapeHtml(cp.status || 'Upcoming')}${cp.inChargeName ? ` • In-Charge: ${escapeHtml(cp.inChargeName)}` : ''}`}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.innerHTML = cardsHtml;
+      const totalCp = checkpoints.length;
+      const pct = totalCp > 0 ? Math.round((presentCount / totalCp) * 100) : 0;
+      if (badgeEl) {
+        badgeEl.textContent = `${presentCount} / ${totalCp} Checkpoints Attended`;
+        badgeEl.className = pct >= 100
+          ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300'
+          : 'px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-200';
+      }
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (barEl) barEl.style.width = `${pct}%`;
+    }
+
     function openQrScannerModal() {
       if (!isAdminLoggedIn) {
         handleAdminAccessClick();
         return;
       }
+      setScannerAttendanceSession(window.activeScannerSession || window.activeAttendanceCheckpointId || 'chk_boarding');
       updateScannerModalCounters();
       document.getElementById('qrScannerModal').classList.remove('hidden');
       lucide.createIcons();
@@ -18676,52 +19201,69 @@
       document.getElementById('qrScannerModal').classList.add('hidden');
     }
 
-    // =========================================================================
-    // FEATURES 75-85: ATTENDANCE & PARTICIPATION MANAGEMENT SUITE
-    // =========================================================================
+    // Feature 75, 76, 77: Multi-Checkpoint Scanner Switcher
+    function setScannerAttendanceSession(sessionOrCpId) {
+      const cpKey = normalizeCheckpointKey(sessionOrCpId);
+      const cp = getAllTripCheckpoints().find(c => c.cpKey === cpKey || c.id === cpKey) || getAllTripCheckpoints()[0];
+      window.activeScannerSession = cp ? (cp.cpKey || cp.id) : cpKey;
 
-    // Active session for QR scanner ('boarding' | 'arrival')
-    window.activeScannerSession = 'boarding';
+      const sel = document.getElementById('scannerCheckpointSelect');
+      if (sel) {
+        const allCps = getAllTripCheckpoints();
+        sel.innerHTML = allCps.map((c, idx) =>
+          `<option value="${escapeHtml(c.cpKey || c.id)}" ${(c.cpKey || c.id) === window.activeScannerSession ? 'selected' : ''}>${idx + 1}. ${escapeHtml(c.title)} — ${escapeHtml(c.location || '')}</option>`
+        ).join('');
+      }
+      const locHint = document.getElementById('scannerCheckpointLocHint');
+      if (locHint && cp) {
+        locHint.textContent = `${cp.location || ''}${cp.scheduledTime ? ' • ' + cp.scheduledTime : ''}`;
+      }
 
-    // Active view for attendance roster table ('boarding' | 'arrival' | 'both')
-    window.activeAttendanceSessionView = 'boarding';
-
-    // Feature 75, 76, 77: Scanner Attendance Session Switcher
-    function setScannerAttendanceSession(session) {
-      window.activeScannerSession = session || 'boarding';
       const btnBoarding = document.getElementById('btnScanSessionBoarding');
       const btnArrival = document.getElementById('btnScanSessionArrival');
       const autoLabel = document.getElementById('autoCheckInToggleLabel');
 
-      if (window.activeScannerSession === 'arrival') {
-        if (btnArrival) btnArrival.className = 'py-2 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition bg-white text-sky-800 shadow-xs';
-        if (btnBoarding) btnBoarding.className = 'py-2 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-900';
-        if (autoLabel) autoLabel.textContent = 'Auto Mark "Arrived" on Valid QR Scan';
-      } else {
-        if (btnBoarding) btnBoarding.className = 'py-2 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition bg-white text-emerald-800 shadow-xs';
-        if (btnArrival) btnArrival.className = 'py-2 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-900';
-        if (autoLabel) autoLabel.textContent = 'Auto Mark "Boarded" on Valid QR Scan';
+      if (btnBoarding) {
+        btnBoarding.className = window.activeScannerSession === 'chk_boarding'
+          ? 'py-1.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition bg-white text-emerald-800 shadow-xs'
+          : 'py-1.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-900';
       }
+      if (btnArrival) {
+        btnArrival.className = window.activeScannerSession === 'chk_arrival'
+          ? 'py-1.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition bg-white text-sky-800 shadow-xs'
+          : 'py-1.5 px-3 rounded-xl font-extrabold flex items-center justify-center gap-1.5 transition text-slate-600 hover:text-slate-900';
+      }
+      if (autoLabel && cp) {
+        autoLabel.textContent = `Auto Mark Present at "${cp.title}"`;
+      }
+
       updateScannerModalCounters();
       if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
-    // Switch Attendance Table View ('boarding' | 'arrival' | 'both')
+    // Switch Attendance Table View ('boarding' | 'arrival' | 'both' | 'checkpoint')
     function switchAttendanceSessionView(view) {
       window.activeAttendanceSessionView = view || 'boarding';
+      if (view === 'boarding') {
+        window.activeAttendanceCheckpointId = 'chk_boarding';
+        window.activeScannerSession = 'chk_boarding';
+      } else if (view === 'arrival') {
+        window.activeAttendanceCheckpointId = 'chk_arrival';
+        window.activeScannerSession = 'chk_arrival';
+      }
       ['boarding', 'arrival', 'both'].forEach(v => {
         const btn = document.getElementById(`attSessionBtn-${v}`);
         if (!btn) return;
         if (v === window.activeAttendanceSessionView) {
           if (v === 'arrival') {
-            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-600 text-white shadow-xs transition';
+            btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-sky-600 text-white shadow-xs transition';
           } else if (v === 'both') {
-            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition';
+            btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition';
           } else {
-            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition';
+            btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition';
           }
         } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
         }
       });
       renderCheckinRoster();
@@ -18729,11 +19271,11 @@
     }
 
     function updateScannerModalCounters() {
-      const isArr = (window.activeScannerSession === 'arrival');
-      const count = payments.filter(p => isArr ? p.arrived : p.boarded).length;
+      const cp = getActiveAttendanceCheckpoint(window.activeScannerSession || window.activeAttendanceCheckpointId || 'chk_boarding');
+      const activeRoster = payments.filter(p => !isLeftTripRecord(p));
+      const count = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, cp)).length;
       const badge = document.getElementById('scannerLiveCountBadge');
-      const sessionName = isArr ? 'Arrived' : 'Boarded';
-      if (badge) badge.textContent = `${count} / ${payments.length} ${sessionName}`;
+      if (badge && cp) badge.textContent = `${count} / ${activeRoster.length} at ${cp.title.split(' ')[0]}`;
     }
 
     async function startCameraQrScanner() {
@@ -18894,11 +19436,13 @@
         return;
       }
 
-      // Feature 79: Prevent Duplicate Attendance Scans for active session
-      const currentSession = window.activeScannerSession || 'boarding';
-      const isAlreadyMarked = (currentSession === 'arrival') ? Boolean(matchedStudent.arrived) : Boolean(matchedStudent.boarded);
-      const sessionLabel = (currentSession === 'arrival') ? 'Destination Arrival' : 'Departure Boarding';
-      const recordedTime = (currentSession === 'arrival') ? matchedStudent.arrivedAtStr : matchedStudent.boardedAtStr;
+      // Feature 79: Prevent Duplicate Attendance Scans for active checkpoint
+      const activeScanCp = getActiveAttendanceCheckpoint(window.activeScannerSession || window.activeAttendanceCheckpointId || 'chk_boarding');
+      const currentSession = activeScanCp ? (activeScanCp.cpKey || activeScanCp.id) : 'chk_boarding';
+      const scanRec = getParticipantCheckpointRecord(matchedStudent, activeScanCp);
+      const isAlreadyMarked = scanRec.present;
+      const sessionLabel = activeScanCp ? activeScanCp.title : 'Checkpoint';
+      const recordedTime = scanRec.markedAtStr;
 
       if (isAlreadyMarked) {
         playScanBeep(false);
@@ -18906,7 +19450,7 @@
         resultBox.innerHTML = `
           <div class="flex items-center gap-2 text-amber-900 font-extrabold text-sm">
             <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0"></i>
-            <span>⚠️ DUPLICATE ${sessionLabel.toUpperCase()} SCAN DETECTED</span>
+            <span>⚠️ DUPLICATE ${escapeHtml(sessionLabel.toUpperCase())} SCAN DETECTED</span>
           </div>
           <div class="p-3 bg-white rounded-xl border border-amber-200">
             <div class="flex items-center justify-between gap-2">
@@ -18916,14 +19460,14 @@
             <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(matchedStudent.department)} • +91 ${escapeHtml(matchedStudent.phone)}</p>
             <div class="mt-2 text-xs font-semibold text-amber-800 bg-amber-100/60 p-2 rounded-lg flex items-center gap-1.5">
               <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0 text-amber-700"></i>
-              <span>Already marked Present for <strong>${sessionLabel}</strong> at: <strong>${escapeHtml(recordedTime || 'Confirmed')}</strong></span>
+              <span>Already marked Present at <strong>${escapeHtml(sessionLabel)}</strong> (${escapeHtml(recordedTime || 'Confirmed')})</span>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="markStudentAttendance('${matchedStudent.id}', '${currentSession}', false)"
+            <button type="button" onclick="markStudentAttendance('${matchedStudent.id}', '${escapeHtml(currentSession)}', false)"
               class="flex-1 py-2 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center gap-1 transition">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              <span>Undo ${sessionLabel}</span>
+              <span>Undo ${escapeHtml(sessionLabel)}</span>
             </button>
             <button type="button" onclick="openBoardingPassByStudentId('${matchedStudent.id}')"
               class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1 transition">
@@ -18950,15 +19494,17 @@
       renderScannedStudentCard(matchedStudent);
     }
 
-    // Render Scanned Student Card with Dual Checkpoints (Features 76, 77)
+    // Render Scanned Student Card across All Checkpoints
     function renderScannedStudentCard(st) {
       const resultBox = document.getElementById('scannedResultContainer');
       if (!resultBox || !st) return;
 
-      const bal = getBalanceDue(st);
-      const isVer = st.status === 'Verified';
-      const isBoarded = Boolean(st.boarded);
-      const isArrived = Boolean(st.arrived);
+      const allCps = getAllTripCheckpoints();
+      const activeScanCp = getActiveAttendanceCheckpoint(window.activeScannerSession || window.activeAttendanceCheckpointId || 'chk_boarding');
+      const activeCpKey = activeScanCp ? (activeScanCp.cpKey || activeScanCp.id) : 'chk_boarding';
+      const activeRec = getParticipantCheckpointRecord(st, activeScanCp);
+      const isBoarded = isParticipantPresentAtCheckpoint(st, 'chk_boarding');
+      const isArrived = isParticipantPresentAtCheckpoint(st, 'chk_arrival');
       const stTripId = getStudentTripId(st);
       const isDeactivated = st.accessStatus === 'Deactivated' || st.accessStatus === 'Suspended';
 
@@ -18974,18 +19520,15 @@
            </div>`
         : '';
 
-      resultBox.className = `rounded-2xl border-2 p-4 space-y-3 ${(isBoarded || isArrived) ? 'border-emerald-400 bg-emerald-50/70' : 'border-indigo-300 bg-indigo-50/50'}`;
+      resultBox.className = `rounded-2xl border-2 p-4 space-y-3 ${activeRec.present ? 'border-emerald-400 bg-emerald-50/70' : 'border-indigo-300 bg-indigo-50/50'}`;
       resultBox.innerHTML = `
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             ${avatar}
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${isBoarded ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
-                  ${isBoarded ? '🚌 BOARDED' : '⏳ PENDING BOARDING'}
-                </span>
-                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${isArrived ? 'bg-sky-600 text-white' : 'bg-slate-200 text-slate-700'}">
-                  ${isArrived ? '📍 ARRIVED' : '⏳ AWAITING ARRIVAL'}
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${activeRec.present ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
+                  ${activeRec.present ? `✅ PRESENT AT ${(activeScanCp?.title || 'CHECKPOINT').toUpperCase()}` : `⏳ PENDING: ${(activeScanCp?.title || 'CHECKPOINT').toUpperCase()}`}
                 </span>
                 ${isDeactivated ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-600 text-white">⛔ SUSPENDED</span>' : ''}
               </div>
@@ -19003,44 +19546,44 @@
 
         ${trainStrip}
 
-        
-        <div class="grid grid-cols-2 gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
-          <div>
-            <span class="text-[10px] text-slate-400 font-bold block uppercase">1. Boarding Departure</span>
-            <strong class="${isBoarded ? 'text-emerald-700' : 'text-slate-400'} font-medium">
-              ${isBoarded ? (st.boardedAtStr || 'Present ✅') : 'Not Checked-In'}
-            </strong>
-          </div>
-          <div class="border-l border-slate-100 pl-2.5">
-            <span class="text-[10px] text-slate-400 font-bold block uppercase">2. Destination Arrival</span>
-            <strong class="${isArrived ? 'text-sky-700' : 'text-slate-400'} font-medium">
-              ${isArrived ? (st.arrivedAtStr || 'Reached 📍') : 'Pending Arrival'}
-            </strong>
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-xs max-h-36 overflow-y-auto">
+          ${allCps.map((c, idx) => {
+            const rec = getParticipantCheckpointRecord(st, c);
+            return `
+              <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg ${rec.present ? 'bg-emerald-50/70 border border-emerald-200/70' : 'bg-slate-50 border border-slate-100'}">
+                <span class="text-[11px] font-bold text-slate-800 truncate">${idx + 1}. ${escapeHtml(c.title)}</span>
+                <span class="text-[10px] font-extrabold ${rec.present ? 'text-emerald-700' : 'text-slate-400'} shrink-0">
+                  ${rec.present ? (rec.markedAtStr || '✅ Yes') : 'Pending'}
+                </span>
+              </div>
+            `;
+          }).join('')}
         </div>
 
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <button
             type="button"
-            onclick="markStudentAttendance('${st.id}', 'boarding', ${!isBoarded})"
-            class="flex-1 py-2 px-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1 shadow-sm transition ${isBoarded ? 'bg-slate-200 hover:bg-slate-300 text-slate-800' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}"
+            onclick="markStudentAttendance('${st.id}', '${escapeHtml(activeCpKey)}', ${!activeRec.present})"
+            class="flex-1 py-2 px-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1 shadow-sm transition ${activeRec.present ? 'bg-slate-200 hover:bg-slate-300 text-slate-800' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}"
           >
-            <i data-lucide="${isBoarded ? 'rotate-ccw' : 'bus'}" class="w-3.5 h-3.5"></i>
-            <span>${isBoarded ? 'Undo Boarding' : 'Mark Boarded'}</span>
+            <i data-lucide="${activeRec.present ? 'rotate-ccw' : 'check-circle-2'}" class="w-3.5 h-3.5"></i>
+            <span>${activeRec.present ? `Undo ${escapeHtml(activeScanCp?.title || 'Mark')}` : `Mark Present: ${escapeHtml(activeScanCp?.title || 'Checkpoint')}`}</span>
           </button>
-          <button
-            type="button"
-            onclick="markStudentAttendance('${st.id}', 'arrival', ${!isArrived})"
-            class="flex-1 py-2 px-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1 shadow-sm transition ${isArrived ? 'bg-slate-200 hover:bg-slate-300 text-slate-800' : 'bg-sky-600 hover:bg-sky-500 text-white'}"
-          >
-            <i data-lucide="${isArrived ? 'rotate-ccw' : 'map-pin'}" class="w-3.5 h-3.5"></i>
-            <span>${isArrived ? 'Undo Arrival' : 'Mark Arrived'}</span>
-          </button>
+          ${activeCpKey !== 'chk_arrival' ? `
+            <button
+              type="button"
+              onclick="markStudentAttendance('${st.id}', 'chk_arrival', ${!isArrived})"
+              class="py-2 px-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-1 shadow-sm transition ${isArrived ? 'bg-slate-200 hover:bg-slate-300 text-slate-800' : 'bg-sky-600 hover:bg-sky-500 text-white'}"
+            >
+              <i data-lucide="${isArrived ? 'rotate-ccw' : 'map-pin'}" class="w-3.5 h-3.5"></i>
+              <span>${isArrived ? 'Undo Arrival' : 'Mark Arrived'}</span>
+            </button>
+          ` : ''}
           <button
             type="button"
             onclick="openAttendanceCorrectionModal('${st.id}')"
             class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition"
-            title="Attendance Correction (Feature 82)"
+            title="Attendance Correction (All Checkpoints)"
           >
             <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
           </button>
@@ -19048,7 +19591,7 @@
             type="button"
             onclick="openStudentAttendanceHistoryModal('${st.id}')"
             class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition"
-            title="Attendance History Log (Feature 83)"
+            title="Attendance History Log"
           >
             <i data-lucide="history" class="w-3.5 h-3.5"></i>
           </button>
@@ -19058,18 +19601,32 @@
       lucide.createIcons();
     }
 
-    // Feature 76, 77, 78, 83: Unified Attendance Recording Engine
-    async function markStudentAttendance(studentId, session, presentState, method = 'MANUAL', note = '', silentFromScanner = false) {
+    // Unified Multi-Checkpoint Attendance Recording Engine
+    async function markStudentAttendance(studentId, sessionOrCpId, presentState, method = 'MANUAL', note = '', silentFromScanner = false) {
       const st = payments.find(p => p.id === studentId);
       if (!st) return;
+
+      const cpKey = normalizeCheckpointKey(sessionOrCpId);
+      const cp = getAllTripCheckpoints().find(c => c.cpKey === cpKey || c.id === cpKey) || { cpKey, id: cpKey, title: cpKey === 'chk_arrival' ? 'Destination Arrival' : 'Boarding' };
 
       const now = Date.now();
       const timeStr = presentState
         ? new Date().toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })
         : '';
 
-      const isBoarding = (session === 'boarding');
+      const isBoarding = (cpKey === 'chk_boarding');
+      const isArrival = (cpKey === 'chk_arrival');
       const payload = {};
+
+      const cpEntry = {
+        present: Boolean(presentState),
+        markedAt: presentState ? now : 0,
+        markedAtStr: timeStr,
+        method,
+        markedBy: (currentAdminUser?.displayName || tripConfig.receiverName || 'Trip Coordinator'),
+        note: note || ''
+      };
+      payload[`checkpointAttendance.${cpKey}`] = cpEntry;
 
       if (isBoarding) {
         payload.boarded = Boolean(presentState);
@@ -19081,22 +19638,24 @@
           payload.status = 'Verified';
           if (!st.accessCode) payload.accessCode = generateSecureAccessCode();
         }
-      } else {
+      } else if (isArrival) {
         payload.arrived = Boolean(presentState);
         payload.arrivedAt = presentState ? now : 0;
         payload.arrivedAtStr = timeStr;
         payload.arrivalMethod = method;
       }
 
-      // Feature 83: Append individual attendance history entry
+      // Append individual attendance history entry
       const historyItem = {
         id: 'att_' + now + '_' + Math.random().toString(36).substr(2, 4),
-        session: isBoarding ? 'Boarding' : 'Arrival',
+        checkpointId: cpKey,
+        session: cp.title,
+        location: cp.location || '',
         status: presentState ? 'Present' : 'Absent',
         timestamp: now,
         timeStr: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
         method: method,
-        markedBy: (currentAdminUser?.displayName || tripConfig.receiverName || 'Trip Coordinator'),
+        markedBy: cpEntry.markedBy,
         note: note || (method === 'QR_SCAN' ? 'Scanned via Camera QR' : (presentState ? 'Marked Present' : 'Marked Absent'))
       };
 
@@ -19108,36 +19667,40 @@
         const ref = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', studentId);
         await updateDoc(ref, payload);
 
-        // Update local object
+        // Update local object immediately
+        st.checkpointAttendance = { ...(st.checkpointAttendance || {}), [cpKey]: cpEntry };
         if (isBoarding) {
           st.boarded = payload.boarded;
+          st.boardedAt = payload.boardedAt;
           st.boardedAtStr = payload.boardedAtStr;
           st.boardingMethod = payload.boardingMethod;
           if (payload.status) st.status = payload.status;
           if (payload.accessCode) st.accessCode = payload.accessCode;
-        } else {
+        } else if (isArrival) {
           st.arrived = payload.arrived;
+          st.arrivedAt = payload.arrivedAt;
           st.arrivedAtStr = payload.arrivedAtStr;
           st.arrivalMethod = payload.arrivalMethod;
         }
         st.attendanceHistory = payload.attendanceHistory;
 
         logSecurityEvent(
-          isBoarding
-            ? (presentState ? 'BOARDING_CHECKIN' : 'BOARDING_UNDO')
-            : (presentState ? 'ARRIVAL_CHECKIN' : 'ARRIVAL_UNDO'),
+          presentState ? 'CHECKPOINT_CHECKIN' : 'CHECKPOINT_UNDO',
           st.phone,
-          `${st.studentName} (${st.receiptCode}) marked as ${presentState ? 'Present' : 'Absent'} for ${isBoarding ? 'Boarding' : 'Arrival'} via ${method}`
+          `${st.studentName} (${st.receiptCode}) marked as ${presentState ? 'Present' : 'Absent'} at "${cp.title}" via ${method}`
         );
 
-        const sessionTitle = isBoarding ? 'Boarding' : 'Destination Arrival';
-        showToast(presentState ? `✅ ${st.studentName} marked Present for ${sessionTitle}!` : `${sessionTitle} attendance removed for ${st.studentName}.`);
+        showToast(presentState ? `✅ ${st.studentName} marked Present at ${cp.title}!` : `${cp.title} attendance removed for ${st.studentName}.`);
 
         if (!silentFromScanner) {
           const resultBox = document.getElementById('scannedResultContainer');
           if (resultBox && !resultBox.classList.contains('hidden')) {
             renderScannedStudentCard(st);
           }
+        }
+        if (typeof loggedInParticipant !== 'undefined' && loggedInParticipant && loggedInParticipant.id === st.id) {
+          loggedInParticipant = st;
+          renderParticipantCheckpointAttendance(loggedInParticipant);
         }
         renderCheckinRoster();
         updateScannerModalCounters();
@@ -19150,13 +19713,14 @@
 
     // Backward compatibility wrapper
     function markParticipantBoardingStatus(studentId, boardedState, silentFromScanner = false) {
-      return markStudentAttendance(studentId, 'boarding', boardedState, 'MANUAL', '', silentFromScanner);
+      return markStudentAttendance(studentId, 'chk_boarding', boardedState, 'MANUAL', '', silentFromScanner);
     }
 
-    // Feature 78: Mark All Visible Students Present or Absent
+    // Feature 78: Mark All Visible Students Present or Absent at Active Checkpoint
     async function markAllVisibleAttendance(presentState) {
-      const activeSession = (window.activeAttendanceSessionView === 'arrival') ? 'arrival' : 'boarding';
-      const sessionLabel = (activeSession === 'arrival') ? 'Destination Arrival' : 'Departure Boarding';
+      const activeCp = getActiveAttendanceCheckpoint();
+      const activeCpKey = activeCp ? (activeCp.cpKey || activeCp.id) : 'chk_boarding';
+      const sessionLabel = activeCp ? activeCp.title : 'Checkpoint';
 
       const visibleStudents = getFilteredAttendanceStudents();
       if (visibleStudents.length === 0) {
@@ -19165,30 +19729,30 @@
       }
 
       const confirmed = window.confirm(
-        `Are you sure you want to mark all ${visibleStudents.length} visible students as ${presentState ? 'PRESENT' : 'ABSENT'} for ${sessionLabel}?`
+        `Mark all ${visibleStudents.length} visible participants as ${presentState ? 'PRESENT' : 'ABSENT'} for "${sessionLabel}"?`
       );
       if (!confirmed) return;
 
       let count = 0;
       for (const s of visibleStudents) {
-        const isAlready = (activeSession === 'arrival') ? s.arrived : s.boarded;
+        const isAlready = isParticipantPresentAtCheckpoint(s, activeCpKey);
         if (Boolean(isAlready) !== Boolean(presentState)) {
-          await markStudentAttendance(s.id, activeSession, presentState, 'MANUAL_BULK', `Bulk marked by coordinator`, true);
+          await markStudentAttendance(s.id, activeCpKey, presentState, 'MANUAL_BULK', `Bulk marked for ${sessionLabel}`, true);
           count++;
         }
       }
-      showToast(`Updated ${count} students for ${sessionLabel} attendance.`);
+      showToast(`Updated ${count} participants at "${sessionLabel}".`);
       renderCheckinRoster();
     }
 
-    // Helper: Retrieve filtered attendance students based on inputs and coach filter
+    // Helper: Retrieve filtered attendance students based on active checkpoint, inputs and coach filter
     function getFilteredAttendanceStudents() {
       const searchInput = document.getElementById('attendanceSearchInput');
       const q = (searchInput?.value || '').toLowerCase().trim();
       const coachF = document.getElementById('attendanceCoachFilter')?.value || 'all';
       const statusF = document.getElementById('attendanceStatusFilter')?.value || 'all';
       const profileF = document.getElementById('attendanceProfileFilter')?.value || 'All';
-      const sessionView = window.activeAttendanceSessionView || 'boarding';
+      const activeCp = getActiveAttendanceCheckpoint();
 
       return payments.filter(p => {
         if (isLeftTripRecord(p)) return false;
@@ -19196,8 +19760,8 @@
         const pCoach = (p.trainAllocation && p.trainAllocation.coach) ? String(p.trainAllocation.coach).trim() : 'Unassigned';
         if (coachF !== 'all' && pCoach !== coachF) return false;
 
-        // Status filter
-        const isPresent = (sessionView === 'arrival') ? Boolean(p.arrived) : Boolean(p.boarded);
+        // Status filter evaluated against active checkpoint
+        const isPresent = isParticipantPresentAtCheckpoint(p, activeCp);
         if (statusF === 'present' && !isPresent) return false;
         if (statusF === 'absent' && isPresent) return false;
 
@@ -19220,23 +19784,113 @@
       });
     }
 
-    // Feature 80, 81, 84: Main Attendance Dashboard & Roster Table
+    function renderActiveCheckpointDetailsCard(activeCp, activeRoster) {
+      const card = document.getElementById('activeCheckpointDetailCard');
+      if (!card || !activeCp) return;
+      const total = activeRoster.length;
+      const presentCount = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, activeCp)).length;
+      const pct = total > 0 ? Math.round((presentCount / total) * 100) : 0;
+      const cpKey = activeCp.cpKey || activeCp.id;
+      const statusBadge = activeCp.status === 'Completed'
+        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+        : (activeCp.status === 'Active' ? 'bg-sky-100 text-sky-800 border-sky-200' : 'bg-amber-100 text-amber-800 border-amber-200');
+
+      card.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0 space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-[10px] font-extrabold">#${activeCp.order || 1}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${statusBadge}">${escapeHtml(activeCp.status || 'Active')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(activeCp.category || 'Checkpoint')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">${presentCount} / ${total} Present (${pct}%)</span>
+            </div>
+            <h4 class="font-display font-extrabold text-sm sm:text-base text-slate-900">${escapeHtml(activeCp.title)}</h4>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+              <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500"></i> <strong>Location:</strong> ${escapeHtml(activeCp.location || 'TBA')}</span>
+              <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-500"></i> <strong>Time:</strong> ${escapeHtml(activeCp.scheduledTime || 'On schedule')}</span>
+              ${activeCp.inChargeName ? `<span class="flex items-center gap-1"><i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-600"></i> <strong>In-Charge:</strong> ${escapeHtml(activeCp.inChargeName)}</span>` : ''}
+            </div>
+            ${activeCp.notes ? `<p class="text-[11px] text-slate-500 leading-snug"><strong class="text-slate-700">Details:</strong> ${escapeHtml(activeCp.notes)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+            <button type="button" onclick="setScannerAttendanceSession('${escapeHtml(cpKey)}'); openQrScannerModal();"
+              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 transition shadow-2xs">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Scan Here
+            </button>
+            <button type="button" onclick="openCheckpointModal('${escapeHtml(cpKey)}')"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold flex items-center gap-1 transition">
+              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Details
+            </button>
+            ${!activeCp.isSystem ? `
+              <button type="button" onclick="deleteTripCheckpoint('${escapeHtml(cpKey)}')"
+                class="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition" title="Delete Checkpoint">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // Main Multi-Checkpoint Attendance Dashboard & Roster Table
     function renderCheckinRoster() {
       const activeRoster = payments.filter(p => !isLeftTripRecord(p));
       const totalStudents = activeRoster.length;
-      const boardedCount = activeRoster.filter(p => p.boarded).length;
-      const arrivedCount = activeRoster.filter(p => p.arrived).length;
+      const allCheckpoints = getAllTripCheckpoints();
+      const activeCp = getActiveAttendanceCheckpoint();
+      const activeCpKey = activeCp ? (activeCp.cpKey || activeCp.id) : 'chk_boarding';
 
-      const activeView = window.activeAttendanceSessionView || 'boarding';
-      const currentPresentCount = (activeView === 'arrival') ? arrivedCount : boardedCount;
-      const currentAbsentCount = Math.max(0, totalStudents - currentPresentCount);
+      const activePresentCount = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, activeCp)).length;
+      const arrivedCount = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, 'chk_arrival')).length;
+      const currentAbsentCount = Math.max(0, totalStudents - activePresentCount);
 
-      // Feature 84: Calculate exact percentages
-      const boardedPct = totalStudents > 0 ? Math.round((boardedCount / totalStudents) * 100) : 0;
+      const activePct = totalStudents > 0 ? Math.round((activePresentCount / totalStudents) * 100) : 0;
       const arrivedPct = totalStudents > 0 ? Math.round((arrivedCount / totalStudents) * 100) : 0;
       const absentPct = totalStudents > 0 ? Math.round((currentAbsentCount / totalStudents) * 100) : 0;
 
+      // Render Checkpoint Pills Bar & Select Dropdown
+      const cpTotalBadge = document.getElementById('checkpointsTotalCountBadge');
+      if (cpTotalBadge) cpTotalBadge.textContent = `${allCheckpoints.length} Checkpoints`;
+
+      const pillBar = document.getElementById('checkpointsPillBar');
+      if (pillBar) {
+        pillBar.innerHTML = allCheckpoints.map((cp, idx) => {
+          const cpId = cp.cpKey || cp.id;
+          const isSelected = (cpId === activeCpKey);
+          const cpPres = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, cp)).length;
+          const iconName = getCheckpointCategoryIcon(cp.category, cpId);
+          return `
+            <button type="button" onclick="selectActiveAttendanceCheckpoint('${escapeHtml(cpId)}')"
+              class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-2 shrink-0 transition ${isSelected
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+              <i data-lucide="${iconName}" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>${idx + 1}. ${escapeHtml(cp.title)}</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${cpPres}/${totalStudents}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const cpSel = document.getElementById('attendanceCheckpointSelect');
+      if (cpSel) {
+        cpSel.innerHTML = allCheckpoints.map((cp, idx) => {
+          const cpId = cp.cpKey || cp.id;
+          const cpPres = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, cp)).length;
+          return `<option value="${escapeHtml(cpId)}" ${cpId === activeCpKey ? 'selected' : ''}>${idx + 1}. ${escapeHtml(cp.title)} (${cpPres}/${totalStudents})</option>`;
+        }).join('');
+      }
+
+      renderActiveCheckpointDetailsCard(activeCp, activeRoster);
+
+      const colHdr = document.getElementById('checkinTableActiveColHeader');
+      if (colHdr && activeCp) {
+        colHdr.textContent = `Active: ${activeCp.title}`;
+      }
+
       // Update KPI Cards
+      const elActiveTitle = document.getElementById('checkinActiveCardLabel');
+      const elActiveSub = document.getElementById('checkinActiveCardSub');
       const elBoarded = document.getElementById('checkinCountBoarded');
       const elPctBoarded = document.getElementById('checkinPctBoarded');
       const elArrived = document.getElementById('checkinCountArrived');
@@ -19245,8 +19899,10 @@
       const elPctAbsent = document.getElementById('checkinPctAbsent');
       const elTotal = document.getElementById('checkinCountTotal');
 
-      if (elBoarded) elBoarded.textContent = `${boardedCount} / ${totalStudents}`;
-      if (elPctBoarded) elPctBoarded.textContent = `${boardedPct}% Present`;
+      if (elActiveTitle && activeCp) elActiveTitle.textContent = activeCp.title;
+      if (elActiveSub && activeCp) elActiveSub.textContent = activeCp.location || 'Active Checkpoint';
+      if (elBoarded) elBoarded.textContent = `${activePresentCount} / ${totalStudents}`;
+      if (elPctBoarded) elPctBoarded.textContent = `${activePct}% Present`;
       if (elArrived) elArrived.textContent = `${arrivedCount} / ${totalStudents}`;
       if (elPctArrived) elPctArrived.textContent = `${arrivedPct}% Reached`;
       if (elAbsent) elAbsent.textContent = `${currentAbsentCount} Absent`;
@@ -19256,48 +19912,46 @@
       // Update Animated Progress Bars
       const barBoarded = document.getElementById('attendanceProgressBarBoarded');
       const barArrived = document.getElementById('attendanceProgressBarArrived');
-      if (barBoarded) barBoarded.style.width = `${boardedPct}%`;
+      if (barBoarded) barBoarded.style.width = `${activePct}%`;
       if (barArrived) barArrived.style.width = `${arrivedPct}%`;
 
       // Sub-tab nav badge
       const badge = document.getElementById('subTabBadgeCheckin');
-      if (badge) badge.textContent = `${boardedCount}/${totalStudents}`;
+      if (badge) badge.textContent = `${activePresentCount}/${totalStudents}`;
 
-      // Feature 80: Populate Coach Filter dropdown with coach counts & percentages
+      // Feature 80: Populate Coach Filter dropdown with active checkpoint counts & percentages
       const coachSelect = document.getElementById('attendanceCoachFilter');
       if (coachSelect) {
         const currentSelectedCoach = coachSelect.value || 'all';
         const coachesMap = {};
         activeRoster.forEach(p => {
           const c = (p.trainAllocation && p.trainAllocation.coach) ? String(p.trainAllocation.coach).trim() : 'Unassigned';
-          if (!coachesMap[c]) coachesMap[c] = { total: 0, boarded: 0, arrived: 0 };
+          if (!coachesMap[c]) coachesMap[c] = { total: 0, present: 0 };
           coachesMap[c].total++;
-          if (p.boarded) coachesMap[c].boarded++;
-          if (p.arrived) coachesMap[c].arrived++;
+          if (isParticipantPresentAtCheckpoint(p, activeCp)) coachesMap[c].present++;
         });
 
         const coachOptions = ['<option value="all">All Coaches (' + totalStudents + ')</option>'];
         Object.keys(coachesMap).sort().forEach(c => {
           const data = coachesMap[c];
-          const cPresent = (activeView === 'arrival') ? data.arrived : data.boarded;
-          const cPct = data.total > 0 ? Math.round((cPresent / data.total) * 100) : 0;
-          const label = `Coach ${c} (${cPresent}/${data.total} • ${cPct}%)`;
+          const cPct = data.total > 0 ? Math.round((data.present / data.total) * 100) : 0;
+          const label = `Coach ${c} (${data.present}/${data.total} • ${cPct}%)`;
           coachOptions.push(`<option value="${escapeHtml(c)}" ${c === currentSelectedCoach ? 'selected' : ''}>${escapeHtml(label)}</option>`);
         });
         coachSelect.innerHTML = coachOptions.join('');
       }
 
-      // Feature 81: Real-Time Absentee Alert Banner
+      // Feature 81: Real-Time Absentee Alert Banner for Active Checkpoint
       const absentBox = document.getElementById('attendanceAbsenteeAlertBox');
       const absentBadge = document.getElementById('absenteeCountBadge');
       const absentPillsList = document.getElementById('absenteePillsList');
 
-      const absentStudents = activeRoster.filter(p => (activeView === 'arrival') ? !p.arrived : !p.boarded);
+      const absentStudents = activeRoster.filter(p => !isParticipantPresentAtCheckpoint(p, activeCp));
 
       if (absentBox && absentBadge && absentPillsList) {
         if (absentStudents.length > 0 && activeRoster.length > 0) {
           absentBox.classList.remove('hidden');
-          absentBadge.textContent = `${absentStudents.length} Absent for ${activeView === 'arrival' ? 'Arrival' : 'Boarding'}`;
+          absentBadge.textContent = `${absentStudents.length} Absent at ${activeCp ? activeCp.title : 'Checkpoint'}`;
           absentPillsList.innerHTML = absentStudents.slice(0, 15).map(s => {
             const coachName = (s.trainAllocation && s.trainAllocation.coach) ? s.trainAllocation.coach : 'Unassigned';
             return `
@@ -19337,8 +19991,8 @@
       }
 
       tbody.innerHTML = filteredStudents.map((p, idx) => {
-        const isBoarded = Boolean(p.boarded);
-        const isArrived = Boolean(p.arrived);
+        const activeRec = getParticipantCheckpointRecord(p, activeCp);
+        const isActivePresent = activeRec.present;
         const isDeactivated = p.accessStatus === 'Deactivated' || p.accessStatus === 'Suspended';
         const stTripId = getStudentTripId(p);
 
@@ -19351,6 +20005,22 @@
           ? `<span class="font-bold text-slate-800 block text-xs">Coach ${escapeHtml(ta.coach)}</span>
              <span class="text-[10px] text-slate-400 font-mono">Seat ${escapeHtml(ta.seatNumber || '-')} (${escapeHtml(ta.berthType || 'Berth')})</span>`
           : `<span class="text-slate-400 text-xs italic">Unassigned</span>`;
+
+        const cpMatrixPills = allCheckpoints.map((c, cIdx) => {
+          const cKey = c.cpKey || c.id;
+          const ok = isParticipantPresentAtCheckpoint(p, cKey);
+          return `
+            <button type="button"
+              onclick="markStudentAttendance('${p.id}', '${escapeHtml(cKey)}', ${!ok})"
+              title="${escapeHtml(c.title)}: ${ok ? 'Present (click to undo)' : 'Pending (click to mark present)'}"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-extrabold border transition ${ok
+                ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
+                : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200 hover:text-slate-800'}">
+              <span>${cIdx + 1}. ${escapeHtml(c.title.split(' ')[0])}</span>
+              <span>${ok ? '✓' : '○'}</span>
+            </button>
+          `;
+        }).join('');
 
         return `
           <tr class="hover:bg-slate-50/80 transition ${isDeactivated ? 'bg-rose-50/20' : ''}">
@@ -19374,16 +20044,15 @@
               ${coachInfo}
             </td>
 
-            
             <td class="py-3 px-4">
-              ${isBoarded ? `
+              ${isActivePresent ? `
                 <div class="space-y-0.5">
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
                     <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                    <span>Boarded</span>
+                    <span>Present</span>
                   </span>
-                  <p class="text-[10px] text-slate-500 font-mono">${escapeHtml(p.boardedAtStr || 'Confirmed')}</p>
-                  ${p.boardingMethod ? `<span class="text-[9px] text-emerald-700 font-bold bg-emerald-50 px-1 rounded">${p.boardingMethod === 'QR_SCAN' ? '📷 QR Scan' : (p.boardingMethod === 'ADMIN_CORRECTION' ? '✏️ Corrected' : '⚡ Manual')}</span>` : ''}
+                  <p class="text-[10px] text-slate-500 font-mono">${escapeHtml(activeRec.markedAtStr || 'Confirmed')}</p>
+                  ${activeRec.method ? `<span class="text-[9px] text-emerald-700 font-bold bg-emerald-50 px-1 rounded">${activeRec.method === 'QR_SCAN' ? '📷 QR Scan' : (activeRec.method === 'ADMIN_CORRECTION' ? '✏️ Corrected' : '⚡ Manual')}</span>` : ''}
                 </div>
               ` : `
                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">
@@ -19393,75 +20062,46 @@
               `}
             </td>
 
-            
             <td class="py-3 px-4">
-              ${isArrived ? `
-                <div class="space-y-0.5">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800 border border-sky-300">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-600"></i>
-                    <span>Arrived</span>
-                  </span>
-                  <p class="text-[10px] text-slate-500 font-mono">${escapeHtml(p.arrivedAtStr || 'Reached')}</p>
-                  ${p.arrivalMethod ? `<span class="text-[9px] text-sky-700 font-bold bg-sky-50 px-1 rounded">${p.arrivalMethod === 'QR_SCAN' ? '📷 QR Scan' : (p.arrivalMethod === 'ADMIN_CORRECTION' ? '✏️ Corrected' : '⚡ Manual')}</span>` : ''}
-                </div>
-              ` : `
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">
-                  <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                  <span>Pending</span>
-                </span>
-              `}
+              <div class="flex flex-wrap items-center gap-1 max-w-[260px]">
+                ${cpMatrixPills}
+              </div>
             </td>
 
-            
             <td class="py-3 px-4 text-right">
               <div class="inline-flex items-center gap-1.5 justify-end flex-wrap">
-                
                 <button
                   type="button"
-                  onclick="markStudentAttendance('${p.id}', 'boarding', ${!isBoarded})"
-                  class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-2xs ${isBoarded ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-emerald-600 text-white hover:bg-emerald-500'}"
-                  title="Toggle Departure Boarding Attendance"
+                  onclick="markStudentAttendance('${p.id}', '${escapeHtml(activeCpKey)}', ${!isActivePresent})"
+                  class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-2xs ${isActivePresent ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-emerald-600 text-white hover:bg-emerald-500'}"
+                  title="Toggle Attendance at ${escapeHtml(activeCp ? activeCp.title : 'Active Checkpoint')}"
                 >
-                  <i data-lucide="${isBoarded ? 'rotate-ccw' : 'bus'}" class="w-3.5 h-3.5 inline"></i>
-                  <span>${isBoarded ? 'Undo' : 'Board'}</span>
+                  <i data-lucide="${isActivePresent ? 'rotate-ccw' : 'check-circle-2'}" class="w-3.5 h-3.5 inline"></i>
+                  <span>${isActivePresent ? 'Undo' : 'Mark Present'}</span>
                 </button>
 
-                
-                <button
-                  type="button"
-                  onclick="markStudentAttendance('${p.id}', 'arrival', ${!isArrived})"
-                  class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-2xs ${isArrived ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-sky-600 text-white hover:bg-sky-500'}"
-                  title="Toggle Destination Arrival Attendance"
-                >
-                  <i data-lucide="${isArrived ? 'rotate-ccw' : 'map-pin'}" class="w-3.5 h-3.5 inline"></i>
-                  <span>${isArrived ? 'Undo' : 'Arrive'}</span>
-                </button>
-
-                
                 <button
                   type="button"
                   onclick="openAttendanceCorrectionModal('${p.id}')"
                   class="p-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition"
-                  title="Attendance Correction (Feature 82)"
+                  title="Attendance Correction (All Checkpoints)"
                 >
                   <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                 </button>
 
-                
                 <button
                   type="button"
                   onclick="openStudentAttendanceHistoryModal('${p.id}')"
                   class="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition"
-                  title="Attendance History Timeline (Feature 83)"
+                  title="Attendance History Timeline"
                 >
                   <i data-lucide="history" class="w-3.5 h-3.5"></i>
                 </button>
 
-                
-                ${(!isBoarded || !isArrived) ? `
+                ${!isActivePresent ? `
                   <button
                     type="button"
-                    onclick="contactAbsenteeWhatsApp('${p.id}', '${!isBoarded ? 'boarding' : 'arrival'}')"
+                    onclick="contactAbsenteeWhatsApp('${p.id}', '${escapeHtml(activeCpKey)}')"
                     class="p-1.5 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] transition"
                     title="Send WhatsApp Absentee Reminder"
                   >
@@ -19476,7 +20116,7 @@
       lucide.createIcons();
     }
 
-    // Feature 82: Attendance Correction Modal Handlers
+    // Feature 82: Multi-Checkpoint Attendance Correction Modal Handlers
     function openAttendanceCorrectionModal(studentId) {
       const st = payments.find(p => p.id === studentId);
       if (!st) {
@@ -19497,16 +20137,32 @@
         }
       }
 
-      // Checkpoint radio selections
-      const bPresent = document.getElementById('corrBoardingPresent');
-      const bAbsent = document.getElementById('corrBoardingAbsent');
-      if (st.boarded) bPresent.checked = true;
-      else bAbsent.checked = true;
-
-      const aPresent = document.getElementById('corrArrivalPresent');
-      const aAbsent = document.getElementById('corrArrivalAbsent');
-      if (st.arrived) aPresent.checked = true;
-      else aAbsent.checked = true;
+      const cpContainer = document.getElementById('corrDynamicCheckpointsContainer');
+      if (cpContainer) {
+        const allCheckpoints = getAllTripCheckpoints();
+        cpContainer.innerHTML = allCheckpoints.map((cp, idx) => {
+          const cpKey = cp.cpKey || cp.id;
+          const isPres = isParticipantPresentAtCheckpoint(st, cpKey);
+          return `
+            <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-extrabold text-slate-900">${idx + 1}. ${escapeHtml(cp.title)}</label>
+                <span class="text-[10px] font-semibold text-slate-500 truncate max-w-[160px]">${escapeHtml(cp.location || '')}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <label class="flex items-center gap-2 p-2 bg-white rounded-xl border border-emerald-200 cursor-pointer font-bold text-slate-800">
+                  <input type="radio" name="corrCpState_${escapeHtml(cpKey)}" value="present" ${isPres ? 'checked' : ''} class="accent-emerald-600" />
+                  <span>✅ Present</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer font-bold text-slate-600">
+                  <input type="radio" name="corrCpState_${escapeHtml(cpKey)}" value="absent" ${!isPres ? 'checked' : ''} class="accent-rose-600" />
+                  <span>❌ Absent</span>
+                </label>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
       document.getElementById('corrPresetReason').value = '';
       document.getElementById('corrCustomReason').value = '';
@@ -19532,22 +20188,26 @@
       const st = payments.find(p => p.id === studentId);
       if (!st) return;
 
-      const bState = document.querySelector('input[name="corrBoardingState"]:checked')?.value === 'present';
-      const aState = document.querySelector('input[name="corrArrivalState"]:checked')?.value === 'present';
       const reason = (document.getElementById('corrCustomReason')?.value || '').trim() || 'Authorized coordinator correction';
+      const allCheckpoints = getAllTripCheckpoints();
+      const desiredStates = allCheckpoints.map(cp => {
+        const cpKey = cp.cpKey || cp.id;
+        const val = document.querySelector(`input[name="corrCpState_${cpKey}"]:checked`)?.value === 'present';
+        return { cpKey, val };
+      });
 
       closeAttendanceCorrectionModal();
 
-      // Update boarding if changed
-      if (Boolean(st.boarded) !== bState) {
-        await markStudentAttendance(st.id, 'boarding', bState, 'ADMIN_CORRECTION', reason);
-      }
-      // Update arrival if changed
-      if (Boolean(st.arrived) !== aState) {
-        await markStudentAttendance(st.id, 'arrival', aState, 'ADMIN_CORRECTION', reason);
+      let changedCount = 0;
+      for (const item of desiredStates) {
+        const currentPres = isParticipantPresentAtCheckpoint(st, item.cpKey);
+        if (currentPres !== item.val) {
+          await markStudentAttendance(st.id, item.cpKey, item.val, 'ADMIN_CORRECTION', reason);
+          changedCount++;
+        }
       }
 
-      showToast(`Attendance corrected for ${st.studentName}.`);
+      showToast(changedCount > 0 ? `Attendance corrected across ${changedCount} checkpoint(s) for ${st.studentName}.` : `No changes applied for ${st.studentName}.`);
     }
 
     // Feature 83: Individual Attendance History Timeline Modal
@@ -19571,28 +20231,23 @@
       if (container) {
         let history = Array.isArray(st.attendanceHistory) ? [...st.attendanceHistory] : [];
 
-        // Synthesize fallback history entries if student was marked before array initialized
+        // Synthesize fallback history entries from checkpoint statuses if history array is empty
         if (history.length === 0) {
-          if (st.boarded) {
-            history.push({
-              session: 'Boarding',
-              status: 'Present',
-              timeStr: st.boardedAtStr || 'Confirmed',
-              method: st.boardingMethod || 'QR_SCAN',
-              markedBy: 'Coordinator',
-              note: 'Initial departure check-in'
-            });
-          }
-          if (st.arrived) {
-            history.push({
-              session: 'Arrival',
-              status: 'Present',
-              timeStr: st.arrivedAtStr || 'Confirmed',
-              method: st.arrivalMethod || 'QR_SCAN',
-              markedBy: 'Coordinator',
-              note: 'Destination arrival check-in'
-            });
-          }
+          getAllTripCheckpoints().forEach(cp => {
+            const rec = getParticipantCheckpointRecord(st, cp);
+            if (rec.present) {
+              history.push({
+                checkpointId: cp.cpKey || cp.id,
+                session: cp.title,
+                location: cp.location || '',
+                status: 'Present',
+                timeStr: rec.markedAtStr || 'Confirmed',
+                method: rec.method || 'QR_SCAN',
+                markedBy: rec.markedBy || 'Coordinator',
+                note: rec.note || `Check-in at ${cp.title}`
+              });
+            }
+          });
         }
 
         if (history.length === 0) {
@@ -19600,17 +20255,17 @@
             <div class="p-6 text-center text-slate-400 bg-slate-50 rounded-2xl border border-slate-100 text-xs">
               <i data-lucide="calendar-x" class="w-6 h-6 mx-auto mb-2 text-slate-300"></i>
               <p class="font-bold text-slate-700">No attendance activity recorded yet.</p>
-              <p class="mt-0.5">Scans and manual overrides will appear here chronologically.</p>
+              <p class="mt-0.5">Scans and manual overrides across all checkpoints will appear here chronologically.</p>
             </div>
           `;
         } else {
-          container.innerHTML = history.map((item, idx) => {
+          container.innerHTML = history.map((item) => {
             const isPres = (item.status === 'Present');
-            const isBoard = (item.session === 'Boarding');
+            const iconName = isPres ? getCheckpointCategoryIcon('', item.checkpointId || item.session) : 'x-circle';
             return `
               <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 transition hover:bg-slate-100/60">
-                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isPres ? (isBoard ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800') : 'bg-rose-100 text-rose-800'}">
-                  <i data-lucide="${isPres ? (isBoard ? 'bus' : 'map-pin') : 'x-circle'}" class="w-4 h-4"></i>
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isPres ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  <i data-lucide="${iconName}" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-2">
@@ -19619,6 +20274,7 @@
                       ${escapeHtml(item.status)}
                     </span>
                   </div>
+                  ${item.location ? `<p class="text-[10px] text-slate-500 font-semibold">📍 ${escapeHtml(item.location)}</p>` : ''}
                   <p class="text-[11px] text-slate-500 font-mono mt-0.5">${escapeHtml(item.timeStr || '')} • ${escapeHtml(item.method || 'MANUAL')}</p>
                   ${item.note ? `<p class="text-xs text-slate-700 font-medium mt-1 bg-white p-1.5 rounded-lg border border-slate-200/60">Note: ${escapeHtml(item.note)}</p>` : ''}
                   <p class="text-[10px] text-slate-400 mt-0.5">Recorded by: ${escapeHtml(item.markedBy || 'Coordinator')}</p>
@@ -19637,19 +20293,22 @@
       document.getElementById('studentAttendanceHistoryModal').classList.add('hidden');
     }
 
-    // Feature 81: WhatsApp reminder to single absentee
-    function contactAbsenteeWhatsApp(studentId, session = 'boarding') {
+    // Feature 81: WhatsApp reminder to single absentee for active checkpoint
+    function contactAbsenteeWhatsApp(studentId, sessionOrCpId = 'chk_boarding') {
       const st = payments.find(p => p.id === studentId);
       if (!st) return;
 
-      const checkpoint = (session === 'arrival') ? 'Destination Arrival' : 'Departure Bus Boarding';
-      const msg = `*🚨 TRIP ATTENDANCE NOTICE — ${tripConfig.tripTitle}*\n` +
+      const cp = getActiveAttendanceCheckpoint(sessionOrCpId);
+      const checkpointTitle = cp ? cp.title : 'Trip Checkpoint';
+      const checkpointLoc = (cp && cp.location) ? cp.location : tripConfig.destination;
+      const msg = `*🚨 TRIP CHECKPOINT ATTENDANCE NOTICE — ${tripConfig.tripTitle}*\n` +
         `Dear *${st.studentName}*,\n` +
-        `Our attendance records show that you have not checked in yet for *${checkpoint}*.\n\n` +
-        `📍 *Route:* College Campus ➔ ${tripConfig.destination}\n` +
+        `Our records show you have not checked in yet for *${checkpointTitle}*.\n\n` +
+        `📍 *Checkpoint Location:* ${checkpointLoc}\n` +
+        (cp && cp.scheduledTime ? `🕒 *Time:* ${cp.scheduledTime}\n` : '') +
         `🎫 *Ticket:* ${st.receiptCode} | *Trip ID:* ${getStudentTripId(st)}\n` +
         `--------------------------------\n` +
-        `Please report to the trip in-charge (*${getTripInChargeName(tripConfig)}*) immediately or call +91 ${tripConfig.inChargePhone || tripConfig.adminPhone || 'In-Charge'}.\n` +
+        `Please report to *${(cp && cp.inChargeName) || getTripInChargeName(tripConfig)}* immediately or call +91 ${tripConfig.inChargePhone || tripConfig.adminPhone || 'In-Charge'}.\n` +
         `Have your Digital Boarding Pass ready for QR scan.`;
 
       const phone = normalizePhone(st.phone);
@@ -19657,20 +20316,22 @@
       window.open(url, '_blank');
     }
 
-    // Feature 81: Broadcast complete absentee list to coordinators
+    // Feature 81: Broadcast complete absentee list for active checkpoint
     function broadcastAbsenteesWhatsApp() {
-      const activeView = window.activeAttendanceSessionView || 'boarding';
-      const sessionLabel = (activeView === 'arrival') ? 'Destination Arrival' : 'Departure Boarding';
-      const absentees = payments.filter(p => (activeView === 'arrival') ? !p.arrived : !p.boarded);
+      const activeCp = getActiveAttendanceCheckpoint();
+      const activeRoster = payments.filter(p => !isLeftTripRecord(p));
+      const sessionLabel = activeCp ? activeCp.title : 'Checkpoint';
+      const absentees = activeRoster.filter(p => !isParticipantPresentAtCheckpoint(p, activeCp));
 
       if (absentees.length === 0) {
-        showToast('No absent students! 100% attendance achieved 🎉');
+        showToast(`No absent participants at "${sessionLabel}"! 100% attendance achieved 🎉`);
         return;
       }
 
       const lines = [
         `*🚨 ${sessionLabel.toUpperCase()} ABSENTEE REPORT — ${tripConfig.tripTitle}*`,
-        `Total Missing / Absent: *${absentees.length} / ${payments.length}* (${Math.round((absentees.length / payments.length) * 100)}%)`,
+        (activeCp && activeCp.location ? `📍 *Location:* ${activeCp.location}` : ''),
+        `Total Missing / Absent: *${absentees.length} / ${activeRoster.length}* (${activeRoster.length > 0 ? Math.round((absentees.length / activeRoster.length) * 100) : 0}%)`,
         `Generated: ${new Date().toLocaleString('en-IN')}`,
         `================================`,
         ...absentees.map((s, idx) => {
@@ -19678,13 +20339,13 @@
           return `${idx + 1}. *${s.studentName}* (${s.department})\n   Coach: ${coach} | Mobile: +91 ${s.phone} | ID: ${getStudentTripId(s)}`;
         }),
         `================================`,
-        `Bus coordinators please confirm status before departure.`
-      ];
+        `Coordinators please confirm headcount at this checkpoint.`
+      ].filter(Boolean);
 
       copyText(lines.join('\n'), 'Absentee report copied for WhatsApp broadcast!');
     }
 
-    // Feature 85: Export Official Attendance Register PDF
+    // Export Official Multi-Checkpoint Attendance Register PDF
     async function exportAttendancePDF() {
       const rosterList = payments.filter(p => !isLeftTripRecord(p));
       if (rosterList.length === 0) {
@@ -19693,32 +20354,22 @@
       }
 
       const totalStudents = rosterList.length;
-      const boardedCount = rosterList.filter(p => p.boarded).length;
-      const arrivedCount = rosterList.filter(p => p.arrived).length;
-      const boardedPct = totalStudents > 0 ? Math.round((boardedCount / totalStudents) * 100) : 0;
-      const arrivedPct = totalStudents > 0 ? Math.round((arrivedCount / totalStudents) * 100) : 0;
-
-      // Group coach summary
-      const coachMap = {};
-      rosterList.forEach(p => {
-        const c = (p.trainAllocation && p.trainAllocation.coach) ? String(p.trainAllocation.coach).trim() : 'Unassigned';
-        if (!coachMap[c]) coachMap[c] = { total: 0, boarded: 0, arrived: 0 };
-        coachMap[c].total++;
-        if (p.boarded) coachMap[c].boarded++;
-        if (p.arrived) coachMap[c].arrived++;
-      });
+      const allCheckpoints = getAllTripCheckpoints();
+      const activeCp = getActiveAttendanceCheckpoint();
+      const activePresCount = rosterList.filter(p => isParticipantPresentAtCheckpoint(p, activeCp)).length;
+      const activePct = totalStudents > 0 ? Math.round((activePresCount / totalStudents) * 100) : 0;
 
       const html = `
         <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif; color:#0f172a; background:#ffffff;">
         <div style="border-bottom:2px solid #059669; padding-bottom:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <h1 style="font-size:20px; font-weight:900; margin:0; color:#065f46;">OFFICIAL TRIP ATTENDANCE REGISTER</h1>
+            <h1 style="font-size:20px; font-weight:900; margin:0; color:#065f46;">OFFICIAL MULTI-CHECKPOINT ATTENDANCE REGISTER</h1>
             <p style="font-size:13px; font-weight:700; margin:2px 0 0; color:#1e293b;">${escapeHtml(tripConfig.tripTitle)}</p>
             <p style="font-size:11px; color:#64748b; margin:2px 0 0;">Route: College Campus ➔ ${escapeHtml(tripConfig.destination)} • Date: ${escapeHtml(tripConfig.tripDate)}</p>
           </div>
           <div style="text-align:right;">
             <span style="font-size:10px; font-family:monospace; background:#ecfdf5; color:#047857; padding:4px 8px; border-radius:6px; font-weight:800; border:1px solid #a7f3d0;">
-              OFFICIAL PARTICIPATION AUDIT
+              ${allCheckpoints.length} CHECKPOINTS REPORT
             </span>
             <p style="font-size:10px; color:#64748b; margin:4px 0 0; font-family:monospace;">Generated: ${new Date().toLocaleString('en-IN')}</p>
           </div>
@@ -19727,15 +20378,15 @@
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; margin-bottom:14px; font-size:11px;">
           <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px 12px; border-radius:8px;">
             <span style="color:#64748b; font-weight:700; display:block; font-size:9px;">TOTAL ACTIVE ROSTER</span>
-            <strong style="font-size:16px; color:#0f172a;">${totalStudents} Participants</strong>
+            <strong style="font-size:15px; color:#0f172a;">${totalStudents} Participants</strong>
           </div>
           <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:8px 12px; border-radius:8px;">
-            <span style="color:#047857; font-weight:700; display:block; font-size:9px;">BOARDING ATTENDANCE</span>
-            <strong style="font-size:16px; color:#065f46;">${boardedCount} / ${totalStudents} (${boardedPct}%)</strong>
+            <span style="color:#047857; font-weight:700; display:block; font-size:9px;">TOTAL CHECKPOINTS</span>
+            <strong style="font-size:15px; color:#065f46;">${allCheckpoints.length} Stages</strong>
           </div>
           <div style="background:#f0f9ff; border:1px solid #bae6fd; padding:8px 12px; border-radius:8px;">
-            <span style="color:#0369a1; font-weight:700; display:block; font-size:9px;">DESTINATION ARRIVAL</span>
-            <strong style="font-size:16px; color:#0c4a6e;">${arrivedCount} / ${totalStudents} (${arrivedPct}%)</strong>
+            <span style="color:#0369a1; font-weight:700; display:block; font-size:9px;">${escapeHtml((activeCp?.title || 'ACTIVE').toUpperCase())}</span>
+            <strong style="font-size:15px; color:#0c4a6e;">${activePresCount} / ${totalStudents} (${activePct}%)</strong>
           </div>
           <div style="background:#fffbeb; border:1px solid #fde68a; padding:8px 12px; border-radius:8px;">
             <span style="color:#92400e; font-weight:700; display:block; font-size:9px;">TRIP IN-CHARGE</span>
@@ -19744,27 +20395,35 @@
         </div>
 
         <div style="margin-bottom:14px;">
-          <p style="font-size:11px; font-weight:800; color:#334155; margin:0 0 6px; text-transform:uppercase; letter-spacing:0.05em;">Coach / Bus Breakdown</p>
+          <p style="font-size:11px; font-weight:800; color:#334155; margin:0 0 6px; text-transform:uppercase; letter-spacing:0.05em;">1. Trip Checkpoints Details &amp; Turnout Summary</p>
           <table style="width:100%; border-collapse:collapse; font-size:10px; text-align:left;">
             <thead>
-              <tr style="background:#f1f5f9; border-bottom:1px solid #cbd5e1;">
-                <th style="padding:4px 8px;">Coach Name</th>
-                <th style="padding:4px 8px;">Capacity</th>
-                <th style="padding:4px 8px;">Boarding Attendance</th>
-                <th style="padding:4px 8px;">Arrival Attendance</th>
+              <tr style="background:#065f46; color:#ffffff;">
+                <th style="padding:5px 6px;">#</th>
+                <th style="padding:5px 8px;">Checkpoint Title</th>
+                <th style="padding:5px 8px;">Category</th>
+                <th style="padding:5px 8px;">Location / Venue</th>
+                <th style="padding:5px 8px;">Time</th>
+                <th style="padding:5px 8px;">In-Charge</th>
+                <th style="padding:5px 8px;">Present / Absent</th>
+                <th style="padding:5px 8px;">Turnout</th>
               </tr>
             </thead>
             <tbody>
-              ${Object.keys(coachMap).sort().map(c => {
-        const item = coachMap[c];
-        const bP = item.total > 0 ? Math.round((item.boarded / item.total) * 100) : 0;
-        const aP = item.total > 0 ? Math.round((item.arrived / item.total) * 100) : 0;
+              ${allCheckpoints.map((cp, i) => {
+        const pres = rosterList.filter(p => isParticipantPresentAtCheckpoint(p, cp)).length;
+        const abs = totalStudents - pres;
+        const pct = totalStudents > 0 ? Math.round((pres / totalStudents) * 100) : 0;
         return `
-                  <tr style="border-bottom:1px solid #e2e8f0;">
-                    <td style="padding:4px 8px; font-weight:bold;">Coach ${escapeHtml(c)}</td>
-                    <td style="padding:4px 8px;">${item.total}</td>
-                    <td style="padding:4px 8px; color:#047857; font-weight:bold;">${item.boarded} / ${item.total} (${bP}%)</td>
-                    <td style="padding:4px 8px; color:#0369a1; font-weight:bold;">${item.arrived} / ${item.total} (${aP}%)</td>
+                  <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+                    <td style="padding:4px 6px; font-weight:bold;">${i + 1}</td>
+                    <td style="padding:4px 8px; font-weight:bold;">${escapeHtml(cp.title)}</td>
+                    <td style="padding:4px 8px;">${escapeHtml(cp.category || '-')}</td>
+                    <td style="padding:4px 8px;">${escapeHtml(cp.location || '-')}</td>
+                    <td style="padding:4px 8px;">${escapeHtml(cp.scheduledTime || '-')}</td>
+                    <td style="padding:4px 8px;">${escapeHtml(cp.inChargeName || '-')}</td>
+                    <td style="padding:4px 8px;"><strong style="color:#047857;">${pres} Present</strong> / <span style="color:#b91c1c;">${abs} Absent</span></td>
+                    <td style="padding:4px 8px; font-weight:bold;">${pct}%</td>
                   </tr>
                 `;
       }).join('')}
@@ -19772,37 +20431,32 @@
           </table>
         </div>
 
-        <p style="font-size:11px; font-weight:800; color:#334155; margin:0 0 6px; text-transform:uppercase; letter-spacing:0.05em;">Participant Attendance Register</p>
-        <table style="width:100%; border-collapse:collapse; font-size:10px; text-align:left;">
+        <p style="font-size:11px; font-weight:800; color:#334155; margin:0 0 6px; text-transform:uppercase; letter-spacing:0.05em;">2. Participant Checkpoint-by-Checkpoint Matrix</p>
+        <table style="width:100%; border-collapse:collapse; font-size:9px; text-align:left;">
           <thead>
             <tr style="background:#0f172a; color:#ffffff;">
-              <th style="padding:6px 6px;">#</th>
-              <th style="padding:6px 8px;">Name</th>
-              <th style="padding:6px 8px;">Trip ID</th>
-              <th style="padding:6px 8px;">Dept</th>
-              <th style="padding:6px 8px;">Coach / Seat</th>
-              <th style="padding:6px 8px;">Boarding Status</th>
-              <th style="padding:6px 8px;">Arrival Status</th>
-              <th style="padding:6px 8px;">Coordinator Sign</th>
+              <th style="padding:5px 6px;">#</th>
+              <th style="padding:5px 6px;">Name</th>
+              <th style="padding:5px 6px;">Trip ID / Dept</th>
+              ${allCheckpoints.map((cp, i) => `<th style="padding:5px 6px;">${i + 1}. ${escapeHtml(cp.title.slice(0, 18))}</th>`).join('')}
+              <th style="padding:5px 6px;">Total</th>
             </tr>
           </thead>
           <tbody>
             ${rosterList.map((s, i) => {
-        const coachStr = (s.trainAllocation && s.trainAllocation.coach) ? `Coach ${s.trainAllocation.coach} - ${s.trainAllocation.seatNumber || ''}` : '-';
+        let attendedCount = 0;
+        const cpCells = allCheckpoints.map(cp => {
+          const rec = getParticipantCheckpointRecord(s, cp);
+          if (rec.present) attendedCount++;
+          return `<td style="padding:4px 6px; color:${rec.present ? '#047857' : '#b91c1c'}; font-weight:bold;">${rec.present ? 'PRESENT' + (rec.markedAtStr ? '<br/><span style="font-size:8px;font-weight:normal;color:#64748b;">' + escapeHtml(rec.markedAtStr) + '</span>' : '') : 'ABSENT'}</td>`;
+        }).join('');
         return `
                 <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-                  <td style="padding:5px 6px; font-family:monospace;">${i + 1}</td>
-                  <td style="padding:5px 8px; font-weight:bold;">${escapeHtml(s.studentName)}</td>
-                  <td style="padding:5px 8px; font-family:monospace; color:#4338ca;">${escapeHtml(getStudentTripId(s))}</td>
-                  <td style="padding:5px 8px;">${escapeHtml(s.department)}</td>
-                  <td style="padding:5px 8px;">${escapeHtml(coachStr)}</td>
-                  <td style="padding:5px 8px; color:${s.boarded ? '#047857' : '#b91c1c'}; font-weight:bold;">
-                    ${s.boarded ? 'PRESENT (' + (s.boardedAtStr || 'Yes') + ')' : 'ABSENT'}
-                  </td>
-                  <td style="padding:5px 8px; color:${s.arrived ? '#0369a1' : '#b91c1c'}; font-weight:bold;">
-                    ${s.arrived ? 'ARRIVED (' + (s.arrivedAtStr || 'Yes') + ')' : 'PENDING'}
-                  </td>
-                  <td style="padding:5px 8px; border-bottom:1px dotted #cbd5e1; width:70px;"></td>
+                  <td style="padding:4px 6px; font-family:monospace;">${i + 1}</td>
+                  <td style="padding:4px 6px; font-weight:bold;">${escapeHtml(s.studentName)}</td>
+                  <td style="padding:4px 6px;">${escapeHtml(getStudentTripId(s))}<br/><span style="color:#64748b;">${escapeHtml(s.department || '')}</span></td>
+                  ${cpCells}
+                  <td style="padding:4px 6px; font-weight:bold;">${attendedCount}/${allCheckpoints.length}</td>
                 </tr>
               `;
       }).join('')}
@@ -19823,28 +20477,29 @@
         </div>
       `;
 
-      showToast('Generating Official Attendance Register PDF...', 'info');
+      showToast('Generating Multi-Checkpoint Attendance PDF...', 'info');
       try {
         await exportHtmlToPagedPDF({
           html,
-          filename: `TripPay_Attendance_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.pdf`,
-          orientation: 'portrait',
-          widthPx: 900
+          filename: `TripPay_Checkpoint_Attendance_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.pdf`,
+          orientation: allCheckpoints.length > 3 ? 'landscape' : 'portrait',
+          widthPx: allCheckpoints.length > 3 ? 1120 : 900
         });
-        showToast('Official Attendance Register PDF exported! ✅');
+        showToast('Official Checkpoint Attendance Register PDF exported! ✅');
       } catch (e) {
         console.error('PDF export error:', e);
         showToast('PDF generation failed. Try CSV export.', 'error');
       }
     }
 
-    // Feature 85: Export Attendance CSV
+    // Export Multi-Checkpoint Attendance CSV
     function exportAttendanceCSV() {
       const rosterList = payments.filter(p => !isLeftTripRecord(p));
       if (rosterList.length === 0) {
         showToast('No active participants found to export.', 'warning');
         return;
       }
+      const allCheckpoints = getAllTripCheckpoints();
       const headers = [
         'Sl No',
         'Student Trip ID',
@@ -19854,20 +20509,27 @@
         'Mobile',
         'Coach',
         'Seat Number',
-        'Booking Status',
-        'Fee Status',
-        'Boarding Attendance',
-        'Boarding Time',
-        'Boarding Method',
-        'Arrival Attendance',
-        'Arrival Time',
-        'Arrival Method',
-        'Pass Status',
-        'Remarks'
+        ...allCheckpoints.flatMap((cp, idx) => [
+          `CP${idx + 1}: ${cp.title} (${cp.location || 'Venue'})`,
+          `CP${idx + 1} Time`
+        ]),
+        'Checkpoints Attended',
+        'Attendance %',
+        'Pass Status'
       ];
 
       const rows = rosterList.map((p, idx) => {
         const ta = p.trainAllocation;
+        let attended = 0;
+        const cpCols = allCheckpoints.flatMap(cp => {
+          const rec = getParticipantCheckpointRecord(p, cp);
+          if (rec.present) attended++;
+          return [
+            `"${rec.present ? 'PRESENT' : 'ABSENT'}"`,
+            `"${rec.markedAtStr || ''}"`
+          ];
+        });
+        const pct = allCheckpoints.length > 0 ? Math.round((attended / allCheckpoints.length) * 100) : 0;
         return [
           idx + 1,
           `"${getStudentTripId(p)}"`,
@@ -19877,73 +20539,52 @@
           `"+91 ${p.phone || ''}"`,
           `"${ta?.coach || 'Unassigned'}"`,
           `"${ta?.seatNumber || ''}"`,
-          `"${ta?.ticketStatus || 'CNF'}"`,
-          `"${p.status || 'Pending'}"`,
-          p.boarded ? 'PRESENT' : 'ABSENT',
-          `"${p.boardedAtStr || ''}"`,
-          `"${p.boardingMethod || ''}"`,
-          p.arrived ? 'PRESENT' : 'ABSENT',
-          `"${p.arrivedAtStr || ''}"`,
-          `"${p.arrivalMethod || ''}"`,
-          p.accessStatus === 'Deactivated' ? 'DEACTIVATED' : 'ACTIVE',
-          `"${(p.remarks || '').replace(/"/g, '""')}"`
+          ...cpCols,
+          `"${attended} / ${allCheckpoints.length}"`,
+          `"${pct}%"`,
+          p.accessStatus === 'Deactivated' ? 'DEACTIVATED' : 'ACTIVE'
         ].join(',');
       });
 
       const csvContent = [headers.join(','), ...rows].join('\r\n');
-      downloadCsvFile(csvContent, `TripPay_Attendance_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.csv`);
-      showToast('Attendance CSV exported successfully!');
+      downloadCsvFile(csvContent, `TripPay_Checkpoint_Attendance_${(tripConfig.tripTitle || 'Trip').replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.csv`);
+      showToast('Checkpoint Attendance CSV exported successfully!');
     }
 
-    // Feature 85: Share Attendance WhatsApp Summary
+    // Share Multi-Checkpoint Attendance WhatsApp Summary
     function shareAttendanceWhatsApp() {
-      const total = payments.length;
-      const bCount = payments.filter(p => p.boarded).length;
-      const aCount = payments.filter(p => p.arrived).length;
-      const bPct = total > 0 ? Math.round((bCount / total) * 100) : 0;
-      const aPct = total > 0 ? Math.round((aCount / total) * 100) : 0;
-
-      const coachMap = {};
-      payments.forEach(p => {
-        const c = (p.trainAllocation && p.trainAllocation.coach) ? String(p.trainAllocation.coach).trim() : 'Unassigned';
-        if (!coachMap[c]) coachMap[c] = { total: 0, boarded: 0, arrived: 0 };
-        coachMap[c].total++;
-        if (p.boarded) coachMap[c].boarded++;
-        if (p.arrived) coachMap[c].arrived++;
-      });
-
-      const bAbsentees = payments.filter(p => !p.boarded);
+      const activeRoster = payments.filter(p => !isLeftTripRecord(p));
+      const total = activeRoster.length;
+      const allCheckpoints = getAllTripCheckpoints();
+      const activeCp = getActiveAttendanceCheckpoint();
+      const absentees = activeRoster.filter(p => !isParticipantPresentAtCheckpoint(p, activeCp));
 
       const lines = [
-        `*📊 OFFICIAL TRIP ATTENDANCE REPORT*`,
+        `*📊 OFFICIAL CHECKPOINT ATTENDANCE REPORT*`,
         `*Trip:* ${tripConfig.tripTitle}`,
         `*Route:* Campus ➔ ${tripConfig.destination}`,
         `*Date:* ${tripConfig.tripDate}`,
         `================================`,
-        `🚌 *1. Campus Departure Boarding:* *${bCount} / ${total}* (${bPct}%)`,
-        `📍 *2. Destination Arrival:* *${aCount} / ${total}* (${aPct}%)`,
-        `--------------------------------`,
-        `*🚍 COACH-WISE BREAKDOWN:*\n` +
-        Object.keys(coachMap).sort().map(c => {
-          const d = coachMap[c];
-          const pct = d.total > 0 ? Math.round((d.boarded / d.total) * 100) : 0;
-          return `• *Coach ${c}:* ${d.boarded}/${d.total} Present (${pct}%)`;
+        `*📌 CHECKPOINT-WISE SUMMARY (${allCheckpoints.length} Checkpoints):*\n` +
+        allCheckpoints.map((cp, idx) => {
+          const pres = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, cp)).length;
+          const pct = total > 0 ? Math.round((pres / total) * 100) : 0;
+          return `${idx + 1}. *${cp.title}* (${cp.location || 'TBA'})\n   ✅ *${pres} / ${total}* Present (${pct}%)`;
         }).join('\n'),
         `--------------------------------`,
-        (bAbsentees.length > 0
-          ? `*⚠️ ABSENT AT BOARDING (${bAbsentees.length}):*\n` +
-          bAbsentees.map((s, i) => `${i + 1}. ${s.studentName} (${s.department}) - +91 ${s.phone}`).join('\n')
-          : `*🎉 100% BOARDING ATTENDANCE CONFIRMED!*`),
+        (absentees.length > 0
+          ? `*⚠️ MISSING AT ${(activeCp?.title || 'ACTIVE CHECKPOINT').toUpperCase()} (${absentees.length}):*\n` +
+          absentees.map((s, i) => `${i + 1}. ${s.studentName} (${s.department}) - +91 ${s.phone}`).join('\n')
+          : `*🎉 100% ATTENDANCE CONFIRMED AT ${(activeCp?.title || 'CHECKPOINT').toUpperCase()}!*`),
         `================================`,
         `Generated via TripPay College Attendance Command Center.`
       ];
 
-      copyText(lines.join('\n'), 'Attendance summary copied for WhatsApp!');
+      copyText(lines.join('\n'), 'Checkpoint attendance summary copied for WhatsApp!');
       const waUrl = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
       window.open(waUrl, '_blank');
     }
 
-    // Retain legacy alias for existing buttons
     function copyBoardingAttendanceWhatsApp() {
       return shareAttendanceWhatsApp();
     }
@@ -21326,6 +21967,7 @@
         payBalBtn.classList.add('hidden');
       }
 
+      renderParticipantCheckpointAttendance(loggedInParticipant);
       renderUserTrainTicketCard(loggedInParticipant);
       if (typeof updateStudentRoomAllocationView === 'function') updateStudentRoomAllocationView();
 
@@ -43354,10 +43996,28 @@ Guidelines:
         category: 'attendance',
         icon: 'clipboard-check',
         color: 'rose',
-        desc: 'Checkpoint attendance verification covering departure campus boarding and destination arrival check-ins.',
+        hasCheckpointSelector: true,
+        desc: 'Checkpoint attendance verification covering campus boarding, destination arrival, and all custom trip checkpoints.',
         getStatsText: (students) => {
-          const b = students.filter(p => p.boarded).length;
-          return `${b} / ${students.length} Boarded`;
+          const active = students.filter(p => !isLeftTripRecord(p));
+          const b = active.filter(p => isParticipantPresentAtCheckpoint(p, 'chk_boarding')).length;
+          const cps = getAllTripCheckpoints();
+          return `${b} / ${active.length} Boarded • ${cps.length} Checkpoints`;
+        }
+      },
+      {
+        id: 'checkpoint_attendance',
+        feature: 140,
+        title: 'Checkpoints Details & Multi-Checkpoint Attendance Report',
+        category: 'attendance',
+        icon: 'milestone',
+        color: 'emerald',
+        hasCheckpointSelector: true,
+        desc: 'Complete audit of all trip checkpoints (title, category, location/venue, scheduled time, in-charge, instructions) plus turnout summary and participant attendance per checkpoint.',
+        getStatsText: (students) => {
+          const active = students.filter(p => !isLeftTripRecord(p));
+          const cps = getAllTripCheckpoints();
+          return `${cps.length} Checkpoints • ${active.length} Participants`;
         }
       },
       {
@@ -43537,6 +44197,17 @@ Guidelines:
               <select id="reportSelectCoach_${r.id}" class="w-full text-xs py-1 px-2 rounded-lg bg-slate-50 border border-slate-200 font-medium text-slate-800 focus:outline-none">
                 <option value="all">All Coaches Combined</option>
                 ${sortedCoaches.map(c => `<option value="${c}">Coach ${c}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        } else if (r.hasCheckpointSelector) {
+          const repCps = getAllTripCheckpoints();
+          extraControls = `
+            <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-2">
+              <label class="text-[11px] font-bold text-emerald-700 shrink-0">Checkpoint:</label>
+              <select id="reportSelectCheckpoint_${r.id}" class="w-full text-xs py-1 px-2 rounded-lg bg-emerald-50/70 border border-emerald-200 font-semibold text-emerald-950 focus:outline-none">
+                <option value="all">All Checkpoints Summary + Student Matrix</option>
+                ${repCps.map((cp, idx) => `<option value="${escapeHtml(cp.cpKey || cp.id)}">${idx + 1}. ${escapeHtml(cp.title)} (${escapeHtml(cp.location || 'Venue')})</option>`).join('')}
               </select>
             </div>
           `;
@@ -44191,9 +44862,197 @@ Guidelines:
         }
       }
 
-      // 8. Feature 132: Attendance Reports (SEPARATED ONWARD & RETURN)
+      // 8A. Feature 140: Checkpoints Details & Multi-Checkpoint Attendance Report
+      if (reportType === 'checkpoint_attendance') {
+        const activeRoster = studentList.filter(p => !isLeftTripRecord(p));
+        const allCps = getAllTripCheckpoints();
+        const selectedCpId = customOpts.checkpoint || document.getElementById('reportSelectCheckpoint_checkpoint_attendance')?.value || 'all';
+
+        if (selectedCpId !== 'all') {
+          const targetCp = allCps.find(c => (c.cpKey || c.id) === selectedCpId || c.id === selectedCpId) || allCps[0];
+          const presCount = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, targetCp)).length;
+          const absCount = Math.max(0, activeRoster.length - presCount);
+          const pct = activeRoster.length > 0 ? Math.round((presCount / activeRoster.length) * 100) : 0;
+
+          const detailHeaders = ['Checkpoint Title', 'Category', 'Location / Venue', 'Scheduled Time', 'In-Charge', 'Stage Status', 'Instructions / Details'];
+          const detailRows = [[
+            targetCp.title || '-',
+            targetCp.category || '-',
+            targetCp.location || 'TBA',
+            targetCp.scheduledTime || '-',
+            targetCp.inChargeName || getTripInChargeName(tripConfig) || '-',
+            targetCp.status || 'Active',
+            targetCp.notes || '-'
+          ]];
+
+          const rosterHeaders = ['Sl No', 'Participant Name', 'Trip ID', 'Roll No', 'Department', 'Coach / Seat', 'Mobile', 'Attendance Status', 'Marked Time', 'Method', 'Notes'];
+          const rosterRows = activeRoster.map((p, idx) => {
+            const rec = getParticipantCheckpointRecord(p, targetCp);
+            const ta = p.trainAllocation;
+            const coachSeat = ta ? `${ta.coach || '-'}/${ta.seatNumber || '-'}` : 'Unassigned';
+            return [
+              idx + 1,
+              p.studentName || 'N/A',
+              getStudentTripId(p),
+              p.studentRollNo || '-',
+              p.department || 'General',
+              coachSeat,
+              p.phone || '-',
+              rec.present ? 'PRESENT' : 'ABSENT',
+              rec.present ? (rec.markedAtStr || 'Confirmed') : '-',
+              rec.present ? (rec.method || 'MANUAL') : '-',
+              rec.note || '-'
+            ];
+          });
+
+          return {
+            id: 'checkpoint_attendance',
+            title: `CHECKPOINT ATTENDANCE REPORT: ${(targetCp.title || 'CHECKPOINT').toUpperCase()}`,
+            subtitle: `Location: ${targetCp.location || 'TBA'} • Scheduled: ${targetCp.scheduledTime || 'On schedule'}`,
+            meta: baseMeta,
+            kpis: [
+              { label: 'Total Roster', value: activeRoster.length },
+              { label: 'Present', value: presCount },
+              { label: 'Absent / Missing', value: absCount },
+              { label: 'Turnout %', value: `${pct}%` }
+            ],
+            sections: [
+              {
+                title: '📌 CHECKPOINT LOCATION & SCHEDULE DETAILS',
+                subtitle: targetCp.title,
+                badge: (targetCp.status || 'ACTIVE').toUpperCase(),
+                badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+                headers: detailHeaders,
+                rows: detailRows
+              },
+              {
+                title: `📋 PARTICIPANT ATTENDANCE ROLL-CALL (${presCount}/${activeRoster.length} PRESENT)`,
+                subtitle: `All participants status at ${targetCp.title}`,
+                badge: `${pct}% TURNOUT`,
+                badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+                headers: rosterHeaders,
+                rows: rosterRows
+              }
+            ]
+          };
+        }
+
+        // All Checkpoints Consolidated Report
+        let totalCheckinsPossible = activeRoster.length * allCps.length;
+        let totalCheckinsRecorded = 0;
+
+        const cpHeaders = ['#', 'Checkpoint Title', 'Category', 'Location / Venue', 'Scheduled Time', 'In-Charge', 'Stage Status', 'Present', 'Absent', 'Turnout %', 'Instructions / Details'];
+        const cpRows = allCps.map((cp, idx) => {
+          const pres = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, cp)).length;
+          totalCheckinsRecorded += pres;
+          const abs = Math.max(0, activeRoster.length - pres);
+          const pct = activeRoster.length > 0 ? Math.round((pres / activeRoster.length) * 100) : 0;
+          return [
+            idx + 1,
+            cp.title || '-',
+            cp.category || '-',
+            cp.location || 'TBA',
+            cp.scheduledTime || '-',
+            cp.inChargeName || '-',
+            cp.status || 'Active',
+            pres,
+            abs,
+            `${pct}%`,
+            cp.notes || '-'
+          ];
+        });
+
+        const overallPct = totalCheckinsPossible > 0 ? Math.round((totalCheckinsRecorded / totalCheckinsPossible) * 100) : 0;
+
+        const matrixHeaders = [
+          'Sl No',
+          'Participant Name',
+          'Trip ID',
+          'Department',
+          'Phone',
+          ...allCps.map((cp, idx) => `${idx + 1}. ${cp.title}`),
+          'Attended',
+          'Completion %'
+        ];
+        const matrixRows = activeRoster.map((p, idx) => {
+          let att = 0;
+          const cells = allCps.map(cp => {
+            const rec = getParticipantCheckpointRecord(p, cp);
+            if (rec.present) att++;
+            return rec.present ? `PRESENT (${rec.markedAtStr || 'Yes'})` : 'ABSENT';
+          });
+          const stPct = allCps.length > 0 ? Math.round((att / allCps.length) * 100) : 0;
+          return [
+            idx + 1,
+            p.studentName || 'N/A',
+            getStudentTripId(p),
+            p.department || 'General',
+            p.phone || '-',
+            ...cells,
+            `${att} / ${allCps.length}`,
+            `${stPct}%`
+          ];
+        });
+
+        return {
+          id: 'checkpoint_attendance',
+          title: 'ALL CHECKPOINTS DETAILS & ATTENDANCE MATRIX REPORT',
+          subtitle: `Covering ${allCps.length} Checkpoints across ${activeRoster.length} Active Participants`,
+          meta: baseMeta,
+          kpis: [
+            { label: 'Total Checkpoints', value: allCps.length },
+            { label: 'Active Participants', value: activeRoster.length },
+            { label: 'Total Check-Ins', value: `${totalCheckinsRecorded} / ${totalCheckinsPossible}` },
+            { label: 'Overall Turnout', value: `${overallPct}%` }
+          ],
+          sections: [
+            {
+              title: '📌 TRIP CHECKPOINTS DETAILS & TURNOUT SUMMARY',
+              subtitle: 'Venue, timing, in-charge, instructions, and headcount at each stage',
+              badge: `${allCps.length} CHECKPOINTS`,
+              badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+              headers: cpHeaders,
+              rows: cpRows
+            },
+            {
+              title: '📋 STUDENT-BY-STUDENT MULTI-CHECKPOINT MATRIX',
+              subtitle: 'Individual check-in timestamps and attendance rate across every checkpoint',
+              badge: `${overallPct}% OVERALL`,
+              badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+              headers: matrixHeaders,
+              rows: matrixRows
+            }
+          ]
+        };
+      }
+
+      // 8. Feature 132: Attendance Reports (Includes Checkpoint Summary + Onward & Return)
       if (reportType === 'attendance') {
+        const selectedCpForAtt = customOpts.checkpoint || document.getElementById('reportSelectCheckpoint_attendance')?.value || 'all';
+        if (selectedCpForAtt && selectedCpForAtt !== 'all') {
+          return buildMasterReportData('checkpoint_attendance', { ...customOpts, checkpoint: selectedCpForAtt });
+        }
         const journeyChoice = customOpts.journey || document.getElementById('reportSelectJourney_attendance')?.value || 'both';
+        const allCps = getAllTripCheckpoints();
+        const activeRoster = studentList.filter(p => !isLeftTripRecord(p));
+
+        const checkpointSummaryHeaders = ['#', 'Checkpoint Title', 'Category', 'Location / Venue', 'Scheduled Time', 'In-Charge', 'Present', 'Absent', 'Turnout %'];
+        const checkpointSummaryRows = allCps.map((cp, idx) => {
+          const pres = activeRoster.filter(p => isParticipantPresentAtCheckpoint(p, cp)).length;
+          const abs = Math.max(0, activeRoster.length - pres);
+          const pct = activeRoster.length > 0 ? Math.round((pres / activeRoster.length) * 100) : 0;
+          return [
+            idx + 1,
+            cp.title || '-',
+            cp.category || '-',
+            cp.location || 'TBA',
+            cp.scheduledTime || '-',
+            cp.inChargeName || '-',
+            pres,
+            abs,
+            `${pct}%`
+          ];
+        });
 
         let onwardBoardedCount = 0;
         let returnBoardedCount = 0;
@@ -44286,6 +45145,14 @@ Guidelines:
               { label: 'Campus Arrived', value: arrivedCount }
             ],
             sections: [
+              {
+                title: '📌 ALL TRIP CHECKPOINTS DETAILS & TURNOUT SUMMARY',
+                subtitle: `${allCps.length} configured checkpoints across the trip`,
+                badge: `${allCps.length} CHECKPOINTS`,
+                badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+                headers: checkpointSummaryHeaders,
+                rows: checkpointSummaryRows
+              },
               {
                 title: '🚂 ONWARD JOURNEY / DEPARTURE ATTENDANCE',
                 subtitle: 'Campus Departure Gate & Initial Train Boarding Verification',
@@ -52787,7 +53654,7 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       openUserTrainSeatingModal,
       openVisualSeatArrangement,
       openVisualSeatArrangementFromBoardingPass,
-      openWaitingListReportModal,
+      openWaitingListReportModal,   
       parseJourneyDate,
       parsePassengerStatus,
       pingStudentWhatsApp,
@@ -53143,7 +54010,17 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       resolveLiveTrainAllocation,
       refreshParticipantLiveTrainViews,
       getTrainSeatPositionDetails,
-      renderMiniSeatPositionBayHtml
+      renderMiniSeatPositionBayHtml,
+      getAllTripCheckpoints,
+      getActiveAttendanceCheckpoint,
+      isParticipantPresentAtCheckpoint,
+      getParticipantCheckpointRecord,
+      selectActiveAttendanceCheckpoint,
+      openCheckpointModal,
+      closeCheckpointModal,
+      handleSaveCheckpointSubmit,
+      deleteTripCheckpoint,
+      renderParticipantCheckpointAttendance
     });
 
     // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
