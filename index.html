@@ -13893,6 +13893,13 @@
             (X-RapidAPI-Host)</label>
           <input type="text" id="rapidApiHostInput" placeholder="irctc1.p.rapidapi.com" value="irctc1.p.rapidapi.com"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
+            <span class="text-[10px] font-bold text-slate-400">Presets:</span>
+            <button type="button" onclick="document.getElementById('rapidApiHostInput').value='irctc1.p.rapidapi.com'"
+              class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-amber-100 text-[10px] font-mono font-bold text-slate-700 cursor-pointer">irctc1.p.rapidapi.com</button>
+            <button type="button" onclick="document.getElementById('rapidApiHostInput').value='irctc-indian-railway-pnr-status.p.rapidapi.com'"
+              class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-amber-100 text-[10px] font-mono font-bold text-slate-700 cursor-pointer">irctc-indian-railway-pnr-status.p.rapidapi.com</button>
+          </div>
         </div>
         <p id="rapidApiTestStatus" class="hidden text-xs p-2.5 rounded-xl bg-slate-50 border border-slate-200/80"></p>
       </div>
@@ -33046,11 +33053,18 @@ Thank you!`;
     }
 
     function parsePassengerStatus(rawBooking = '', rawCurrent = '', fallbackCoach = '', fallbackBerth = '', fallbackBerthType = '') {
-      const currentStr = String(rawCurrent || rawBooking || '').trim().toUpperCase();
+      const cleanToken = (v) => {
+        const s = String(v == null ? '' : v).trim();
+        return (!s || s === '0' || s === '-' || s === '--' || s.toUpperCase() === 'NA' || s.toUpperCase() === 'NULL') ? '' : s;
+      };
+
+      const rawCurStr = String(rawCurrent || '').trim().toUpperCase();
+      const rawBookStr = String(rawBooking || '').trim().toUpperCase();
+      const currentStr = rawCurStr || rawBookStr;
       let status = 'CNF';
-      let coach = String(fallbackCoach || '').trim().toUpperCase();
-      let seatNumber = String(fallbackBerth || '').trim();
-      let berthType = String(fallbackBerthType || '').trim().toUpperCase();
+      let coach = cleanToken(fallbackCoach).toUpperCase();
+      let seatNumber = cleanToken(fallbackBerth);
+      let berthType = cleanToken(fallbackBerthType).toUpperCase();
 
       if (currentStr.includes('CAN') || currentStr.includes('MOD')) {
         status = 'CAN';
@@ -33062,34 +33076,46 @@ Thank you!`;
         status = 'CNF';
       }
 
-      const tokens = currentStr.split(/[\/\s,]+/).filter(Boolean);
-      if (tokens.length >= 4 && status === 'CNF') {
-        coach = coach || tokens[1];
-        seatNumber = seatNumber || tokens[2];
-        berthType = berthType || tokens[3];
-      } else if (tokens.length === 3 && status === 'CNF') {
-        coach = coach || tokens[1];
-        seatNumber = seatNumber || tokens[2];
+      const tokens = currentStr.split(/[\/\s,|]+/).filter(Boolean);
+      const isStatusPrefix = (t) => /^(CNF|CONFIRM|CONFIRMED|RAC|WL|RLWL|PQWL|GNWL|TQWL|CKWL|RSWL|NOSB|CAN|MOD)/i.test(t || '');
+
+      if (status === 'CNF' && tokens.length > 0) {
+        if (isStatusPrefix(tokens[0])) {
+          // e.g. "CNF / B3 / 45 / LB" or "CNF / S4 / 32"
+          if (tokens.length >= 2 && !/^\d+$/.test(tokens[1]) && !BERTH_MAP[tokens[1]]) coach = coach || cleanToken(tokens[1]).toUpperCase();
+          if (tokens.length >= 3 && /^\d+[A-Z]?$/.test(tokens[2])) seatNumber = seatNumber || cleanToken(tokens[2]);
+          if (tokens.length >= 4 && (BERTH_MAP[tokens[3]] || /^(LOWER|MIDDLE|UPPER|SIDE|WINDOW|CABIN|COUPE)/i.test(tokens[3]))) berthType = berthType || cleanToken(tokens[3]).toUpperCase();
+          else if (tokens.length >= 3 && BERTH_MAP[tokens[2]] && !seatNumber) berthType = berthType || cleanToken(tokens[2]).toUpperCase();
+        } else if (tokens.length >= 2) {
+          // e.g. "B3 / 45 / LB" (without CNF prefix)
+          if (!/^\d+$/.test(tokens[0]) && !BERTH_MAP[tokens[0]]) coach = coach || cleanToken(tokens[0]).toUpperCase();
+          if (/^\d+[A-Z]?$/.test(tokens[1])) seatNumber = seatNumber || cleanToken(tokens[1]);
+          if (tokens.length >= 3 && (BERTH_MAP[tokens[2]] || /^(LOWER|MIDDLE|UPPER|SIDE|WINDOW|CABIN|COUPE)/i.test(tokens[2]))) berthType = berthType || cleanToken(tokens[2]).toUpperCase();
+        }
       } else if (status === 'RAC') {
-        const racNum = tokens.find(t => /^\d+$/.test(t)) || tokens[1] || '';
+        const racNum = tokens.find(t => /^\d+$/.test(t)) || '';
         seatNumber = seatNumber || (racNum ? `RAC ${racNum}` : 'RAC');
       } else if (status === 'WL') {
-        const wlNum = tokens.find(t => /^\d+$/.test(t)) || tokens[1] || '';
+        const wlNum = tokens.find(t => /^\d+$/.test(t)) || '';
         seatNumber = seatNumber || (wlNum ? `WL ${wlNum}` : 'Waitlist');
       }
 
       if (berthType && BERTH_MAP[berthType]) {
         // Standard abbreviation
+      } else if (berthType.includes('LOWER') && berthType.includes('SIDE')) {
+        berthType = 'SL';
+      } else if (berthType.includes('UPPER') && berthType.includes('SIDE')) {
+        berthType = 'SU';
       } else if (berthType.includes('LOWER')) {
         berthType = 'LB';
+      } else if (berthType.includes('MIDDLE') && berthType.includes('SIDE')) {
+        berthType = 'SM';
       } else if (berthType.includes('MIDDLE')) {
         berthType = 'MB';
       } else if (berthType.includes('UPPER')) {
         berthType = 'UB';
-      } else if (berthType.includes('SIDE') && berthType.includes('LOW')) {
-        berthType = 'SL';
-      } else if (berthType.includes('SIDE') && berthType.includes('UPP')) {
-        berthType = 'SU';
+      } else if (berthType.includes('WINDOW')) {
+        berthType = 'WS';
       }
 
       return {
@@ -33099,7 +33125,7 @@ Thank you!`;
         coach,
         seatNumber,
         berthType,
-        berthName: BERTH_MAP[berthType] || (status === 'CNF' ? 'Confirmed Seat' : 'Pending Chart')
+        berthName: BERTH_MAP[berthType] || (status === 'CNF' ? 'Confirmed Seat' : (status === 'RAC' ? 'RAC Berth' : (status === 'CAN' ? 'Cancelled' : 'Waitlist')))
       };
     }
 
@@ -33528,22 +33554,21 @@ Thank you!`;
       };
     }
 
-    function normalizeStationName(raw, isOrigin = true, trainNo = '12617') {
+    function normalizeStationName(raw, isOrigin = true, trainNo = '') {
       const s = String(raw || '').trim();
       const upper = s.toUpperCase();
-      if (!s || upper === 'ORIGIN' || upper === 'DESTINATION' || upper === '--') {
-        if (trainNo === '12618') {
-          return isOrigin ? 'AGC - Agra Cantt' : 'TIR - Tirur';
-        }
-        return isOrigin ? 'TIR - Tirur' : 'AGC - Agra Cantt';
+      if (!s || upper === 'ORIGIN' || upper === 'DESTINATION' || upper === '--' || upper === 'NULL') {
+        if (String(trainNo).trim() === '12618') return isOrigin ? 'AGC - Agra Cantt' : 'TIR - Tirur';
+        if (String(trainNo).trim() === '12617') return isOrigin ? 'TIR - Tirur' : 'AGC - Agra Cantt';
+        return '';
       }
       if (upper === 'TIR' || upper.includes('TIRUR')) return 'TIR - Tirur';
-      if (upper === 'AGC' || upper.includes('AGRA')) return 'AGC - Agra Cantt';
+      if (upper === 'AGC' || upper.includes('AGRA CANTT')) return 'AGC - Agra Cantt';
       if (upper === 'ERS' || upper.includes('ERNAKULAM')) return 'ERS - Ernakulam Jn';
       if (upper === 'NZM' || upper.includes('NIZAMUDDIN')) return 'NZM - Hazrat Nizamuddin';
       if (upper === 'CLT' || upper.includes('KOZHIKODE') || upper.includes('CALICUT')) return 'CLT - Kozhikode';
       if (upper === 'CAN' || upper.includes('KANNUR')) return 'CAN - Kannur';
-      if (upper === 'MAO' || upper.includes('MADGAON') || upper.includes('GOA')) return 'MAO - Madgaon';
+      if (upper === 'MAO' || upper.includes('MADGAON')) return 'MAO - Madgaon';
       if (upper === 'BPL' || upper.includes('BHOPAL')) return 'BPL - Bhopal Jn';
       if (upper === 'GWL' || upper.includes('GWALIOR')) return 'GWL - Gwalior';
       if (upper === 'JHS' || upper === 'VGLJ' || upper.includes('JHANSI')) return 'VGLJ - Jhansi';
@@ -33553,201 +33578,264 @@ Thank you!`;
       return s;
     }
 
-    async function fetchPNRDetails(pnrNumber, customKey = '', customHost = '') {
+    function buildRapidApiPnrUrl(host, pnr) {
+      const cleanHost = String(host || '').trim();
+      const encoded = encodeURIComponent(pnr);
+      if (cleanHost.includes('irctc-indian-railway-pnr-status')) {
+        return `https://${cleanHost}/getPNRStatus/${encoded}`;
+      }
+      if (cleanHost.includes('indian-railway-irctc')) {
+        return `https://${cleanHost}/api/pnr?pnr=${encoded}`;
+      }
+      return `https://${cleanHost}/api/v3/getPNRStatus?pnrNumber=${encoded}`;
+    }
+
+    function formatStationWithCode(code, name, isOrigin = true, trainNo = '') {
+      const c = String(code || '').trim().toUpperCase();
+      const n = String(name || '').trim();
+      if (c && n && !n.toUpperCase().startsWith(c + ' ')) {
+        return normalizeStationName(`${c} - ${n}`, isOrigin, trainNo);
+      }
+      return normalizeStationName(n || c, isOrigin, trainNo);
+    }
+
+    async function fetchPNRDetails(pnrNumber, customKey = '', customHost = '', allowMockFallback = false) {
       if (!isValidPNR(pnrNumber)) {
         throw new Error('Please enter a valid 10-digit Indian Railways PNR number.');
       }
 
       const pnr = String(pnrNumber).trim();
-      const apiKey = customKey || localStorage.getItem('trippay_rapidapi_key') || DEFAULT_RAPIDAPI_KEY;
-      const apiHost = customHost || localStorage.getItem('trippay_rapidapi_host') || DEFAULT_RAPIDAPI_HOST;
+      const apiKey = (customKey || localStorage.getItem('trippay_rapidapi_key') || DEFAULT_RAPIDAPI_KEY || '').trim();
+      const apiHost = (customHost || localStorage.getItem('trippay_rapidapi_host') || DEFAULT_RAPIDAPI_HOST || '').trim();
 
-      if (USE_MOCK_PNR && !customKey && !localStorage.getItem('trippay_rapidapi_key_override')) {
+      if (USE_MOCK_PNR && !customKey) {
         const mock = getMockPNRDetails(pnr);
         mock.isLiveApi = false;
-        mock.dataSourceNotice = 'Mock Mode Active';
+        mock.dataSourceNotice = 'Demo Mock Mode Active';
         return mock;
       }
 
+      if (!apiKey) {
+        if (allowMockFallback) {
+          const mock = getMockPNRDetails(pnr);
+          mock.isLiveApi = false;
+          mock.dataSourceNotice = 'Sample Demo Data (Add RapidAPI Key for live PNR)';
+          return mock;
+        }
+        throw new Error('NO_API_KEY: RapidAPI IRCTC key is not configured. Open "API Config" to add your RapidAPI key, use "+ Manual PNR Entry", or switch Mode to Demo Mock.');
+      }
+
+      const candidateHosts = Array.from(new Set([
+        apiHost,
+        DEFAULT_RAPIDAPI_HOST,
+        FALLBACK_RAPIDAPI_HOST
+      ].filter(Boolean)));
+
       let apiErrorReason = '';
 
-      try {
-        let url = `https://${apiHost}/getPNRStatus/${encodeURIComponent(pnr)}`;
-        if (!apiHost.includes('irctc-indian-railway-pnr-status')) {
-          url = `https://${apiHost}/api/v3/getPNRStatus?pnrNumber=${encodeURIComponent(pnr)}`;
-        }
-
-        let response = null;
-        let lastErr = null;
+      for (let hIdx = 0; hIdx < candidateHosts.length; hIdx++) {
+        const host = candidateHosts[hIdx];
+        const url = buildRapidApiPnrUrl(host, pnr);
         try {
-          response = await fetch(url, {
+          const response = await fetch(url, {
             method: 'GET',
             headers: {
               'x-rapidapi-key': apiKey,
-              'x-rapidapi-host': apiHost
+              'x-rapidapi-host': host
             }
           });
-        } catch (netErr) {
-          lastErr = netErr;
-          if (apiHost !== FALLBACK_RAPIDAPI_HOST) {
-            const fallbackUrl = `https://${FALLBACK_RAPIDAPI_HOST}/api/v3/getPNRStatus?pnrNumber=${encodeURIComponent(pnr)}`;
+
+          if (!response.ok) {
+            let errBodyMsg = '';
             try {
-              response = await fetch(fallbackUrl, {
-                method: 'GET',
-                headers: {
-                  'x-rapidapi-key': apiKey,
-                  'x-rapidapi-host': FALLBACK_RAPIDAPI_HOST
-                }
-              });
-            } catch (netErr2) {
-              lastErr = netErr2;
+              const errJson = await response.json();
+              errBodyMsg = errJson.message || errJson.error || '';
+            } catch (e) { }
+            if (response.status === 429) {
+              apiErrorReason = `RapidAPI Monthly Quota Limit Reached (HTTP 429 on ${host}).`;
+              break;
             }
+            apiErrorReason = errBodyMsg
+              ? `HTTP ${response.status} (${host}): ${errBodyMsg}`
+              : `HTTP ${response.status} (${response.statusText || 'Error'}) from ${host}`;
+            continue;
           }
-        }
 
-        if (response && response.ok) {
           const json = await response.json();
-          const data = json.data || json.response || json.body || json.result || json;
+          if (json && json.status === false && !json.data) {
+            apiErrorReason = json.message || json.error || `API returned unsuccessful status from ${host}.`;
+            continue;
+          }
 
-          const rawPassengers = data.passengerList || data.passengers || data.passenger_list || data.passenger_details || data.PassengerStatus || [];
-          const totalFare = Number(data.ticketFare || data.bookingFare || data.totalFare || data.ticket_fare || data.booking_fare || 0);
+          const data = json.data || json.response || json.body || json.result || json;
+          if (!data || typeof data !== 'object') {
+            apiErrorReason = json.message || 'Empty response data from IRCTC API.';
+            continue;
+          }
+
+          const rawPassengers = data.passengerList || data.PassengerStatus || data.passengers || data.passenger_list || data.passenger_details || [];
+          const totalFare = Number(data.TicketFare || data.BookingFare || data.ticketFare || data.bookingFare || data.totalFare || data.ticket_fare || data.booking_fare || 0);
           const perPersonFare = (totalFare && rawPassengers.length) ? Math.round(totalFare / rawPassengers.length) : '';
 
-          if (rawPassengers.length > 0) {
-            const parsedPassengers = rawPassengers.map((p, idx) => {
-              const rawBooking = p.bookingStatusDetails || p.bookingStatus || p.BookingStatus || p.booking_status || '';
-              const rawCurrent = p.currentStatusDetails || p.currentStatus || p.CurrentStatus || p.current_status || '';
-              const fallbackCoach = p.bookingCoachId || p.currentCoachId || p.coach || p.bookingCoach || p.currentCoach || p.coach_id || p.booking_coach_id || '';
-              const fallbackBerth = p.bookingBerthNo || p.currentBerthNo || p.seatNumber || p.berth_no || p.booking_berth_no || '';
-              const fallbackBerthType = p.bookingBerthCode || p.currentBerthCode || p.berthType || p.berth_code || p.booking_berth_code || '';
+          if (!Array.isArray(rawPassengers) || rawPassengers.length === 0) {
+            apiErrorReason = json.message || data.message || data.error || 'IRCTC Live API returned 0 active passenger slots (PNR may be flushed/invalid or not yet generated).';
+            continue;
+          }
 
-              const parsed = parsePassengerStatus(
-                rawBooking,
-                rawCurrent,
-                fallbackCoach,
-                fallbackBerth,
-                fallbackBerthType
-              );
-
-              return {
-                passengerIndex: p.passengerIndex || p.passengerSerialNumber || p.passenger_serial_number || (idx + 1),
-                bookingStatus: parsed.bookingStatus,
-                currentStatus: parsed.currentStatus,
-                status: parsed.status,
-                coach: parsed.coach,
-                seatNumber: parsed.seatNumber,
-                berthType: parsed.berthType,
-                berthName: parsed.berthName || (parsed.berthType ? (BERTH_MAP[parsed.berthType] || parsed.berthType) : 'Berth'),
-                age: p.passengerAge || p.age || p.Age || p.passenger_age || '',
-                gender: p.passengerGender || p.gender || p.Gender || p.passenger_gender || '',
-                quota: p.passengerQuota || p.bookingQuota || p.quota || p.booking_quota || data.quota || 'GN',
-                fare: p.passengerFare || p.bookingFare || p.fare || p.passenger_fare || perPersonFare || '',
-                nationality: p.passengerNationality || p.nationality || 'IN'
-              };
-            });
-
-            let dojStr = String(data.dateOfJourney || data.doj || data.date_of_journey || data.boarding_date || data.travel_date || tripConfig.tripDate || '2026-11-15');
-            let depTimeStr = String(data.departureTime || data.fromTime || data.departure_time || data.dep_time || data.src_departure_time || '--:--');
-            let arrTimeStr = String(data.arrivalTime || data.toTime || data.arrival_time || data.arr_time || data.dest_arrival_time || '--:--');
-
-            if (dojStr && (dojStr.includes('AM') || dojStr.includes('PM') || dojStr.includes(':'))) {
-              const m = dojStr.match(/^(.+?)\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?)$/i);
-              if (m) {
-                dojStr = m[1].trim();
-                if (depTimeStr === '--:--') depTimeStr = m[2].trim();
+          const cleanNonZero = (...vals) => {
+            for (const v of vals) {
+              const s = String(v == null ? '' : v).trim();
+              if (s && s !== '0' && s !== '-' && s !== '--' && s.toUpperCase() !== 'NA' && s.toUpperCase() !== 'NULL') {
+                return s;
               }
             }
+            return '';
+          };
 
-            if (data.arrivalDate || data.arrival_date) {
-              const m = String(data.arrivalDate || data.arrival_date).match(/^(.+?)\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?)$/i);
-              if (m && arrTimeStr === '--:--') {
-                arrTimeStr = m[2].trim();
-              }
-            }
+          const parsedPassengers = rawPassengers.map((p, idx) => {
+            const rawBooking = cleanNonZero(p.bookingStatusDetails, p.BookingStatusNew, p.bookingStatus, p.BookingStatus, p.booking_status);
+            const rawCurrent = cleanNonZero(p.currentStatusDetails, p.CurrentStatusNew, p.currentStatus, p.CurrentStatus, p.current_status);
 
-            let formattedDoj = formatDisplayDate(dojStr);
-            let formattedDepTime = formatDisplayTime(depTimeStr);
-            let formattedArrTime = formatDisplayTime(arrTimeStr);
-            let trainNumberStr = String(data.TrainNo || data.trainNumber || data.trainNo || data.train_number || data.train_no || '').trim();
-            let trainNameStr = String(data.TrainName || data.trainName || data.train_name || '').trim();
-            let fromStationStr = String(data.BoardingStationName || data.sourceStationName || data.sourceStation || data.source_station || data.boardingPoint || data.fromStation || data.From || data.from || 'Origin').trim();
-            let toStationStr = String(data.ReservationUptoName || data.destinationStationName || data.destinationStation || data.destination_station || data.reservationUpto || data.toStation || data.To || data.to || 'Destination').trim();
+            // Always prefer CURRENT coach/berth/code over booking coach/berth so upgraded or WL->CNF tickets show actual seat!
+            const fallbackCoach = cleanNonZero(
+              p.CurrentCoachId, p.currentCoachId, p.currentCoach, p.Coach, p.coach, p.coach_id,
+              p.BookingCoachId, p.bookingCoachId, p.bookingCoach, p.booking_coach_id
+            );
+            const fallbackBerth = cleanNonZero(
+              p.CurrentBerthNo, p.currentBerthNo, p.Berth, p.seatNumber, p.berth_no,
+              p.BookingBerthNo, p.bookingBerthNo, p.booking_berth_no
+            );
+            const fallbackBerthType = cleanNonZero(
+              p.CurrentBerthCode, p.currentBerthCode, p.BerthCode, p.berthType, p.berth_code,
+              p.BookingBerthCode, p.bookingBerthCode, p.booking_berth_code
+            );
 
-            fromStationStr = normalizeStationName(fromStationStr, true, trainNumberStr);
-            toStationStr = normalizeStationName(toStationStr, false, trainNumberStr);
-
-            // Ensure proper official Indian Railways timings and college trip synchronization
-            if (trainNumberStr === '12617' || (!trainNumberStr && (fromStationStr.includes('TIR') || toStationStr.includes('AGC')))) {
-              trainNumberStr = '12617';
-              if (!trainNameStr || trainNameStr === 'Indian Railways Train') trainNameStr = 'MANGLADWEEP EXP';
-              if (fromStationStr === 'Origin' || !fromStationStr) fromStationStr = 'TIR - Tirur';
-              if (toStationStr === 'Destination' || !toStationStr) toStationStr = 'AGC - Agra Cantt';
-              if (formattedDepTime === '--:--' || !formattedDepTime) {
-                formattedDepTime = (fromStationStr.includes('ERS')) ? '01:25 PM' : '04:25 PM';
-              }
-              if (formattedArrTime === '--:--' || !formattedArrTime) {
-                formattedArrTime = (toStationStr.includes('NZM')) ? '01:35 PM' : '09:55 AM';
-              }
-            } else if (trainNumberStr === '12618' || (!trainNumberStr && (fromStationStr.includes('AGC') || toStationStr.includes('TIR')))) {
-              trainNumberStr = '12618';
-              if (!trainNameStr || trainNameStr === 'Indian Railways Train') trainNameStr = 'MANGLADWEEP EXP (Return)';
-              if (fromStationStr === 'Origin' || !fromStationStr) fromStationStr = 'AGC - Agra Cantt';
-              if (toStationStr === 'Destination' || !toStationStr) toStationStr = 'TIR - Tirur';
-              if (formattedDepTime === '--:--' || !formattedDepTime) {
-                formattedDepTime = (fromStationStr.includes('NZM')) ? '05:35 AM' : '08:25 AM';
-              }
-              if (formattedArrTime === '--:--' || !formattedArrTime) {
-                formattedArrTime = (toStationStr.includes('ERS')) ? '07:30 AM' : '02:48 AM';
-              }
-            }
-
-            const isChartPrep = data.chartStatus === 'Chart Prepared' || Boolean(data.chartPrepared || data.chartStatus === 'CHART PREPARED');
+            const parsed = parsePassengerStatus(
+              rawBooking,
+              rawCurrent,
+              fallbackCoach,
+              fallbackBerth,
+              fallbackBerthType
+            );
 
             return {
-              pnrNumber: pnr,
-              trainNumber: trainNumberStr,
-              trainName: trainNameStr,
-              fromStation: fromStationStr,
-              toStation: toStationStr,
-              dateOfJourney: formattedDoj,
-              arrivalDate: (data.arrivalDate || data.arrival_date)
-                ? formatDisplayDate(data.arrivalDate || data.arrival_date)
-                : computeArrivalDate(formattedDoj, null, formattedDepTime, formattedArrTime, trainNumberStr),
-              departureTime: formattedDepTime,
-              arrivalTime: formattedArrTime,
-              journeyClass: String(data.journeyClass || data.class || data.journey_class || 'SL'),
-              journeyType: trainNumberStr === '12618' ? 'return' : 'onward',
-              chartPrepared: isChartPrep,
-              quota: data.quota || data.booking_quota || 'GN',
-              ticketFare: totalFare || data.ticketFare || data.bookingFare || '',
-              bookingFare: data.bookingFare || data.ticketFare || '',
-              distance: (data.distance || data.total_distance) ? `${data.distance || data.total_distance} km` : '2730 km',
-              expectedPlatform: data.expectedPlatformLocation || data.platform || data.platform_number || '1',
-              isLiveApi: true,
-              passengers: parsedPassengers
+              passengerIndex: Number(p.passengerIndex || p.passengerSerialNumber || p.passenger_serial_number || p.Number || p.number) || (idx + 1),
+              bookingStatus: parsed.bookingStatus || cleanNonZero(p.BookingStatus, p.bookingStatus, parsed.status),
+              currentStatus: parsed.currentStatus || cleanNonZero(p.CurrentStatus, p.currentStatus, parsed.status),
+              status: parsed.status,
+              coach: parsed.coach,
+              seatNumber: parsed.seatNumber,
+              berthType: parsed.berthType,
+              berthName: parsed.berthName || (parsed.berthType ? (BERTH_MAP[parsed.berthType] || parsed.berthType) : 'Berth'),
+              age: cleanNonZero(p.passengerAge, p.Age, p.age, p.passenger_age),
+              gender: cleanNonZero(p.passengerGender, p.Gender, p.gender, p.passenger_gender),
+              quota: cleanNonZero(p.passengerQuota, p.bookingQuota, p.Quota, p.quota, p.booking_quota, data.Quota, data.quota) || 'GN',
+              fare: Number(p.passengerFare || p.PassengerFare || p.bookingFare || p.BookingFare || p.fare || p.passenger_fare || perPersonFare) || '',
+              nationality: p.passengerNationality || p.nationality || 'IN'
             };
-          } else {
-            apiErrorReason = json.message || (data && data.message) || 'IRCTC Live API returned 0 active passenger slots or flushed record.';
+          });
+
+          let dojStr = cleanNonZero(data.Doj, data.doj, data.dateOfJourney, data.date_of_journey, data.SourceDoj, data.sourceDoj, data.boarding_date, data.travel_date, tripConfig.tripDate);
+          let depTimeStr = cleanNonZero(data.DepartureTime, data.departureTime, data.BoardingTime, data.fromTime, data.departure_time, data.dep_time, data.src_departure_time) || '--:--';
+          let arrTimeStr = cleanNonZero(data.ArrivalTime, data.arrivalTime, data.DestinationTime, data.toTime, data.arrival_time, data.arr_time, data.dest_arrival_time) || '--:--';
+
+          if (dojStr && (dojStr.includes('AM') || dojStr.includes('PM') || /\d{1,2}:\d{2}/.test(dojStr))) {
+            const m = dojStr.match(/^(.+?)\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?)$/i);
+            if (m) {
+              dojStr = m[1].trim();
+              if (depTimeStr === '--:--') depTimeStr = m[2].trim();
+            }
           }
-        } else if (response && response.status === 429) {
-          apiErrorReason = 'RapidAPI Monthly Quota Limit Reached (HTTP 429). Upgrade key in settings or use Realistic Simulation.';
-        } else if (response && (response.status === 401 || response.status === 403)) {
-          apiErrorReason = `RapidAPI Key Unauthorized (HTTP ${response.status}). Check X-RapidAPI-Key in settings.`;
-        } else {
-          apiErrorReason = response ? `API HTTP ${response.status}: ${response.statusText || 'Error'}` : (lastErr ? lastErr.message : 'Network timeout');
+
+          const rawArrDate = cleanNonZero(data.DestinationDoj, data.destinationDoj, data.arrivalDate, data.arrival_date);
+          if (rawArrDate) {
+            const m = rawArrDate.match(/^(.+?)\s+(\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?)$/i);
+            if (m && arrTimeStr === '--:--') {
+              arrTimeStr = m[2].trim();
+            }
+          }
+
+          const formattedDoj = formatDisplayDate(dojStr);
+          let formattedDepTime = formatDisplayTime(depTimeStr);
+          let formattedArrTime = formatDisplayTime(arrTimeStr);
+          const trainNumberStr = cleanNonZero(data.TrainNo, data.trainNumber, data.trainNo, data.train_number, data.train_no);
+          let trainNameStr = cleanNonZero(data.TrainName, data.trainName, data.train_name);
+
+          let fromStationStr = formatStationWithCode(
+            cleanNonZero(data.From, data.from, data.BoardingPoint, data.boardingPoint, data.sourceStation, data.source_station),
+            cleanNonZero(data.BoardingStationName, data.SourceName, data.sourceStationName, data.FromName, data.fromStation),
+            true,
+            trainNumberStr
+          ) || 'Origin Station';
+
+          let toStationStr = formatStationWithCode(
+            cleanNonZero(data.To, data.to, data.ReservationUpto, data.reservationUpto, data.destinationStation, data.destination_station),
+            cleanNonZero(data.ReservationUptoName, data.DestinationName, data.destinationStationName, data.ToName, data.toStation),
+            false,
+            trainNumberStr
+          ) || 'Destination Station';
+
+          // Fill missing schedule details only for known 12617/12618 when API omitted times
+          if (trainNumberStr === '12617') {
+            if (!trainNameStr || trainNameStr === 'Indian Railways Train') trainNameStr = 'MANGLADWEEP EXP';
+            if (formattedDepTime === '--:--' || !formattedDepTime) {
+              formattedDepTime = fromStationStr.includes('ERS') ? '01:25 PM' : '04:25 PM';
+            }
+            if (formattedArrTime === '--:--' || !formattedArrTime) {
+              formattedArrTime = toStationStr.includes('NZM') ? '01:35 PM' : '09:55 AM';
+            }
+          } else if (trainNumberStr === '12618') {
+            if (!trainNameStr || trainNameStr === 'Indian Railways Train') trainNameStr = 'MANGLADWEEP EXP (Return)';
+            if (formattedDepTime === '--:--' || !formattedDepTime) {
+              formattedDepTime = fromStationStr.includes('NZM') ? '05:35 AM' : '08:25 AM';
+            }
+            if (formattedArrTime === '--:--' || !formattedArrTime) {
+              formattedArrTime = toStationStr.includes('ERS') ? '07:30 AM' : '02:48 AM';
+            }
+          }
+
+          const chartVal = data.ChartPrepared !== undefined ? data.ChartPrepared : (data.chartPrepared !== undefined ? data.chartPrepared : data.chartStatus);
+          const isChartPrep = chartVal === true || String(chartVal || '').toUpperCase().includes('PREPARED');
+
+          return {
+            pnrNumber: pnr,
+            trainNumber: trainNumberStr || 'IRCTC',
+            trainName: trainNameStr || 'Indian Railways Train',
+            fromStation: fromStationStr,
+            toStation: toStationStr,
+            dateOfJourney: formattedDoj,
+            arrivalDate: rawArrDate
+              ? formatDisplayDate(rawArrDate)
+              : computeArrivalDate(formattedDoj, null, formattedDepTime, formattedArrTime, trainNumberStr),
+            departureTime: formattedDepTime,
+            arrivalTime: formattedArrTime,
+            journeyClass: cleanNonZero(data.Class, data.JourneyClass, data.journeyClass, data.class, data.journey_class) || 'SL',
+            journeyType: trainNumberStr === '12618' ? 'return' : 'onward',
+            chartPrepared: isChartPrep,
+            quota: cleanNonZero(data.Quota, data.quota, data.bookingQuota, data.booking_quota) || 'GN',
+            ticketFare: totalFare || cleanNonZero(data.TicketFare, data.BookingFare, data.ticketFare, data.bookingFare) || '',
+            bookingFare: cleanNonZero(data.BookingFare, data.TicketFare, data.bookingFare, data.ticketFare) || '',
+            distance: (data.distance || data.total_distance || data.Distance) ? `${data.distance || data.total_distance || data.Distance} km` : '',
+            expectedPlatform: cleanNonZero(data.ExpectedPlatformNo, data.expectedPlatformLocation, data.platform, data.platform_number) || '',
+            isLiveApi: true,
+            apiHostUsed: host,
+            passengers: parsedPassengers
+          };
+        } catch (err) {
+          apiErrorReason = err.message || `Network/CORS error querying ${host}`;
         }
-      } catch (err) {
-        apiErrorReason = err.message || 'API query error';
       }
 
-      // If live API returned flushed PNR / quota exhausted / network error:
+      // Live API failed across candidate hosts
       console.warn(`Live IRCTC query notice for PNR ${pnr}:`, apiErrorReason);
-      const fallbackData = getMockPNRDetails(pnr);
-      fallbackData.isLiveApi = false;
-      fallbackData.dataSourceNotice = apiErrorReason.includes('Quota') || apiErrorReason.includes('429')
-        ? 'RapidAPI Quota Limit (Realistic Timetable Loaded)'
-        : (apiErrorReason || 'Flushed IRCTC Record (Realistic Timetable Loaded)');
-      return fallbackData;
+      if (allowMockFallback) {
+        const fallbackData = getMockPNRDetails(pnr);
+        fallbackData.isLiveApi = false;
+        fallbackData.dataSourceNotice = apiErrorReason || 'Sample Demo Mode Loaded';
+        return fallbackData;
+      }
+
+      throw new Error(apiErrorReason || 'Unable to fetch live PNR details from IRCTC API.');
     }
 
     function toggleMockPNRModeUI() {
@@ -33770,11 +33858,11 @@ Thank you!`;
       const input = document.getElementById('pnrSearchInput');
       if (input) {
         input.value = pnr;
-        handleFetchPNRSubmit(new Event('submit'));
+        handleFetchPNRSubmit(new Event('submit'), true);
       }
     }
 
-    async function handleFetchPNRSubmit(e) {
+    async function handleFetchPNRSubmit(e, isSampleDemoClick = false) {
       if (e && typeof e.preventDefault === 'function') e.preventDefault();
       const input = document.getElementById('pnrSearchInput');
       const errBox = document.getElementById('pnrFetchErrorBox');
@@ -33782,7 +33870,7 @@ Thank you!`;
       const btnText = document.getElementById('fetchPnrBtnText');
       const resultBox = document.getElementById('pnrFetchedResultContainer');
 
-      if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+      if (errBox) { errBox.classList.add('hidden'); errBox.innerHTML = ''; }
       const pnr = (input ? input.value : '').trim();
 
       if (!isValidPNR(pnr)) {
@@ -33797,7 +33885,7 @@ Thank you!`;
       if (btnText) btnText.textContent = 'Querying IRCTC...';
 
       try {
-        const details = await fetchPNRDetails(pnr);
+        const details = await fetchPNRDetails(pnr, '', '', Boolean(isSampleDemoClick));
         const existingRecord = pnrRecords.find(r => r.pnrNumber === pnr);
 
         // If live API returned mock fallback (quota/flushed/offline) and we already have saved slots & assignees, preserve saved slots!
@@ -33855,12 +33943,48 @@ Thank you!`;
 
         renderPNRFetchedSummaryAndSlots();
         if (resultBox) resultBox.classList.remove('hidden');
-        showToast(`PNR ${pnr} details fetched successfully!`);
+        if (details.isLiveApi) {
+          showToast(`Live IRCTC PNR ${pnr} fetched (${details.trainNumber} • ${details.passengers.length} passenger(s))! ✓`, 'success');
+        } else {
+          showToast(`Loaded Demo / Saved PNR ${pnr}: ${details.dataSourceNotice || 'Mock Mode'}.`, 'info');
+        }
       } catch (err) {
+        const msg = (err && err.message) ? err.message : 'Failed to fetch PNR details.';
+        const cleanMsg = msg.replace(/^NO_API_KEY:\s*/, '');
+        const existingRecord = pnrRecords.find(r => r.pnrNumber === pnr);
         if (errBox) {
-          errBox.textContent = err.message || 'Failed to fetch PNR details.';
+          errBox.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
+              <div class="flex items-start gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                <span>${escapeHtml(cleanMsg)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <button type="button" onclick="openRapidApiConfigModal()"
+                  class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition cursor-pointer">
+                  ⚙️ API Config
+                </button>
+                <button type="button" onclick="openManualPnrModal('${escapeHtml(pnr)}')"
+                  class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition cursor-pointer">
+                  + Manual Entry
+                </button>
+                ${existingRecord ? `
+                  <button type="button" onclick="editSavedPNR('${escapeHtml(pnr)}')"
+                    class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition cursor-pointer">
+                    Load Saved PNR
+                  </button>
+                ` : `
+                  <button type="button" onclick="handleFetchPNRSubmit(null, true)"
+                    class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-700 hover:bg-rose-100 text-[11px] font-bold transition cursor-pointer">
+                    Load Demo Mock
+                  </button>
+                `}
+              </div>
+            </div>
+          `;
           errBox.classList.remove('hidden');
         }
+        showToast(cleanMsg, 'error');
       } finally {
         if (btn) btn.disabled = false;
         if (btnText) btnText.textContent = 'Fetch PNR Details';
@@ -34753,12 +34877,9 @@ Thank you!`;
       const pnrInput = document.getElementById('manPnrNumber');
       const origPnr = document.getElementById('manPnrOriginalPnr');
 
-      if (pnrNumberToEdit) {
-        const record = pnrRecords.find(r => r.pnrNumber === pnrNumberToEdit);
-        if (!record) {
-          showToast('PNR record not found.', 'error');
-          return;
-        }
+      const existingPnrRecord = pnrNumberToEdit ? pnrRecords.find(r => r.pnrNumber === pnrNumberToEdit) : null;
+      if (pnrNumberToEdit && existingPnrRecord) {
+        const record = existingPnrRecord;
 
         title.textContent = `Edit Train & Ticket: ${record.trainNumber} ${record.trainName}`;
         sub.textContent = `Editing PNR ${record.pnrNumber} details, coaches, berths and student allocations`;
@@ -34790,7 +34911,7 @@ Thank you!`;
         title.textContent = 'Manual Train Ticket & PNR Manager';
         sub.textContent = 'Configure Train Name, Number, PNR, Coach, Seat, Berth & Status without API';
         origPnr.value = '';
-        pnrInput.value = '';
+        pnrInput.value = (pnrNumberToEdit && isValidPNR(pnrNumberToEdit)) ? String(pnrNumberToEdit).trim() : '';
         pnrInput.readOnly = false;
 
         document.getElementById('manTrainNumber').value = '12617';
@@ -36597,7 +36718,15 @@ Thank you!`;
       }
 
       try {
-        const freshDetails = await fetchPNRDetails(pnrNumber);
+        let freshDetails = null;
+        try {
+          freshDetails = await fetchPNRDetails(pnrNumber);
+        } catch (fetchErr) {
+          freshDetails = {
+            isLiveApi: false,
+            dataSourceNotice: (fetchErr && fetchErr.message) ? fetchErr.message.replace(/^NO_API_KEY:\s*/, '') : 'Live IRCTC API unavailable'
+          };
+        }
         const batch = writeBatch(db);
         const now = Date.now();
         const existingMappings = Array.isArray(record.passengerMappings) ? record.passengerMappings : [];
@@ -38853,7 +38982,7 @@ Thank you!`;
       const keyInput = document.getElementById('rapidApiKeyInput');
       const hostInput = document.getElementById('rapidApiHostInput');
       const key = (keyInput ? keyInput.value : '').trim();
-      const host = (hostInput ? hostInput.value : '').trim() || 'irctc1.p.rapidapi.com';
+      const host = (hostInput ? hostInput.value : '').trim() || DEFAULT_RAPIDAPI_HOST;
 
       if (key) {
         localStorage.setItem('trippay_rapidapi_key', key);
@@ -38865,14 +38994,20 @@ Thank you!`;
       }
       localStorage.setItem('trippay_rapidapi_host', host);
 
-      // Cloud sync RapidAPI credentials to Firestore
+      // Cloud sync RapidAPI credentials to Firestore across main_config & active trip
       try {
         const configDocId = currentTripId === 'default' ? 'main_config' : 'trip_' + currentTripId;
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId);
-        setDoc(ref, { rapidApiConfig: { key, host } }, { merge: true }).catch(() => { });
+        setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', configDocId), {
+          rapidApiConfig: { key, host }
+        }, { merge: true }).catch(() => { });
+        if (configDocId !== 'main_config') {
+          setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_settings', 'main_config'), {
+            rapidApiConfig: { key, host }
+          }, { merge: true }).catch(() => { });
+        }
       } catch (e) { }
 
-      showToast('RapidAPI settings saved & synced to cloud! ✓');
+      showToast(key ? 'RapidAPI settings saved & synced to cloud! ✓' : 'RapidAPI key cleared.');
       closeRapidApiConfigModal();
     }
 
@@ -38883,7 +39018,7 @@ Thank you!`;
       const testBtn = document.getElementById('rapidApiTestBtn');
 
       const key = (keyInput ? keyInput.value : '').trim();
-      const host = (hostInput ? hostInput.value : '').trim() || 'irctc1.p.rapidapi.com';
+      const host = (hostInput ? hostInput.value : '').trim() || DEFAULT_RAPIDAPI_HOST;
 
       if (!key) {
         if (statusEl) {
@@ -38905,11 +39040,7 @@ Thank you!`;
       }
 
       try {
-        let testUrl = `https://${host}/api/v3/getPNRStatus?pnrNumber=4447386706`;
-        if (host.includes('irctc-indian-railway-pnr-status')) {
-          testUrl = `https://${host}/getPNRStatus/4447386706`;
-        }
-
+        const testUrl = buildRapidApiPnrUrl(host, '4447386706');
         const res = await fetch(testUrl, {
           method: 'GET',
           headers: {
@@ -38918,21 +39049,25 @@ Thank you!`;
           }
         });
 
-        if (res.ok) {
+        let bodyJson = null;
+        try { bodyJson = await res.json(); } catch (e) { }
+
+        if (res.ok && !(bodyJson && bodyJson.status === false && !bodyJson.data)) {
           if (statusEl) {
             statusEl.className = 'text-xs font-black text-emerald-600 block mt-2';
-            statusEl.textContent = '✓ RapidAPI Connection Successful! Live IRCTC API is ready to query.';
+            statusEl.textContent = `✓ RapidAPI (${host}) Connected! Live IRCTC API key is valid.`;
           }
           showToast('RapidAPI connection verified successfully!');
         } else if (res.status === 429) {
           if (statusEl) {
             statusEl.className = 'text-xs font-bold text-amber-600 block mt-2';
-            statusEl.textContent = '⚠️ HTTP 429: Monthly Quota Limit reached on this RapidAPI plan. The app will automatically use simulated realistic train records.';
+            statusEl.textContent = '⚠️ HTTP 429: Monthly Quota Limit reached on this RapidAPI key.';
           }
         } else {
+          const apiMsg = (bodyJson && (bodyJson.message || bodyJson.error)) || res.statusText || 'Error';
           if (statusEl) {
             statusEl.className = 'text-xs font-bold text-rose-600 block mt-2';
-            statusEl.textContent = `HTTP ${res.status}: ${res.statusText || 'Error'}. Please verify your key.`;
+            statusEl.textContent = `HTTP ${res.status} (${host}): ${apiMsg}`;
           }
         }
       } catch (err) {
@@ -52257,7 +52392,9 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       downloadCsvFile,
       exportHtmlToPagedPDF,
       getExistingTripPaymentIds,
-      getTripPaymentStatusMap
+      getTripPaymentStatusMap,
+      buildRapidApiPnrUrl,
+      formatStationWithCode
     });
 
     // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
