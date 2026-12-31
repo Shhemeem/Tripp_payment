@@ -27697,6 +27697,25 @@ Thank you!`;
         if (type === 'payment') {
           payments = payments.filter(p => p.id !== id);
           rawPaymentsList = rawPaymentsList.filter(p => p.id !== id);
+
+          // Clean up any PNR passenger mappings referencing the deleted student/faculty record
+          const matchingPnrs = (Array.isArray(rawPnrList) ? rawPnrList : []).filter(rec =>
+            Array.isArray(rec.passengerMappings) && rec.passengerMappings.some(m => m.assignedUserId === id)
+          );
+          for (const rec of matchingPnrs) {
+            const nextMappings = rec.passengerMappings.map(m =>
+              m.assignedUserId === id
+                ? { ...m, assignedUserId: '', assignedUserName: '', assignedUserPhone: '' }
+                : m
+            );
+            rec.passengerMappings = nextMappings;
+            try {
+              await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'pnr_records', rec.pnrNumber || rec.id), {
+                passengerMappings: nextMappings
+              });
+            } catch (ePnr) { }
+          }
+
           refreshAllApplicationViewsAfterPaymentChange(id, null);
         }
         showToast(`Record removed.`);
@@ -34391,8 +34410,10 @@ Thank you!`;
         const currentAssignedIds = mappingsArray.map(m => m.assignedUserId).filter(Boolean);
         const unassignedIds = previouslyAssignedIds.filter(id => !currentAssignedIds.includes(id));
         const targetAllocationField = journeyType === 'return' ? 'returnTrainAllocation' : 'trainAllocation';
+        const validPaymentIds = await getExistingTripPaymentIds([...unassignedIds, ...currentAssignedIds]);
 
         unassignedIds.forEach(uId => {
+          if (!validPaymentIds.has(uId)) return;
           const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', uId);
           batch.update(studentDocRef, {
             [targetAllocationField]: null,
@@ -34402,7 +34423,7 @@ Thank you!`;
 
         // 3. Prepare individual student document allocations (onward or return)
         mappingsArray.forEach(m => {
-          if (m.assignedUserId) {
+          if (m.assignedUserId && validPaymentIds.has(m.assignedUserId)) {
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', m.assignedUserId);
             batch.update(studentDocRef, {
               [targetAllocationField]: {
@@ -34982,8 +35003,9 @@ Thank you!`;
         batch.set(pnrDocRef, pnrRecordData, { merge: true });
 
         // 3. Atomically sync to student payments / boarding pass records
+        const validManualIds = await getExistingTripPaymentIds(mappingsArray.map(m => m.assignedUserId));
         mappingsArray.forEach(m => {
-          if (m.assignedUserId) {
+          if (m.assignedUserId && validManualIds.has(m.assignedUserId)) {
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', m.assignedUserId);
             const prefix = journeyType === 'return' ? 'return' : 'railway';
 
@@ -36493,6 +36515,18 @@ Thank you!`;
       }
     }
 
+    async function getExistingTripPaymentIds(candidateIds = []) {
+      const uniqueIds = Array.from(new Set((candidateIds || []).filter(Boolean)));
+      const existingSet = new Set();
+      await Promise.all(uniqueIds.map(async (uid) => {
+        try {
+          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', uid));
+          if (snap.exists()) existingSet.add(uid);
+        } catch (e) { }
+      }));
+      return existingSet;
+    }
+
     async function handleRefreshPNRStatus(pnrNumber) {
       const record = pnrRecords.find(r => r.pnrNumber === pnrNumber);
       if (!record) return;
@@ -36508,8 +36542,8 @@ Thank you!`;
         const batch = writeBatch(db);
         const now = Date.now();
 
-        // Preserve previously mapped students while updating their parsed coach/seat/status
-        const updatedMappings = (freshDetails.passengers || []).map((fp, idx) => {
+        // Check which assigned student/faculty documents still exist in trip_payments
+        const rawMappings = (freshDetails.passengers || []).map((fp, idx) => {
           const oldMapping = (record.passengerMappings || [])[idx] || {};
           const parsed = parsePassengerStatus(fp.bookingStatus, fp.currentStatus, fp.coach, fp.seatNumber, fp.berthType);
 
@@ -36527,7 +36561,17 @@ Thank you!`;
           };
         });
 
-        // 1. Update master PNR record
+        const existingIds = await getExistingTripPaymentIds(rawMappings.map(m => m.assignedUserId));
+        let cleanedOrphans = 0;
+        const updatedMappings = rawMappings.map(m => {
+          if (m.assignedUserId && !existingIds.has(m.assignedUserId)) {
+            cleanedOrphans++;
+            return { ...m, assignedUserId: '', assignedUserName: '', assignedUserPhone: '' };
+          }
+          return m;
+        });
+
+        // 1. Update master PNR record (including scrubbing any deleted student references)
         const pnrDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pnr_records', pnrNumber);
         batch.update(pnrDocRef, {
           chartPrepared: freshDetails.chartPrepared,
@@ -36544,11 +36588,11 @@ Thank you!`;
           passengerMappings: updatedMappings
         });
 
-        // 2. Automatically update all previously assigned students (onward or return)
+        // 2. Automatically update all existing assigned students (onward or return)
         const journeyType = record.journeyType || 'onward';
         const targetField = journeyType === 'return' ? 'returnTrainAllocation' : 'trainAllocation';
         updatedMappings.forEach(m => {
-          if (m.assignedUserId) {
+          if (m.assignedUserId && existingIds.has(m.assignedUserId)) {
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', m.assignedUserId);
             batch.update(studentDocRef, {
               [`${targetField}.bookingStatus`]: m.bookingStatus || m.ticketStatus || 'CNF',
@@ -36575,7 +36619,11 @@ Thank you!`;
 
         await batch.commit();
 
-        showToast(`PNR ${pnrNumber} refreshed! Mapped student seat allocations updated.`);
+        showToast(
+          cleanedOrphans > 0
+            ? `PNR ${pnrNumber} refreshed! Cleaned ${cleanedOrphans} deleted participant link(s).`
+            : `PNR ${pnrNumber} refreshed! Mapped student seat allocations updated.`
+        );
         logSecurityEvent('PNR_STATUS_REFRESHED', pnrNumber, `Chart: ${freshDetails.chartPrepared ? 'PREPARED' : 'PENDING'}`);
       } catch (err) {
         console.error('Error refreshing PNR status:', err);
@@ -36598,11 +36646,12 @@ Thank you!`;
 
       try {
         const batch = writeBatch(db);
-        // Unassign trainAllocation or returnTrainAllocation from mapped students
+        // Unassign trainAllocation or returnTrainAllocation from mapped students that still exist
         const journeyType = record.journeyType || 'onward';
         const targetField = journeyType === 'return' ? 'returnTrainAllocation' : 'trainAllocation';
+        const existingIds = await getExistingTripPaymentIds((record.passengerMappings || []).map(m => m.assignedUserId));
         (record.passengerMappings || []).forEach(m => {
-          if (m.assignedUserId) {
+          if (m.assignedUserId && existingIds.has(m.assignedUserId)) {
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', m.assignedUserId);
             batch.update(studentDocRef, {
               [targetField]: null
@@ -52080,7 +52129,8 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       getCachedTripConfig,
       saveCachedTripConfig,
       downloadCsvFile,
-      exportHtmlToPagedPDF
+      exportHtmlToPagedPDF,
+      getExistingTripPaymentIds
     });
 
     // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
