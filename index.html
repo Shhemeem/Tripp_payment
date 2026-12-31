@@ -33798,17 +33798,59 @@ Thank you!`;
 
       try {
         const details = await fetchPNRDetails(pnr);
-        activeFetchedPnrData = details;
-        activePassengerMappings = {};
-
-        // If this PNR was already saved previously, pre-fill any existing student assignments
         const existingRecord = pnrRecords.find(r => r.pnrNumber === pnr);
-        if (existingRecord && Array.isArray(existingRecord.passengerMappings)) {
-          existingRecord.passengerMappings.forEach(pm => {
-            if (pm.assignedUserId) {
-              activePassengerMappings[pm.passengerIndex - 1] = pm.assignedUserId;
-            }
+
+        // If live API returned mock fallback (quota/flushed/offline) and we already have saved slots & assignees, preserve saved slots!
+        if (existingRecord && !details.isLiveApi && Array.isArray(existingRecord.passengerMappings) && existingRecord.passengerMappings.length > 0) {
+          activeFetchedPnrData = {
+            ...details,
+            trainNumber: existingRecord.trainNumber || details.trainNumber,
+            trainName: existingRecord.trainName || details.trainName,
+            fromStation: existingRecord.fromStation || details.fromStation,
+            toStation: existingRecord.toStation || details.toStation,
+            dateOfJourney: existingRecord.dateOfJourney || details.dateOfJourney,
+            departureTime: existingRecord.departureTime || details.departureTime,
+            arrivalTime: existingRecord.arrivalTime || details.arrivalTime,
+            journeyClass: existingRecord.journeyClass || details.journeyClass,
+            journeyType: existingRecord.journeyType || details.journeyType,
+            dataSourceNotice: `Saved Record Preserved (${details.dataSourceNotice || 'Live API unavailable'})`,
+            passengers: existingRecord.passengerMappings.map((pm, idx) => ({
+              passengerIndex: pm.passengerIndex || idx + 1,
+              bookingStatus: pm.bookingStatus || pm.ticketStatus || 'CNF',
+              currentStatus: pm.currentStatus || pm.ticketStatus || 'CNF',
+              coach: pm.coach || '',
+              seatNumber: pm.seatNumber || '',
+              berthType: pm.berthType || '',
+              berthName: pm.berthName || (pm.berthType ? (BERTH_MAP[pm.berthType] || pm.berthType) : 'Berth'),
+              age: pm.age || '',
+              gender: pm.gender || '',
+              quota: pm.quota || existingRecord.quota || 'GN',
+              fare: pm.fare || ''
+            }))
+          };
+          activePassengerMappings = {};
+          existingRecord.passengerMappings.forEach((pm, idx) => {
+            if (pm.assignedUserId) activePassengerMappings[idx] = pm.assignedUserId;
           });
+        } else {
+          activeFetchedPnrData = details;
+          activePassengerMappings = {};
+
+          // If this PNR was already saved previously, pre-fill any existing student assignments
+          if (existingRecord && Array.isArray(existingRecord.passengerMappings)) {
+            const existingByIndex = new Map();
+            existingRecord.passengerMappings.forEach((pm, idx) => {
+              if (pm.assignedUserId) {
+                const slotIdx = (pm.passengerIndex && pm.passengerIndex >= 1) ? (pm.passengerIndex - 1) : idx;
+                existingByIndex.set(slotIdx, pm.assignedUserId);
+              }
+            });
+            (details.passengers || []).forEach((fp, idx) => {
+              const matched = existingRecord.passengerMappings.find(pm => Number(pm.passengerIndex) === Number(fp.passengerIndex));
+              const uid = (matched && matched.assignedUserId) || existingByIndex.get(idx);
+              if (uid) activePassengerMappings[idx] = uid;
+            });
+          }
         }
 
         renderPNRFetchedSummaryAndSlots();
@@ -35631,6 +35673,11 @@ Thank you!`;
             ? 'p-3 rounded-xl border-2 border-amber-400 bg-amber-50/90 space-y-1.5 shadow-sm ring-2 ring-amber-300/60'
             : 'p-3 rounded-xl border border-slate-200 bg-white space-y-1.5 shadow-2xs';
 
+          const matchedStudent = m.assignedUserId
+            ? ((typeof payments !== 'undefined' && payments.find(p => p.id === m.assignedUserId)) || (typeof rawPaymentsList !== 'undefined' && rawPaymentsList.find(p => p.id === m.assignedUserId)))
+            : null;
+          const displayAssignedName = (matchedStudent && matchedStudent.studentName) || m.assignedUserName || '';
+
           return `
             <div class="${slotCardClass}">
               <div class="flex items-center justify-between text-xs">
@@ -35640,7 +35687,7 @@ Thank you!`;
                 </span>
               </div>
               <p class="font-bold text-slate-900 text-xs truncate">
-                ${m.assignedUserName ? m.assignedUserName : '<span class="text-slate-400 font-normal">Unassigned</span>'}
+                ${displayAssignedName ? escapeHtml(displayAssignedName) : '<span class="text-slate-400 font-normal">Unassigned</span>'}
               </p>
               <div class="flex items-center justify-between text-[11px] font-mono text-slate-600 pt-1 border-t border-slate-100">
                 <span class="font-bold text-amber-800">${m.coach ? `${m.coach} / ${m.seatNumber}` : 'No Coach'}</span>
@@ -36515,20 +36562,32 @@ Thank you!`;
       }
     }
 
-    async function getExistingTripPaymentIds(candidateIds = []) {
+    async function getTripPaymentStatusMap(candidateIds = []) {
       const uniqueIds = Array.from(new Set((candidateIds || []).filter(Boolean)));
-      const existingSet = new Set();
+      const existingIds = new Set();
+      const confirmedMissingIds = new Set();
       await Promise.all(uniqueIds.map(async (uid) => {
         try {
           const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', uid));
-          if (snap.exists()) existingSet.add(uid);
-        } catch (e) { }
+          if (snap.exists()) existingIds.add(uid);
+          else confirmedMissingIds.add(uid);
+        } catch (e) {
+          // On transient network error, assume it may still exist locally if present in cache
+          if ((Array.isArray(payments) && payments.some(p => p.id === uid)) || (Array.isArray(rawPaymentsList) && rawPaymentsList.some(p => p.id === uid))) {
+            existingIds.add(uid);
+          }
+        }
       }));
-      return existingSet;
+      return { existingIds, confirmedMissingIds };
+    }
+
+    async function getExistingTripPaymentIds(candidateIds = []) {
+      const { existingIds } = await getTripPaymentStatusMap(candidateIds);
+      return existingIds;
     }
 
     async function handleRefreshPNRStatus(pnrNumber) {
-      const record = pnrRecords.find(r => r.pnrNumber === pnrNumber);
+      const record = pnrRecords.find(r => r.pnrNumber === pnrNumber || r.id === pnrNumber);
       if (!record) return;
 
       const refreshBtn = document.getElementById(`refreshPnrBtn_${pnrNumber}`);
@@ -36541,77 +36600,135 @@ Thank you!`;
         const freshDetails = await fetchPNRDetails(pnrNumber);
         const batch = writeBatch(db);
         const now = Date.now();
+        const existingMappings = Array.isArray(record.passengerMappings) ? record.passengerMappings : [];
+        const pnrDocId = record.id || pnrNumber;
+        const pnrDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pnr_records', pnrDocId);
 
-        // Check which assigned student/faculty documents still exist in trip_payments
-        const rawMappings = (freshDetails.passengers || []).map((fp, idx) => {
-          const oldMapping = (record.passengerMappings || [])[idx] || {};
-          const parsed = parsePassengerStatus(fp.bookingStatus, fp.currentStatus, fp.coach, fp.seatNumber, fp.berthType);
-
+        const resolveParticipantMeta = (uid, oldMapping = {}) => {
+          const localRec = uid ? ((payments || []).find(p => p.id === uid) || (rawPaymentsList || []).find(p => p.id === uid)) : null;
           return {
-            passengerIndex: fp.passengerIndex,
-            assignedUserId: oldMapping.assignedUserId || '',
-            assignedUserName: oldMapping.assignedUserName || '',
-            assignedUserPhone: oldMapping.assignedUserPhone || '',
-            bookingStatus: parsed.bookingStatus,
-            currentStatus: parsed.currentStatus,
-            ticketStatus: parsed.status,
-            coach: parsed.coach,
-            seatNumber: parsed.seatNumber,
-            berthType: parsed.berthType
+            assignedUserName: (localRec && localRec.studentName) || oldMapping.assignedUserName || '',
+            assignedUserPhone: (localRec && localRec.phone) || oldMapping.assignedUserPhone || ''
           };
-        });
+        };
 
-        const existingIds = await getExistingTripPaymentIds(rawMappings.map(m => m.assignedUserId));
+        let rawMappings = [];
+        const useLiveApiData = Boolean(freshDetails && freshDetails.isLiveApi && Array.isArray(freshDetails.passengers) && freshDetails.passengers.length > 0);
+
+        if (useLiveApiData) {
+          const matchedOldIndices = new Set();
+          rawMappings = freshDetails.passengers.map((fp, idx) => {
+            let oldIdx = existingMappings.findIndex((om, i) => !matchedOldIndices.has(i) && Number(om.passengerIndex) === Number(fp.passengerIndex));
+            if (oldIdx === -1 && idx < existingMappings.length && !matchedOldIndices.has(idx)) oldIdx = idx;
+            if (oldIdx !== -1) matchedOldIndices.add(oldIdx);
+            const oldMapping = oldIdx !== -1 ? (existingMappings[oldIdx] || {}) : {};
+            const parsed = parsePassengerStatus(fp.bookingStatus, fp.currentStatus, fp.coach, fp.seatNumber, fp.berthType);
+            const meta = resolveParticipantMeta(oldMapping.assignedUserId || '', oldMapping);
+
+            return {
+              ...oldMapping,
+              passengerIndex: fp.passengerIndex || idx + 1,
+              assignedUserId: oldMapping.assignedUserId || '',
+              assignedUserName: meta.assignedUserName,
+              assignedUserPhone: meta.assignedUserPhone,
+              bookingStatus: parsed.bookingStatus,
+              currentStatus: parsed.currentStatus,
+              ticketStatus: parsed.status,
+              coach: parsed.coach,
+              seatNumber: parsed.seatNumber,
+              berthType: parsed.berthType,
+              berthName: fp.berthName || oldMapping.berthName || (parsed.berthType ? (BERTH_MAP[parsed.berthType] || parsed.berthType) : 'Standard')
+            };
+          });
+
+          // Preserve any extra previously mapped slots beyond live array length so assignees are never lost
+          existingMappings.forEach((om, i) => {
+            if (!matchedOldIndices.has(i) && om.assignedUserId) {
+              const meta = resolveParticipantMeta(om.assignedUserId, om);
+              rawMappings.push({ ...om, assignedUserName: meta.assignedUserName, assignedUserPhone: meta.assignedUserPhone });
+            }
+          });
+        } else {
+          // Live IRCTC unavailable / flushed / mock mode — NEVER overwrite saved seats or assignees with procedural mock data!
+          rawMappings = existingMappings.map((om, idx) => {
+            const meta = resolveParticipantMeta(om.assignedUserId || '', om);
+            return {
+              ...om,
+              passengerIndex: om.passengerIndex || idx + 1,
+              assignedUserName: meta.assignedUserName,
+              assignedUserPhone: meta.assignedUserPhone
+            };
+          });
+        }
+
+        const { existingIds, confirmedMissingIds } = await getTripPaymentStatusMap(rawMappings.map(m => m.assignedUserId));
         let cleanedOrphans = 0;
         const updatedMappings = rawMappings.map(m => {
-          if (m.assignedUserId && !existingIds.has(m.assignedUserId)) {
+          if (m.assignedUserId && confirmedMissingIds.has(m.assignedUserId)) {
             cleanedOrphans++;
             return { ...m, assignedUserId: '', assignedUserName: '', assignedUserPhone: '' };
           }
           return m;
         });
 
-        // 1. Update master PNR record (including scrubbing any deleted student references)
-        const pnrDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pnr_records', pnrNumber);
-        batch.update(pnrDocRef, {
-          chartPrepared: freshDetails.chartPrepared,
-          lastSyncedAt: now,
-          trainNumber: freshDetails.trainNumber || record.trainNumber,
-          trainName: freshDetails.trainName || record.trainName,
-          fromStation: freshDetails.fromStation || record.fromStation,
-          toStation: freshDetails.toStation || record.toStation,
-          dateOfJourney: freshDetails.dateOfJourney || record.dateOfJourney,
-          departureTime: freshDetails.departureTime || record.departureTime,
-          arrivalTime: freshDetails.arrivalTime || record.arrivalTime,
-          arrivalDate: freshDetails.arrivalDate || record.arrivalDate,
-          journeyClass: freshDetails.journeyClass || record.journeyClass,
-          passengerMappings: updatedMappings
-        });
+        // 1. Update master PNR record (preserving existing seats/members if live API unavailable)
+        if (useLiveApiData) {
+          batch.update(pnrDocRef, {
+            chartPrepared: freshDetails.chartPrepared,
+            lastSyncedAt: now,
+            trainNumber: freshDetails.trainNumber || record.trainNumber,
+            trainName: freshDetails.trainName || record.trainName,
+            fromStation: freshDetails.fromStation || record.fromStation,
+            toStation: freshDetails.toStation || record.toStation,
+            dateOfJourney: freshDetails.dateOfJourney || record.dateOfJourney,
+            departureTime: freshDetails.departureTime || record.departureTime,
+            arrivalTime: freshDetails.arrivalTime || record.arrivalTime,
+            arrivalDate: freshDetails.arrivalDate || record.arrivalDate,
+            journeyClass: freshDetails.journeyClass || record.journeyClass,
+            passengerMappings: updatedMappings
+          });
+        } else {
+          batch.update(pnrDocRef, {
+            lastSyncedAt: now,
+            passengerMappings: updatedMappings
+          });
+        }
 
         // 2. Automatically update all existing assigned students (onward or return)
         const journeyType = record.journeyType || 'onward';
         const targetField = journeyType === 'return' ? 'returnTrainAllocation' : 'trainAllocation';
+        const activeTrainNumber = useLiveApiData ? (freshDetails.trainNumber || record.trainNumber) : record.trainNumber;
+        const activeTrainName = useLiveApiData ? (freshDetails.trainName || record.trainName) : record.trainName;
+        const activeFromStation = useLiveApiData ? (freshDetails.fromStation || record.fromStation) : record.fromStation;
+        const activeToStation = useLiveApiData ? (freshDetails.toStation || record.toStation) : record.toStation;
+        const activeDoj = useLiveApiData ? (freshDetails.dateOfJourney || record.dateOfJourney) : record.dateOfJourney;
+        const activeDep = useLiveApiData ? (freshDetails.departureTime || record.departureTime) : record.departureTime;
+        const activeArr = useLiveApiData ? (freshDetails.arrivalTime || record.arrivalTime) : record.arrivalTime;
+        const activeArrDate = useLiveApiData ? (freshDetails.arrivalDate || record.arrivalDate) : record.arrivalDate;
+        const activeClass = useLiveApiData ? (freshDetails.journeyClass || record.journeyClass) : record.journeyClass;
+        const activeChart = useLiveApiData ? freshDetails.chartPrepared : record.chartPrepared;
+
         updatedMappings.forEach(m => {
           if (m.assignedUserId && existingIds.has(m.assignedUserId)) {
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', m.assignedUserId);
             batch.update(studentDocRef, {
               [`${targetField}.bookingStatus`]: m.bookingStatus || m.ticketStatus || 'CNF',
               [`${targetField}.currentStatus`]: m.currentStatus || m.ticketStatus || 'CNF',
-              [`${targetField}.ticketStatus`]: m.ticketStatus,
-              [`${targetField}.coach`]: m.coach,
-              [`${targetField}.seatNumber`]: m.seatNumber,
-              [`${targetField}.berthType`]: m.berthType,
+              [`${targetField}.ticketStatus`]: m.ticketStatus || 'CNF',
+              [`${targetField}.coach`]: m.coach || '',
+              [`${targetField}.seatNumber`]: m.seatNumber || '',
+              [`${targetField}.berthType`]: m.berthType || '',
               [`${targetField}.berthName`]: m.berthName || (m.berthType ? (BERTH_MAP[m.berthType] || m.berthType) : 'Standard'),
-              [`${targetField}.chartPrepared`]: freshDetails.chartPrepared,
-              [`${targetField}.trainNumber`]: freshDetails.trainNumber || record.trainNumber,
-              [`${targetField}.trainName`]: freshDetails.trainName || record.trainName,
-              [`${targetField}.fromStation`]: freshDetails.fromStation || record.fromStation,
-              [`${targetField}.toStation`]: freshDetails.toStation || record.toStation,
-              [`${targetField}.dateOfJourney`]: freshDetails.dateOfJourney || record.dateOfJourney,
-              [`${targetField}.departureTime`]: freshDetails.departureTime || record.departureTime,
-              [`${targetField}.arrivalTime`]: freshDetails.arrivalTime || record.arrivalTime,
-              [`${targetField}.arrivalDate`]: freshDetails.arrivalDate || record.arrivalDate,
-              [`${targetField}.journeyClass`]: freshDetails.journeyClass || record.journeyClass,
+              [`${targetField}.chartPrepared`]: Boolean(activeChart),
+              [`${targetField}.trainNumber`]: activeTrainNumber || '',
+              [`${targetField}.trainName`]: activeTrainName || '',
+              [`${targetField}.fromStation`]: activeFromStation || '',
+              [`${targetField}.toStation`]: activeToStation || '',
+              [`${targetField}.dateOfJourney`]: activeDoj || '',
+              [`${targetField}.departureTime`]: activeDep || '',
+              [`${targetField}.arrivalTime`]: activeArr || '',
+              [`${targetField}.arrivalDate`]: activeArrDate || '',
+              [`${targetField}.journeyClass`]: activeClass || '',
               [`${targetField}.updatedAt`]: now
             });
           }
@@ -36619,12 +36736,21 @@ Thank you!`;
 
         await batch.commit();
 
-        showToast(
-          cleanedOrphans > 0
-            ? `PNR ${pnrNumber} refreshed! Cleaned ${cleanedOrphans} deleted participant link(s).`
-            : `PNR ${pnrNumber} refreshed! Mapped student seat allocations updated.`
-        );
-        logSecurityEvent('PNR_STATUS_REFRESHED', pnrNumber, `Chart: ${freshDetails.chartPrepared ? 'PREPARED' : 'PENDING'}`);
+        if (!useLiveApiData) {
+          showToast(
+            cleanedOrphans > 0
+              ? `Live API unavailable (${freshDetails?.dataSourceNotice || 'preserved saved data'}). Cleaned ${cleanedOrphans} deleted link(s) & kept all assigned members.`
+              : `Saved PNR ${pnrNumber} & all assigned members preserved (${freshDetails?.dataSourceNotice || 'live API unavailable'}).`,
+            'info'
+          );
+        } else {
+          showToast(
+            cleanedOrphans > 0
+              ? `PNR ${pnrNumber} refreshed! Cleaned ${cleanedOrphans} deleted participant link(s).`
+              : `PNR ${pnrNumber} refreshed! Mapped student seat allocations updated.`
+          );
+        }
+        logSecurityEvent('PNR_STATUS_REFRESHED', pnrNumber, `Live: ${useLiveApiData ? 'YES' : 'SAVED_PRESERVED'}, Chart: ${activeChart ? 'PREPARED' : 'PENDING'}`);
       } catch (err) {
         console.error('Error refreshing PNR status:', err);
         showToast('Failed to refresh PNR: ' + err.message, 'error');
@@ -36641,7 +36767,7 @@ Thank you!`;
       const confirmDelete = window.confirm(`Are you sure you want to remove PNR ${pnrNumber}? All assigned students will have their train seats unassigned.`);
       if (!confirmDelete) return;
 
-      const record = pnrRecords.find(r => r.pnrNumber === pnrNumber);
+      const record = pnrRecords.find(r => r.pnrNumber === pnrNumber || r.id === pnrNumber);
       if (!record) return;
 
       try {
@@ -36660,7 +36786,7 @@ Thank you!`;
         });
 
         // Delete master PNR record
-        const pnrDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pnr_records', pnrNumber);
+        const pnrDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pnr_records', record.id || pnrNumber);
         batch.delete(pnrDocRef);
 
         await batch.commit();
@@ -52130,7 +52256,8 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       saveCachedTripConfig,
       downloadCsvFile,
       exportHtmlToPagedPDF,
-      getExistingTripPaymentIds
+      getExistingTripPaymentIds,
+      getTripPaymentStatusMap
     });
 
     // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
