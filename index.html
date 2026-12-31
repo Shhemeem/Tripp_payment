@@ -18247,7 +18247,8 @@
           }
           const bpTrainStatus = document.getElementById('bpTrainStatus');
           if (bpTrainStatus) {
-            bpTrainStatus.textContent = onwardIsChartSeat ? `NEW: ${ta.ticketStatus || 'CNF'}` : (ta.ticketStatus || 'CNF');
+            const curStatStr = ta.currentStatus || `${ta.ticketStatus || 'CNF'}${ta.coach ? '/' + ta.coach : ''}${ta.seatNumber ? '/' + ta.seatNumber : ''}`;
+            bpTrainStatus.textContent = onwardIsChartSeat ? curStatStr : (ta.currentStatus || ta.ticketStatus || 'CNF');
             bpTrainStatus.style.color = ta.ticketStatus === 'CNF' ? '#059669' : (ta.ticketStatus === 'RAC' ? '#d97706' : '#e11d48');
           }
           const bpSeatPositionLine = document.getElementById('bpSeatPositionLine');
@@ -18341,7 +18342,8 @@
           }
           const bpReturnTrainStatus = document.getElementById('bpReturnTrainStatus');
           if (bpReturnTrainStatus) {
-            bpReturnTrainStatus.textContent = returnIsChartSeat ? `NEW: ${rta.ticketStatus || 'CNF'}` : (rta.ticketStatus || 'CNF');
+            const retCurStatStr = rta.currentStatus || `${rta.ticketStatus || 'CNF'}${rta.coach ? '/' + rta.coach : ''}${rta.seatNumber ? '/' + rta.seatNumber : ''}`;
+            bpReturnTrainStatus.textContent = returnIsChartSeat ? retCurStatStr : (rta.currentStatus || rta.ticketStatus || 'CNF');
             bpReturnTrainStatus.style.color = rta.ticketStatus === 'CNF' ? '#059669' : (rta.ticketStatus === 'RAC' ? '#d97706' : '#e11d48');
           }
           const bpReturnSeatPositionLine = document.getElementById('bpReturnSeatPositionLine');
@@ -33889,12 +33891,23 @@ Thank you!`;
         } : {})
       };
 
+      // Ensure Current Seat Status automatically populates missing coach / seat / berth if present in status string
+      if (merged.currentStatus && (!merged.coach || !merged.seatNumber || !merged.berthType) && typeof parsePassengerStatus === 'function') {
+        const reparsed = parsePassengerStatus(merged.bookingStatus, merged.currentStatus, merged.coach, merged.seatNumber, merged.berthType);
+        if (!merged.coach && reparsed.coach) merged.coach = reparsed.coach;
+        if (!merged.seatNumber && reparsed.seatNumber) merged.seatNumber = reparsed.seatNumber;
+        if (!merged.berthType && reparsed.berthType) merged.berthType = reparsed.berthType;
+        if (reparsed.status && (!merged.ticketStatus || (merged.ticketStatus !== 'CNF' && reparsed.status === 'CNF'))) {
+          merged.ticketStatus = reparsed.status;
+        }
+      }
+
       // Also detect live divergence if baseAlloc still had an older coach/seat/status before trip_payments snapshot caught up
       if (baseAlloc && liveSlot) {
         const bCoach = String(baseAlloc.coach || '').trim().toUpperCase();
         const bSeat = String(baseAlloc.seatNumber || '').trim().toUpperCase();
-        const lCoach = String(liveSlot.coach || '').trim().toUpperCase();
-        const lSeat = String(liveSlot.seatNumber || '').trim().toUpperCase();
+        const lCoach = String(merged.coach || '').trim().toUpperCase();
+        const lSeat = String(merged.seatNumber || '').trim().toUpperCase();
         if ((bCoach || bSeat) && (bCoach !== lCoach || bSeat !== lSeat)) {
           merged.previousCoach = merged.previousCoach || baseAlloc.coach || '';
           merged.previousSeatNumber = merged.previousSeatNumber || baseAlloc.seatNumber || '';
@@ -33915,34 +33928,41 @@ Thank you!`;
 
       const rawCurStr = String(rawCurrent || '').trim().toUpperCase();
       const rawBookStr = String(rawBooking || '').trim().toUpperCase();
-      const currentStr = rawCurStr || rawBookStr;
+      let currentStr = rawCurStr || rawBookStr;
+      // If IRCTC returns transition format like "WL 12 -> CNF/B3/41/LB", focus on the final new status part
+      if (currentStr.includes('->') || currentStr.includes('➔')) {
+        const parts = currentStr.split(/->|➔/).map(s => s.trim()).filter(Boolean);
+        if (parts.length > 0) currentStr = parts[parts.length - 1];
+      }
+
       let status = 'CNF';
       let coach = cleanToken(fallbackCoach).toUpperCase();
       let seatNumber = cleanToken(fallbackBerth);
       let berthType = cleanToken(fallbackBerthType).toUpperCase();
 
+      const hasExplicitCoachSeat = /\b[A-Z]{1,3}\d{0,2}\s*[\/-]\s*\d{1,3}\b/.test(currentStr);
       if (currentStr.includes('CAN') || currentStr.includes('MOD')) {
         status = 'CAN';
-      } else if (currentStr.includes('WL') || currentStr.includes('WAIT')) {
-        status = 'WL';
+      } else if (currentStr.includes('CNF') || currentStr.includes('CONFIRM') || (coach && seatNumber && !/^\s*(WL|RAC)\b/.test(currentStr)) || hasExplicitCoachSeat) {
+        status = 'CNF';
       } else if (currentStr.includes('RAC')) {
         status = 'RAC';
-      } else if (currentStr.includes('CNF') || currentStr.includes('CONFIRM')) {
-        status = 'CNF';
+      } else if (currentStr.includes('WL') || currentStr.includes('WAIT')) {
+        status = 'WL';
       }
 
-      const tokens = currentStr.split(/[\/\s,|]+/).filter(Boolean);
+      const tokens = currentStr.split(/[\/\s,|_-]+/).filter(Boolean);
       const isStatusPrefix = (t) => /^(CNF|CONFIRM|CONFIRMED|RAC|WL|RLWL|PQWL|GNWL|TQWL|CKWL|RSWL|NOSB|CAN|MOD)/i.test(t || '');
 
       if (status === 'CNF' && tokens.length > 0) {
         if (isStatusPrefix(tokens[0])) {
-          // e.g. "CNF / B3 / 45 / LB" or "CNF / S4 / 32"
+          // e.g. "CNF / B3 / 45 / LB" or "CNF/B3-45/LB"
           if (tokens.length >= 2 && !/^\d+$/.test(tokens[1]) && !BERTH_MAP[tokens[1]]) coach = coach || cleanToken(tokens[1]).toUpperCase();
           if (tokens.length >= 3 && /^\d+[A-Z]?$/.test(tokens[2])) seatNumber = seatNumber || cleanToken(tokens[2]);
           if (tokens.length >= 4 && (BERTH_MAP[tokens[3]] || /^(LOWER|MIDDLE|UPPER|SIDE|WINDOW|CABIN|COUPE)/i.test(tokens[3]))) berthType = berthType || cleanToken(tokens[3]).toUpperCase();
           else if (tokens.length >= 3 && BERTH_MAP[tokens[2]] && !seatNumber) berthType = berthType || cleanToken(tokens[2]).toUpperCase();
         } else if (tokens.length >= 2) {
-          // e.g. "B3 / 45 / LB" (without CNF prefix)
+          // e.g. "B3 / 45 / LB" or "B3-45"
           if (!/^\d+$/.test(tokens[0]) && !BERTH_MAP[tokens[0]]) coach = coach || cleanToken(tokens[0]).toUpperCase();
           if (/^\d+[A-Z]?$/.test(tokens[1])) seatNumber = seatNumber || cleanToken(tokens[1]);
           if (tokens.length >= 3 && (BERTH_MAP[tokens[2]] || /^(LOWER|MIDDLE|UPPER|SIDE|WINDOW|CABIN|COUPE)/i.test(tokens[2]))) berthType = berthType || cleanToken(tokens[2]).toUpperCase();
@@ -36743,25 +36763,47 @@ Thank you!`;
             : null;
           const displayAssignedName = (matchedStudent && matchedStudent.studentName) || m.assignedUserName || '';
 
+          const slotPos = (m.seatNumber && typeof getTrainSeatPositionDetails === 'function')
+            ? getTrainSeatPositionDetails(m.seatNumber, record.journeyClass || 'SL', m.coach, m.berthType)
+            : null;
+          const isChartSlotNew = Boolean((record.chartPrepared || m.seatChanged || m.chartUpdatedSeat) && m.coach && m.seatNumber);
+          const curStatusStr = m.currentStatus || `${m.ticketStatus || 'CNF'}${m.coach ? ' / ' + m.coach : ''}${m.seatNumber ? ' / ' + m.seatNumber : ''}`;
+
           return `
-            <div class="${slotCardClass}">
+            <div class="${slotCardClass} ${isChartSlotNew ? 'border-emerald-300 bg-emerald-50/40' : ''}">
               <div class="flex items-center justify-between text-xs">
                 <span class="font-mono font-bold text-slate-500">Slot #${m.passengerIndex}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${statusBadgeClass}">
-                  ${m.ticketStatus || 'CNF'}
+                  ${isChartSlotNew ? `NEW: ${m.ticketStatus || 'CNF'}` : (m.ticketStatus || 'CNF')}
                 </span>
               </div>
               <p class="font-bold text-slate-900 text-xs truncate">
                 ${displayAssignedName ? escapeHtml(displayAssignedName) : '<span class="text-slate-400 font-normal">Unassigned</span>'}
               </p>
-              <div class="flex items-center justify-between text-[11px] font-mono text-slate-600 pt-1 border-t border-slate-100">
-                <span class="font-bold text-amber-800">${m.coach ? `${m.coach} / ${m.seatNumber}` : 'No Coach'}</span>
-                <span>${m.berthType ? (BERTH_MAP[m.berthType] || m.berthType) : '-'}</span>
-              </div>
-              <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 pt-0.5">
-                <span title="Booking Status">Bk: ${escapeHtml(m.bookingStatus || m.ticketStatus || 'CNF')}</span>
-                <span title="Current Status" class="font-bold text-slate-800">Cur: ${escapeHtml(m.currentStatus || m.ticketStatus || 'CNF')}</span>
-              </div>
+              ${isChartSlotNew ? `
+                <div class="p-2 rounded-lg bg-emerald-100/70 border border-emerald-200 space-y-1 text-[11px]">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[9px] font-black uppercase text-emerald-800">Current Seat Status</span>
+                    <span class="font-mono font-black text-emerald-950">${escapeHtml(curStatusStr)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-1 font-mono text-slate-800">
+                    <span class="font-black text-xs text-slate-900">${m.coach} • Seat ${m.seatNumber}</span>
+                    <span class="font-bold text-emerald-900 text-[10px]">${escapeHtml(slotPos ? slotPos.shortPosition : (m.berthType ? (BERTH_MAP[m.berthType] || m.berthType) : '-'))}</span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-0.5">
+                  <span>Prev Booking: ${escapeHtml(m.previousTicketStatus || m.bookingStatus || 'WL/RAC')}</span>
+                </div>
+              ` : `
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-600 pt-1 border-t border-slate-100">
+                  <span class="font-bold text-amber-800">${m.coach ? `${m.coach} / ${m.seatNumber}` : 'No Coach'}</span>
+                  <span>${slotPos ? escapeHtml(slotPos.shortPosition) : (m.berthType ? (BERTH_MAP[m.berthType] || m.berthType) : '-')}</span>
+                </div>
+                <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 pt-0.5">
+                  <span title="Booking Status">Bk: ${escapeHtml(m.bookingStatus || m.ticketStatus || 'CNF')}</span>
+                  <span title="Current Status" class="font-bold text-slate-800">Cur: ${escapeHtml(curStatusStr)}</span>
+                </div>
+              `}
             </div>
           `;
         }).join('');
@@ -38190,7 +38232,8 @@ Thank you!`;
       const pnrRec = pnrRecords.find(r => r.pnrNumber === ta.pnrNumber);
       const hasTicketPdf = Boolean(pnrRec && pnrRec.ticketPdfUrl);
       const seatWasUpdated = Boolean(ta && (ta.seatChanged || ta.chartUpdatedSeat));
-      const isChartAllottedSeat = Boolean((ta.chartPrepared || seatWasUpdated) && ta.coach && ta.seatNumber);
+      const isChartAllottedSeat = Boolean((ta.chartPrepared || seatWasUpdated) && (ta.coach || ta.seatNumber));
+      const currentSeatStatusDisplay = ta.currentStatus || `${ta.ticketStatus || 'CNF'}${ta.coach ? ' / ' + ta.coach : ''}${ta.seatNumber ? ' / ' + ta.seatNumber : ''}${posInfo.berthCode ? ' / ' + posInfo.berthCode : ''}`;
       const prevSubtleLabel = (ta.previousCoach || ta.previousSeatNumber || ta.previousTicketStatus)
         ? `${ta.previousCoach ? 'Coach ' + ta.previousCoach : ''}${ta.previousSeatNumber ? (ta.previousCoach ? ' / ' : '') + 'Seat ' + ta.previousSeatNumber : ''}${ta.previousTicketStatus ? ((ta.previousCoach || ta.previousSeatNumber) ? ' (' + ta.previousTicketStatus + ')' : ta.previousTicketStatus) : ''}`
         : (ta.bookingStatus && ta.bookingStatus !== ta.currentStatus ? ta.bookingStatus : '');
@@ -38201,33 +38244,41 @@ Thank you!`;
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-black text-[11px] uppercase tracking-wider shadow">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>${seatWasUpdated ? 'Chart Prepared — Your New Seat &amp; Position' : 'Chart Prepared — Allotted Seat &amp; Position'}</span>
+              <span>Chart Prepared — Current Seat Status &amp; Seat Positions</span>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-              ${prevSubtleLabel ? `<span class="text-[10px] font-mono text-slate-300/80 bg-black/35 border border-white/10 px-2.5 py-0.5 rounded-full">Previously: ${escapeHtml(prevSubtleLabel)}</span>` : ''}
+              ${prevSubtleLabel ? `<span class="text-[10px] font-mono text-slate-300/75 bg-black/35 border border-white/10 px-2.5 py-0.5 rounded-full">Prev Booking: ${escapeHtml(prevSubtleLabel)}</span>` : ''}
               ${ta.seatUpdatedAtStr ? `<span class="text-[10px] font-mono text-emerald-200/80 bg-black/35 px-2 py-0.5 rounded-full">${escapeHtml(ta.seatUpdatedAtStr)}</span>` : ''}
             </div>
           </div>
 
-          
-          <div class="grid grid-cols-2 sm:grid-cols-12 gap-3 items-stretch">
-            <div class="sm:col-span-3 bg-black/45 rounded-2xl p-3.5 border-2 border-emerald-400/70 text-center flex flex-col justify-center relative">
-              <span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[9px] uppercase tracking-wider">NEW</span>
-              <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300">New Coach</p>
-              <p class="font-mono text-3xl sm:text-4xl font-black text-white mt-0.5">${escapeHtml(ta.coach)}</p>
-              <p class="text-[10px] text-slate-300 font-bold mt-0.5">${escapeHtml(classLabel)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+            <!-- Primary Focal Card 1: Current Seat Status -->
+            <div class="sm:col-span-4 bg-emerald-500/15 rounded-2xl p-3.5 border-2 border-emerald-400/80 flex flex-col justify-center space-y-1 relative">
+              <span class="absolute -top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[9px] uppercase tracking-wider">NEW STATUS</span>
+              <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Current Seat Status</p>
+              <p class="font-mono text-xl sm:text-2xl font-black text-white leading-tight">
+                ${escapeHtml(ta.ticketStatus || 'CNF')} • ${escapeHtml(ta.coach || '-')} / ${escapeHtml(ta.seatNumber || '-')}
+              </p>
+              <p class="font-mono text-[11px] font-bold text-emerald-200 bg-black/35 px-2 py-0.5 rounded-lg inline-block w-fit">
+                ${escapeHtml(currentSeatStatusDisplay)}
+              </p>
             </div>
+
+            <!-- Primary Focal Card 2: Coach & New Seat Number -->
             <div class="sm:col-span-3 bg-black/45 rounded-2xl p-3.5 border-2 border-amber-400/80 text-center cursor-pointer hover:bg-black/65 transition flex flex-col justify-center relative"
                  onclick="openUserTrainSeatingModal('${ta.pnrNumber}', '${ta.coach || ''}', '${ta.seatNumber || ''}', '${isReturn ? 'return' : 'onward'}', 'map')"
                  title="Click to inspect full coach seat map">
               <span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[9px] uppercase tracking-wider">NEW SEAT</span>
-              <p class="text-[10px] font-black uppercase tracking-wider text-amber-300">Seat Number</p>
-              <p class="font-mono text-3xl sm:text-4xl font-black text-amber-400 mt-0.5">${escapeHtml(ta.seatNumber)}</p>
-              <p class="text-[10px] text-emerald-300 font-black mt-0.5">${escapeHtml(ta.ticketStatus || 'CNF')} Confirmed</p>
+              <p class="text-[10px] font-black uppercase tracking-wider text-amber-300">Coach &amp; Seat No</p>
+              <p class="font-mono text-2xl sm:text-3xl font-black text-amber-400 mt-0.5">${escapeHtml(ta.coach || '-')} • #${escapeHtml(ta.seatNumber || '-')}</p>
+              <p class="text-[10px] text-slate-300 font-bold mt-0.5">${escapeHtml(classLabel)}</p>
             </div>
-            <div class="col-span-2 sm:col-span-6 bg-black/45 rounded-2xl p-3.5 border border-emerald-400/40 flex flex-col justify-center space-y-1.5">
+
+            <!-- Primary Focal Card 3: Seat Positions -->
+            <div class="sm:col-span-5 bg-black/45 rounded-2xl p-3.5 border border-emerald-400/40 flex flex-col justify-center space-y-1.5">
               <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Exact Seat Position
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Seat Positions
               </p>
               <p class="font-display font-black text-base sm:text-lg text-white leading-tight">
                 ${escapeHtml(berthName)} ${posInfo.berthCode ? `(${escapeHtml(posInfo.berthCode)})` : ''}
@@ -38235,6 +38286,7 @@ Thank you!`;
               <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                 ${posInfo.bayNumber ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 border border-amber-400/30 text-[10px] font-extrabold">Bay ${posInfo.bayNumber}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-200 border border-blue-400/30 text-[10px] font-extrabold">${escapeHtml(posInfo.zoneLabel)}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-purple-500/20 text-purple-200 border border-purple-400/30 text-[10px] font-extrabold">${escapeHtml(posInfo.deckLabel)}</span>
                 <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-[10px] font-extrabold">${escapeHtml(posInfo.windowAccess)}</span>
               </div>
             </div>
