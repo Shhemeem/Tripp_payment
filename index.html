@@ -8947,6 +8947,9 @@
                   <p id="bpTrainStatus" style="font-size:11px; font-weight:800; color:#059669; margin:0;">-</p>
                 </div>
               </div>
+              <div id="bpSeatPositionLine"
+                style="display:none; margin-top:6px; background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; border-radius:8px; padding:5px 8px; font-size:10px; font-weight:800; text-align:center;">
+              </div>
               <p id="bpTrainRoute"
                 style="font-size:10px; color:#92400e; font-weight:600; margin:6px 0 0; text-align:center;">-</p>
             </div>
@@ -8989,6 +8992,9 @@
                     STATUS</p>
                   <p id="bpReturnTrainStatus" style="font-size:11px; font-weight:800; color:#059669; margin:0;">-</p>
                 </div>
+              </div>
+              <div id="bpReturnSeatPositionLine"
+                style="display:none; margin-top:6px; background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; border-radius:8px; padding:5px 8px; font-size:10px; font-weight:800; text-align:center;">
               </div>
               <p id="bpReturnTrainRoute"
                 style="font-size:10px; color:#6b21a8; font-weight:600; margin:6px 0 0; text-align:center;">-</p>
@@ -18031,9 +18037,15 @@
           : student.trainAllocation;
         if (ta && ta.pnrNumber) {
           const onwardSeatUpdated = Boolean(ta.seatChanged || ta.chartUpdatedSeat);
+          const onwardIsChartSeat = Boolean((ta.chartPrepared || onwardSeatUpdated) && ta.coach && ta.seatNumber);
+          const onwardPos = (typeof getTrainSeatPositionDetails === 'function')
+            ? getTrainSeatPositionDetails(ta.seatNumber, ta.journeyClass || 'SL', ta.coach, ta.berthType)
+            : null;
           bpTrainSec.style.display = 'block';
           const bpTrainTitle = document.getElementById('bpTrainTitle');
-          if (bpTrainTitle) bpTrainTitle.textContent = `${ta.trainNumber || ''} ${ta.trainName || 'Express Train'}`;
+          if (bpTrainTitle) {
+            bpTrainTitle.textContent = `${ta.trainNumber || ''} ${ta.trainName || 'Express Train'}${onwardIsChartSeat ? ' • NEW SEAT ALLOTTED' : ''}`;
+          }
           const bpPnrBadge = document.getElementById('bpPnrBadge');
           if (bpPnrBadge) {
             const onwardDisplay = getSecureUserPNRDisplay(ta.pnrNumber, !isStaff);
@@ -18041,15 +18053,37 @@
             bpPnrBadge.innerHTML = `<span class="inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> PNR: ${onwardDisplay} <span class="text-[9px] text-amber-700 font-mono font-bold bg-amber-100 px-1.5 py-0.5 rounded">(${onwardHash})</span></span>`;
           }
           const bpCoach = document.getElementById('bpCoach');
-          if (bpCoach) bpCoach.textContent = ta.coach || '-';
+          if (bpCoach) {
+            bpCoach.textContent = ta.coach || '-';
+            bpCoach.style.color = onwardIsChartSeat ? '#065f46' : '#1e293b';
+          }
           const bpSeat = document.getElementById('bpSeat');
-          if (bpSeat) bpSeat.textContent = ta.seatNumber || '-';
+          if (bpSeat) {
+            bpSeat.textContent = ta.seatNumber || '-';
+            bpSeat.style.color = onwardIsChartSeat ? '#065f46' : '#1e293b';
+          }
           const bpBerth = document.getElementById('bpBerth');
-          if (bpBerth) bpBerth.textContent = ta.berthType ? (BERTH_MAP[ta.berthType] || ta.berthType) : 'Standard';
+          if (bpBerth) {
+            bpBerth.textContent = onwardPos
+              ? onwardPos.shortPosition
+              : (ta.berthType ? (BERTH_MAP[ta.berthType] || ta.berthType) : 'Standard');
+          }
           const bpTrainStatus = document.getElementById('bpTrainStatus');
           if (bpTrainStatus) {
-            bpTrainStatus.textContent = onwardSeatUpdated ? `NEW SEAT: ${ta.ticketStatus || 'CNF'}` : (ta.ticketStatus || 'CNF');
+            bpTrainStatus.textContent = onwardIsChartSeat ? `NEW: ${ta.ticketStatus || 'CNF'}` : (ta.ticketStatus || 'CNF');
             bpTrainStatus.style.color = ta.ticketStatus === 'CNF' ? '#059669' : (ta.ticketStatus === 'RAC' ? '#d97706' : '#e11d48');
+          }
+          const bpSeatPositionLine = document.getElementById('bpSeatPositionLine');
+          if (bpSeatPositionLine) {
+            if (onwardPos && ta.seatNumber) {
+              bpSeatPositionLine.style.display = 'block';
+              const quietPrev = (onwardSeatUpdated && (ta.previousCoach || ta.previousSeatNumber || ta.previousTicketStatus))
+                ? ` • Prev: ${ta.previousCoach || ta.previousTicketStatus || 'WL'}${ta.previousSeatNumber ? '/' + ta.previousSeatNumber : ''}`
+                : '';
+              bpSeatPositionLine.textContent = `📍 SEAT POSITION: ${onwardPos.detailedPosition}${quietPrev}`;
+            } else {
+              bpSeatPositionLine.style.display = 'none';
+            }
           }
           const bpTrainRoute = document.getElementById('bpTrainRoute');
           if (bpTrainRoute) {
@@ -18060,22 +18094,21 @@
               ta.gender ? `${ta.gender}` : '',
               ta.quota ? `Quota: ${ta.quota}` : ''
             ].filter(Boolean).join(' • ');
-            const chartChangeNote = onwardSeatUpdated
-              ? ` | 🎉 Chart Updated (Was ${ta.previousCoach || ta.previousTicketStatus || 'WL'}${ta.previousSeatNumber ? '/' + ta.previousSeatNumber : ''} ➔ New ${ta.coach || '-'}/${ta.seatNumber || '-'})`
-              : '';
-            bpTrainRoute.textContent = `${ta.fromStation || 'Origin'} (${ta.departureTime || '--:--'} • ${depDateFormatted}) ➔ ${ta.toStation || 'Destination'} (${ta.arrivalTime || '--:--'} • ${arrDateFormatted})${extraDetails ? ` | ${extraDetails}` : ''}${chartChangeNote}`;
+            bpTrainRoute.textContent = `${ta.fromStation || 'Origin'} (${ta.departureTime || '--:--'} • ${depDateFormatted}) ➔ ${ta.toStation || 'Destination'} (${ta.arrivalTime || '--:--'} • ${arrDateFormatted})${extraDetails ? ` | ${extraDetails}` : ''}`;
           }
         } else {
           // Explicitly show ONWARD TICKETS NOT CONFIRMED on Boarding Pass
           bpTrainSec.style.display = 'block';
+          const bpSeatPositionLine = document.getElementById('bpSeatPositionLine');
+          if (bpSeatPositionLine) bpSeatPositionLine.style.display = 'none';
           const bpTrainTitle = document.getElementById('bpTrainTitle');
           if (bpTrainTitle) bpTrainTitle.textContent = 'ONWARD TRAIN: TICKETS NOT CONFIRMED';
           const bpPnrBadge = document.getElementById('bpPnrBadge');
           if (bpPnrBadge) bpPnrBadge.innerHTML = '<span class="text-rose-600 font-black tracking-wide uppercase">● NOT CONFIRMED</span>';
           const bpCoach = document.getElementById('bpCoach');
-          if (bpCoach) bpCoach.textContent = 'PENDING';
+          if (bpCoach) { bpCoach.textContent = 'PENDING'; bpCoach.style.color = '#1e293b'; }
           const bpSeat = document.getElementById('bpSeat');
-          if (bpSeat) bpSeat.textContent = 'PENDING';
+          if (bpSeat) { bpSeat.textContent = 'PENDING'; bpSeat.style.color = '#1e293b'; }
           const bpBerth = document.getElementById('bpBerth');
           if (bpBerth) bpBerth.textContent = 'Awaiting Chart';
           const bpTrainStatus = document.getElementById('bpTrainStatus');
@@ -18098,9 +18131,15 @@
           : student.returnTrainAllocation;
         if (rta && rta.pnrNumber) {
           const returnSeatUpdated = Boolean(rta.seatChanged || rta.chartUpdatedSeat);
+          const returnIsChartSeat = Boolean((rta.chartPrepared || returnSeatUpdated) && rta.coach && rta.seatNumber);
+          const returnPos = (typeof getTrainSeatPositionDetails === 'function')
+            ? getTrainSeatPositionDetails(rta.seatNumber, rta.journeyClass || 'SL', rta.coach, rta.berthType)
+            : null;
           bpReturnTrainSec.style.display = 'block';
           const bpReturnTrainTitle = document.getElementById('bpReturnTrainTitle');
-          if (bpReturnTrainTitle) bpReturnTrainTitle.textContent = `${rta.trainNumber || ''} ${rta.trainName || 'Express Train'}`;
+          if (bpReturnTrainTitle) {
+            bpReturnTrainTitle.textContent = `${rta.trainNumber || ''} ${rta.trainName || 'Express Train'}${returnIsChartSeat ? ' • NEW SEAT ALLOTTED' : ''}`;
+          }
           const bpReturnPnrBadge = document.getElementById('bpReturnPnrBadge');
           if (bpReturnPnrBadge) {
             const returnDisplay = getSecureUserPNRDisplay(rta.pnrNumber, !isStaff);
@@ -18108,15 +18147,37 @@
             bpReturnPnrBadge.innerHTML = `<span class="inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-purple-600"></i> Return PNR: ${returnDisplay} <span class="text-[9px] text-purple-700 font-mono font-bold bg-purple-100 px-1.5 py-0.5 rounded">(${returnHash})</span></span>`;
           }
           const bpReturnCoach = document.getElementById('bpReturnCoach');
-          if (bpReturnCoach) bpReturnCoach.textContent = rta.coach || '-';
+          if (bpReturnCoach) {
+            bpReturnCoach.textContent = rta.coach || '-';
+            bpReturnCoach.style.color = returnIsChartSeat ? '#065f46' : '#1e293b';
+          }
           const bpReturnSeat = document.getElementById('bpReturnSeat');
-          if (bpReturnSeat) bpReturnSeat.textContent = rta.seatNumber || '-';
+          if (bpReturnSeat) {
+            bpReturnSeat.textContent = rta.seatNumber || '-';
+            bpReturnSeat.style.color = returnIsChartSeat ? '#065f46' : '#1e293b';
+          }
           const bpReturnBerth = document.getElementById('bpReturnBerth');
-          if (bpReturnBerth) bpReturnBerth.textContent = rta.berthType ? (BERTH_MAP[rta.berthType] || rta.berthType) : 'Standard';
+          if (bpReturnBerth) {
+            bpReturnBerth.textContent = returnPos
+              ? returnPos.shortPosition
+              : (rta.berthType ? (BERTH_MAP[rta.berthType] || rta.berthType) : 'Standard');
+          }
           const bpReturnTrainStatus = document.getElementById('bpReturnTrainStatus');
           if (bpReturnTrainStatus) {
-            bpReturnTrainStatus.textContent = returnSeatUpdated ? `NEW SEAT: ${rta.ticketStatus || 'CNF'}` : (rta.ticketStatus || 'CNF');
+            bpReturnTrainStatus.textContent = returnIsChartSeat ? `NEW: ${rta.ticketStatus || 'CNF'}` : (rta.ticketStatus || 'CNF');
             bpReturnTrainStatus.style.color = rta.ticketStatus === 'CNF' ? '#059669' : (rta.ticketStatus === 'RAC' ? '#d97706' : '#e11d48');
+          }
+          const bpReturnSeatPositionLine = document.getElementById('bpReturnSeatPositionLine');
+          if (bpReturnSeatPositionLine) {
+            if (returnPos && rta.seatNumber) {
+              bpReturnSeatPositionLine.style.display = 'block';
+              const retQuietPrev = (returnSeatUpdated && (rta.previousCoach || rta.previousSeatNumber || rta.previousTicketStatus))
+                ? ` • Prev: ${rta.previousCoach || rta.previousTicketStatus || 'WL'}${rta.previousSeatNumber ? '/' + rta.previousSeatNumber : ''}`
+                : '';
+              bpReturnSeatPositionLine.textContent = `📍 SEAT POSITION: ${returnPos.detailedPosition}${retQuietPrev}`;
+            } else {
+              bpReturnSeatPositionLine.style.display = 'none';
+            }
           }
           const bpReturnTrainRoute = document.getElementById('bpReturnTrainRoute');
           if (bpReturnTrainRoute) {
@@ -18127,14 +18188,13 @@
               rta.gender ? `${rta.gender}` : '',
               rta.quota ? `Quota: ${rta.quota}` : ''
             ].filter(Boolean).join(' • ');
-            const retChartChangeNote = returnSeatUpdated
-              ? ` | 🎉 Chart Updated (Was ${rta.previousCoach || rta.previousTicketStatus || 'WL'}${rta.previousSeatNumber ? '/' + rta.previousSeatNumber : ''} ➔ New ${rta.coach || '-'}/${rta.seatNumber || '-'})`
-              : '';
-            bpReturnTrainRoute.textContent = `${rta.fromStation || 'Origin'} (${rta.departureTime || '--:--'} • ${retDepDateFormatted}) ➔ ${rta.toStation || 'Destination'} (${rta.arrivalTime || '--:--'} • ${retArrDateFormatted})${returnExtraDetails ? ` | ${returnExtraDetails}` : ''}${retChartChangeNote}`;
+            bpReturnTrainRoute.textContent = `${rta.fromStation || 'Origin'} (${rta.departureTime || '--:--'} • ${retDepDateFormatted}) ➔ ${rta.toStation || 'Destination'} (${rta.arrivalTime || '--:--'} • ${retArrDateFormatted})${returnExtraDetails ? ` | ${returnExtraDetails}` : ''}`;
           }
         } else {
           // Explicitly show RETURN TICKETS NOT CONFIRMED on Boarding Pass
           bpReturnTrainSec.style.display = 'block';
+          const bpReturnSeatPositionLine = document.getElementById('bpReturnSeatPositionLine');
+          if (bpReturnSeatPositionLine) bpReturnSeatPositionLine.style.display = 'none';
           const bpReturnTrainTitle = document.getElementById('bpReturnTrainTitle');
           if (bpReturnTrainTitle) bpReturnTrainTitle.textContent = 'RETURN TRAIN: TICKETS NOT CONFIRMED';
           const bpReturnPnrBadge = document.getElementById('bpReturnPnrBadge');
@@ -37245,11 +37305,231 @@ Thank you!`;
       }
     }
 
+    function getTrainSeatPositionDetails(seatNum, jClass = 'SL', coach = '', berthTypeOverride = '') {
+      const n = parseInt(seatNum, 10);
+      const cls = String(jClass || 'SL').trim().toUpperCase();
+      const rawOverride = String(berthTypeOverride || '').trim().toUpperCase();
+      const validCodes = ['LB', 'MB', 'UB', 'SL', 'SU', 'WS', 'MS', 'AS', 'CB'];
+      const berthCode = validCodes.includes(rawOverride)
+        ? rawOverride
+        : (!isNaN(n) && n > 0 ? computeBerthType(n, cls) : '');
+      const berthName = berthCode ? (BERTH_MAP[berthCode] || berthCode) : 'Awaiting Berth';
+
+      if (isNaN(n) || n <= 0) {
+        return {
+          seatNumber: null,
+          coach: coach ? String(coach).trim().toUpperCase() : '',
+          berthCode,
+          berthName,
+          bayNumber: null,
+          bayStart: null,
+          bayEnd: null,
+          baySize: cls === '2A' ? 6 : 8,
+          zoneLabel: 'Pending Allotment',
+          deckLabel: 'Pending Chart',
+          windowAccess: 'Awaiting Chart',
+          shortPosition: berthCode ? `${berthName} (${berthCode})` : 'Awaiting Seat Allotment',
+          detailedPosition: 'Exact coach & seat position will appear automatically once allotted.'
+        };
+      }
+
+      if (cls === 'CC' || cls === 'EC' || cls === '2S') {
+        const rowSize = cls === '2S' ? 6 : 5;
+        const rowNum = Math.ceil(n / rowSize);
+        const mod = n % rowSize;
+        const isWin = cls === '2S' ? (mod === 1 || mod === 0) : (mod === 1 || mod === 0);
+        const isAisle = cls === '2S' ? (mod === 3 || mod === 4) : (mod === 3 || mod === 4);
+        const posLabel = isWin ? 'Window Seat (WS)' : (isAisle ? 'Aisle Seat (AS)' : 'Middle Seat (MS)');
+        return {
+          seatNumber: n,
+          coach: coach ? String(coach).trim().toUpperCase() : '',
+          berthCode: berthCode || (isWin ? 'WS' : (isAisle ? 'AS' : 'MS')),
+          berthName: posLabel,
+          bayNumber: rowNum,
+          bayStart: (rowNum - 1) * rowSize + 1,
+          bayEnd: rowNum * rowSize,
+          baySize: rowSize,
+          zoneLabel: `Row ${rowNum}`,
+          deckLabel: 'Chair Car Deck',
+          windowAccess: isWin ? 'Direct Window Side' : (isAisle ? 'Walking Aisle Side' : 'Center Seat'),
+          shortPosition: `Row ${rowNum} • ${posLabel}`,
+          detailedPosition: `${coach ? 'Coach ' + String(coach).trim().toUpperCase() + ' • ' : ''}Row ${rowNum} • ${posLabel} (${isWin ? 'Direct Window Side' : (isAisle ? 'Walking Aisle Side' : 'Center Seat')})`
+        };
+      }
+
+      const baySize = cls === '2A' ? 6 : 8;
+      const bayNumber = Math.ceil(n / baySize);
+      const bayStart = (bayNumber - 1) * baySize + 1;
+      const bayEnd = bayNumber * baySize;
+      const isSide = (berthCode === 'SL' || berthCode === 'SU');
+      const zoneLabel = isSide ? 'Side Corridor (Right of Aisle)' : 'Main Compartment Bay';
+      const deckLabel = (berthCode === 'LB' || berthCode === 'SL')
+        ? 'Lower Deck'
+        : (berthCode === 'MB' ? 'Middle Deck' : 'Upper Deck');
+      const windowAccess = (berthCode === 'SL')
+        ? 'Direct Side Window'
+        : (berthCode === 'LB'
+          ? 'Lower Main Berth (Window / Bay View)'
+          : (berthCode === 'SU' ? 'Upper Side Corridor' : `${deckLabel} Inside Bay`));
+      const coachPrefix = coach ? `Coach ${String(coach).trim().toUpperCase()} • ` : '';
+
+      return {
+        seatNumber: n,
+        coach: coach ? String(coach).trim().toUpperCase() : '',
+        berthCode,
+        berthName,
+        bayNumber,
+        bayStart,
+        bayEnd,
+        baySize,
+        zoneLabel,
+        deckLabel,
+        windowAccess,
+        shortPosition: `Bay ${bayNumber} • ${berthName} (${berthCode})`,
+        detailedPosition: `${coachPrefix}Bay ${bayNumber} (Seats ${bayStart}-${bayEnd}) • ${zoneLabel} • ${berthName} (${berthCode}) • ${windowAccess}`
+      };
+    }
+
+    function renderMiniSeatPositionBayHtml(ta, isReturn = false) {
+      if (!ta || !ta.seatNumber || !ta.coach) return '';
+      const cls = String(ta.journeyClass || 'SL').trim().toUpperCase();
+      if (cls === 'CC' || cls === 'EC' || cls === '2S') return '';
+
+      const userSeatNum = parseInt(ta.seatNumber, 10);
+      if (isNaN(userSeatNum) || userSeatNum <= 0) return '';
+
+      const pos = getTrainSeatPositionDetails(userSeatNum, cls, ta.coach, ta.berthType);
+      const bayStart = pos.bayStart;
+      const bayEnd = cls === '2A' ? (bayStart + 5) : (bayStart + 7);
+      const coachUp = String(ta.coach).trim().toUpperCase();
+      const targetJourney = isReturn ? 'return' : 'onward';
+
+      // Collect fellow participants in the same coach & bay so user sees exact neighbours
+      const bayOccupants = new Map();
+      const collectAlloc = (sNum, cName, fullName, isSelf) => {
+        const sn = parseInt(sNum, 10);
+        const cn = String(cName || '').trim().toUpperCase();
+        if (!sn || cn !== coachUp || sn < bayStart || sn > bayEnd) return;
+        bayOccupants.set(sn, {
+          firstName: fullName ? String(fullName).trim().split(' ')[0] : '',
+          isSelf: Boolean(isSelf)
+        });
+      };
+
+      const selfId = (typeof loggedInParticipant !== 'undefined' && loggedInParticipant) ? loggedInParticipant.id : '';
+      if (Array.isArray(pnrRecords)) {
+        pnrRecords.filter(r => (r.journeyType || 'onward') === targetJourney).forEach(rec => {
+          (rec.passengerMappings || []).forEach(m => {
+            collectAlloc(m.seatNumber, m.coach, m.assignedUserName, selfId && m.assignedUserId === selfId);
+          });
+        });
+      }
+      if (typeof payments !== 'undefined' && Array.isArray(payments)) {
+        payments.forEach(p => {
+          const alloc = (typeof resolveLiveTrainAllocation === 'function')
+            ? resolveLiveTrainAllocation(p, isReturn)
+            : (isReturn ? p.returnTrainAllocation : p.trainAllocation);
+          if (alloc && alloc.seatNumber && alloc.coach) {
+            collectAlloc(alloc.seatNumber, alloc.coach, p.studentName, selfId && p.id === selfId);
+          }
+        });
+      }
+
+      const tile = (sNum) => {
+        const isYou = sNum === userSeatNum;
+        const bCode = computeBerthType(sNum, cls);
+        const occ = bayOccupants.get(sNum);
+        if (isYou) {
+          return `
+            <div class="p-2 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-300 text-slate-950 border-2 border-white shadow-lg ring-2 ring-emerald-400/50 flex flex-col items-center justify-center text-center min-h-[54px]">
+              <div class="flex items-center justify-between w-full px-0.5 text-[9px] font-black uppercase">
+                <span>${bCode}</span>
+                <span class="px-1 rounded bg-slate-950 text-emerald-300">YOU</span>
+              </div>
+              <span class="font-mono font-black text-base leading-tight">${sNum}</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="p-2 rounded-xl ${occ && occ.firstName ? 'bg-indigo-950/80 border-indigo-400/40 text-indigo-100' : 'bg-black/40 border-white/10 text-slate-400'} border flex flex-col items-center justify-center text-center min-h-[54px]">
+            <div class="flex items-center justify-between w-full px-0.5 text-[9px] font-bold opacity-80">
+              <span>${bCode}</span>
+              <span class="font-mono text-xs font-extrabold">${sNum}</span>
+            </div>
+            <span class="text-[9px] font-bold truncate max-w-full mt-0.5 ${occ && occ.firstName ? 'text-indigo-200' : 'text-slate-500'}">${occ && occ.firstName ? escapeHtml(occ.firstName) : (BERTH_MAP[bCode] ? bCode : 'Empty')}</span>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-emerald-400/35 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black uppercase tracking-wider">
+                📍 Seat Position Map • Bay ${pos.bayNumber}
+              </span>
+              <span class="text-[11px] font-bold text-slate-300">Coach ${coachUp} (Seats ${bayStart}-${bayEnd})</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button"
+                onclick="openUserTrainSeatingModal('${ta.pnrNumber}', '${ta.coach || ''}', '${ta.seatNumber || ''}', '${targetJourney}', 'map')"
+                class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-extrabold transition flex items-center gap-1">
+                <i data-lucide="layout-grid" class="w-3 h-3 text-emerald-300"></i> 2D Coach Map
+              </button>
+              <button type="button"
+                onclick="openUserTrainSeatingModal('${ta.pnrNumber}', '${ta.coach || ''}', '${ta.seatNumber || ''}', '${targetJourney}', '3d')"
+                class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/40 text-purple-200 text-[10px] font-extrabold transition flex items-center gap-1">
+                <i data-lucide="box" class="w-3 h-3 text-amber-300"></i> 3D View
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-11 gap-2 items-center">
+            <div class="sm:col-span-7 p-2 rounded-xl bg-black/35 border border-white/10">
+              <div class="flex items-center justify-between text-[9px] font-black uppercase tracking-wider text-blue-300 mb-1.5">
+                <span>🪟 Main Compartment Bay</span>
+                <span>Berths ${bayStart}-${cls === '2A' ? bayStart + 3 : bayStart + 5}</span>
+              </div>
+              <div class="grid ${cls === '2A' ? 'grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'} gap-1.5">
+                ${tile(bayStart)}
+                ${tile(bayStart + 1)}
+                ${tile(bayStart + 2)}
+                ${cls !== '2A' ? tile(bayStart + 3) : tile(bayStart + 3)}
+                ${cls !== '2A' ? tile(bayStart + 4) : ''}
+                ${cls !== '2A' ? tile(bayStart + 5) : ''}
+              </div>
+            </div>
+
+            <div class="hidden sm:flex sm:col-span-1 flex-col items-center justify-center text-[9px] font-black uppercase text-slate-500">
+              <span>🚶</span>
+              <span>Aisle</span>
+            </div>
+
+            <div class="sm:col-span-3 p-2 rounded-xl bg-black/35 border border-white/10">
+              <div class="flex items-center justify-between text-[9px] font-black uppercase tracking-wider text-emerald-300 mb-1.5">
+                <span>🪟 Side</span>
+                <span>${cls === '2A' ? `${bayStart + 4}-${bayStart + 5}` : `${bayStart + 6}-${bayStart + 7}`}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${cls === '2A' ? `${tile(bayStart + 4)}${tile(bayStart + 5)}` : `${tile(bayStart + 6)}${tile(bayStart + 7)}`}
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] font-semibold text-emerald-200 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+            <span>Your Position: <strong class="text-white">${escapeHtml(pos.detailedPosition)}</strong></span>
+          </p>
+        </div>
+      `;
+    }
+
     function renderSingleTrainTicketItem(ta, isReturn = false) {
       if (!ta || !ta.pnrNumber) return '';
       const isStaff = isStaffOrManagerSession();
       const classLabel = CLASS_MAP[ta.journeyClass] || ta.journeyClass || 'Sleeper';
-      const berthName = ta.berthType ? (BERTH_MAP[ta.berthType] || ta.berthType) : 'Standard';
+      const posInfo = getTrainSeatPositionDetails(ta.seatNumber, ta.journeyClass || 'SL', ta.coach, ta.berthType);
+      const berthName = posInfo.berthName || (ta.berthType ? (BERTH_MAP[ta.berthType] || ta.berthType) : 'Standard');
 
       let statusBadgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30';
       let statusText = 'Confirmed (CNF)';
@@ -37268,35 +37548,57 @@ Thank you!`;
       const pnrRec = pnrRecords.find(r => r.pnrNumber === ta.pnrNumber);
       const hasTicketPdf = Boolean(pnrRec && pnrRec.ticketPdfUrl);
       const seatWasUpdated = Boolean(ta && (ta.seatChanged || ta.chartUpdatedSeat));
-      const prevSeatText = (ta.previousCoach || ta.previousSeatNumber)
-        ? `${ta.previousCoach ? 'Coach ' + ta.previousCoach : 'WL'}${ta.previousSeatNumber ? ' / Seat ' + ta.previousSeatNumber : ''}${ta.previousTicketStatus ? ' (' + ta.previousTicketStatus + ')' : ''}`
-        : (ta.previousTicketStatus ? `${ta.previousTicketStatus}` : 'Waitlist / RAC');
-      const newSeatText = `${ta.coach ? 'Coach ' + ta.coach : '-'}${ta.seatNumber ? ' / Seat ' + ta.seatNumber : ''}${ta.ticketStatus ? ' (' + ta.ticketStatus + ')' : ''}`;
-      const seatChangeBannerHtml = seatWasUpdated ? `
-        <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-500/25 via-teal-500/20 to-amber-500/20 border-2 border-emerald-400/60 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 shadow-md">
-              <i data-lucide="sparkles" class="w-5 h-5"></i>
+      const isChartAllottedSeat = Boolean((ta.chartPrepared || seatWasUpdated) && ta.coach && ta.seatNumber);
+      const prevSubtleLabel = (ta.previousCoach || ta.previousSeatNumber || ta.previousTicketStatus)
+        ? `${ta.previousCoach ? 'Coach ' + ta.previousCoach : ''}${ta.previousSeatNumber ? (ta.previousCoach ? ' / ' : '') + 'Seat ' + ta.previousSeatNumber : ''}${ta.previousTicketStatus ? ((ta.previousCoach || ta.previousSeatNumber) ? ' (' + ta.previousTicketStatus + ')' : ta.previousTicketStatus) : ''}`
+        : (ta.bookingStatus && ta.bookingStatus !== ta.currentStatus ? ta.bookingStatus : '');
+      const miniBayMapHtml = renderMiniSeatPositionBayHtml(ta, isReturn);
+
+      const newSeatFocusHeroHtml = isChartAllottedSeat ? `
+        <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-950/95 via-slate-900 to-teal-950/90 border-2 border-emerald-400/80 shadow-xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400 text-slate-950 font-black text-[11px] uppercase tracking-wider shadow">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>${seatWasUpdated ? 'Chart Prepared — Your New Seat &amp; Position' : 'Chart Prepared — Allotted Seat &amp; Position'}</span>
             </div>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-black uppercase tracking-wider text-emerald-300">🎉 ${ta.chartPrepared ? 'CHART PREPARED — NEW SEAT ALLOTTED' : 'SEAT UPDATED ON PNR'}</span>
-                ${ta.seatUpdatedAtStr ? `<span class="text-[10px] font-mono text-emerald-200/80 bg-black/30 px-2 py-0.5 rounded-full">Updated ${escapeHtml(ta.seatUpdatedAtStr)}</span>` : ''}
-              </div>
-              <p class="text-xs text-white font-bold mt-1 leading-snug">
-                <span class="text-rose-200/90 line-through">${escapeHtml(prevSeatText)}</span>
-                <span class="mx-1.5 text-amber-300 font-black">➔</span>
-                <span class="text-emerald-200 font-black underline decoration-emerald-400/60">New: ${escapeHtml(newSeatText)}</span>
-              </p>
+            <div class="flex items-center gap-2 flex-wrap">
+              ${prevSubtleLabel ? `<span class="text-[10px] font-mono text-slate-300/80 bg-black/35 border border-white/10 px-2.5 py-0.5 rounded-full">Previously: ${escapeHtml(prevSubtleLabel)}</span>` : ''}
+              ${ta.seatUpdatedAtStr ? `<span class="text-[10px] font-mono text-emerald-200/80 bg-black/35 px-2 py-0.5 rounded-full">${escapeHtml(ta.seatUpdatedAtStr)}</span>` : ''}
             </div>
           </div>
-          <button
-            type="button"
-            onclick="openUserTrainSeatingModal('${ta.pnrNumber}', '${ta.coach || ''}', '${ta.seatNumber || ''}', '${isReturn ? 'return' : 'onward'}')"
-            class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-[11px] shadow-md transition shrink-0 flex items-center justify-center gap-1.5"
-          >
-            <i data-lucide="armchair" class="w-3.5 h-3.5"></i> View New Seat
-          </button>
+
+          
+          <div class="grid grid-cols-2 sm:grid-cols-12 gap-3 items-stretch">
+            <div class="sm:col-span-3 bg-black/45 rounded-2xl p-3.5 border-2 border-emerald-400/70 text-center flex flex-col justify-center relative">
+              <span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[9px] uppercase tracking-wider">NEW</span>
+              <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300">New Coach</p>
+              <p class="font-mono text-3xl sm:text-4xl font-black text-white mt-0.5">${escapeHtml(ta.coach)}</p>
+              <p class="text-[10px] text-slate-300 font-bold mt-0.5">${escapeHtml(classLabel)}</p>
+            </div>
+            <div class="sm:col-span-3 bg-black/45 rounded-2xl p-3.5 border-2 border-amber-400/80 text-center cursor-pointer hover:bg-black/65 transition flex flex-col justify-center relative"
+                 onclick="openUserTrainSeatingModal('${ta.pnrNumber}', '${ta.coach || ''}', '${ta.seatNumber || ''}', '${isReturn ? 'return' : 'onward'}', 'map')"
+                 title="Click to inspect full coach seat map">
+              <span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[9px] uppercase tracking-wider">NEW SEAT</span>
+              <p class="text-[10px] font-black uppercase tracking-wider text-amber-300">Seat Number</p>
+              <p class="font-mono text-3xl sm:text-4xl font-black text-amber-400 mt-0.5">${escapeHtml(ta.seatNumber)}</p>
+              <p class="text-[10px] text-emerald-300 font-black mt-0.5">${escapeHtml(ta.ticketStatus || 'CNF')} Confirmed</p>
+            </div>
+            <div class="col-span-2 sm:col-span-6 bg-black/45 rounded-2xl p-3.5 border border-emerald-400/40 flex flex-col justify-center space-y-1.5">
+              <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Exact Seat Position
+              </p>
+              <p class="font-display font-black text-base sm:text-lg text-white leading-tight">
+                ${escapeHtml(berthName)} ${posInfo.berthCode ? `(${escapeHtml(posInfo.berthCode)})` : ''}
+              </p>
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                ${posInfo.bayNumber ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 border border-amber-400/30 text-[10px] font-extrabold">Bay ${posInfo.bayNumber}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-200 border border-blue-400/30 text-[10px] font-extrabold">${escapeHtml(posInfo.zoneLabel)}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-[10px] font-extrabold">${escapeHtml(posInfo.windowAccess)}</span>
+              </div>
+            </div>
+          </div>
+
+          ${miniBayMapHtml}
         </div>
       ` : '';
 
@@ -37338,7 +37640,7 @@ Thank you!`;
             </div>
           </div>
 
-          ${seatChangeBannerHtml}
+          ${newSeatFocusHeroHtml}
 
           
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
@@ -37366,29 +37668,30 @@ Thank you!`;
             </div>
           </div>
 
+          ${!isChartAllottedSeat ? `
           
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-black/40 rounded-2xl p-3.5 border ${seatWasUpdated ? 'border-emerald-400/70 ring-1 ring-emerald-400/40' : 'border-white/15'} text-center relative">
-              ${seatWasUpdated ? '<span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[9px] uppercase tracking-wider shadow">NEW</span>' : ''}
+            <div class="bg-black/40 rounded-2xl p-3.5 border border-white/15 text-center">
               <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Coach</p>
               <p class="font-mono text-2xl font-black text-white mt-1">${ta.coach || '-'}</p>
             </div>
-            <div class="bg-black/40 rounded-2xl p-3.5 border ${seatWasUpdated ? 'border-emerald-400/70 ring-1 ring-emerald-400/40' : 'border-white/15'} text-center cursor-pointer hover:border-amber-400/60 hover:bg-black/60 transition group relative"
+            <div class="bg-black/40 rounded-2xl p-3.5 border border-white/15 text-center cursor-pointer hover:border-amber-400/60 hover:bg-black/60 transition group"
                  onclick="openUserTrainSeatingModal('${ta.pnrNumber}', '${ta.coach || ''}', '${ta.seatNumber || ''}', '${isReturn ? 'return' : 'onward'}')"
                  title="Click to view Visual Seating Arrangement">
-              ${seatWasUpdated ? '<span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[9px] uppercase tracking-wider shadow">NEW SEAT</span>' : ''}
               <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Seat / Berth</p>
               <p class="font-mono text-2xl font-black text-amber-400 mt-1">${ta.seatNumber || '-'}</p>
             </div>
             <div class="bg-black/40 rounded-2xl p-3.5 border border-white/10 text-center">
-              <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Berth Type</p>
-              <p class="font-display text-sm font-extrabold text-white mt-2 truncate">${berthName}</p>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Seat Position</p>
+              <p class="font-display text-sm font-extrabold text-white mt-2 truncate">${escapeHtml(posInfo.shortPosition)}</p>
             </div>
             <div class="bg-black/40 rounded-2xl p-3.5 border border-white/10 text-center">
               <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Class</p>
               <p class="font-display text-sm font-extrabold text-white mt-2 truncate">${classLabel}</p>
             </div>
           </div>
+          ${miniBayMapHtml}
+          ` : ''}
 
           
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs bg-black/40 p-3.5 rounded-2xl border border-white/10">
@@ -37397,12 +37700,12 @@ Thank you!`;
               <p class="font-extrabold text-white text-xs mt-0.5 truncate">${ta.assignedUserName || (typeof loggedInParticipant !== 'undefined' && loggedInParticipant?.studentName) || 'Student'} • ${ta.gender || (typeof loggedInParticipant !== 'undefined' && loggedInParticipant?.gender) || 'GEN'}</p>
             </div>
             <div>
-              <p class="text-[10px] uppercase font-bold text-slate-400">Booking Status</p>
-              <p class="font-mono font-bold text-slate-200 text-xs mt-0.5 truncate">${escapeHtml(ta.bookingStatus || ta.ticketStatus || 'CNF')}</p>
+              <p class="text-[10px] uppercase font-bold text-slate-400">Current Seat Status</p>
+              <p class="font-mono font-black ${ta.ticketStatus === 'CNF' ? 'text-emerald-300' : 'text-amber-300'} text-xs mt-0.5 truncate">${escapeHtml(ta.currentStatus || ta.ticketStatus || 'CNF')}</p>
             </div>
             <div>
-              <p class="text-[10px] uppercase font-bold text-emerald-400">Current Status</p>
-              <p class="font-mono font-black ${ta.ticketStatus === 'CNF' ? 'text-emerald-300' : 'text-amber-300'} text-xs mt-0.5 truncate">${escapeHtml(ta.currentStatus || ta.ticketStatus || 'CNF')}</p>
+              <p class="text-[10px] uppercase font-bold text-slate-400">${isChartAllottedSeat ? 'Bay &amp; Deck' : 'Booking Status'}</p>
+              <p class="font-mono font-bold text-slate-200 text-xs mt-0.5 truncate">${isChartAllottedSeat ? escapeHtml(`${posInfo.bayNumber ? 'Bay ' + posInfo.bayNumber + ' • ' : ''}${posInfo.deckLabel}`) : escapeHtml(ta.bookingStatus || ta.ticketStatus || 'CNF')}</p>
             </div>
             <div>
               <p class="text-[10px] uppercase font-bold text-slate-400">Chart / Distance</p>
@@ -37443,7 +37746,7 @@ Thank you!`;
               </div>
               ${seatWasUpdated ? `
                 <p class="text-[11px] text-emerald-200/90 mt-1.5 font-semibold">
-                  ✓ Chart updated: your pass &amp; coach map automatically show your new allotted seat (${escapeHtml(newSeatText)}).
+                  ✓ Chart updated: showing your new allotted seat (${escapeHtml(`${ta.coach ? 'Coach ' + ta.coach : '-'}${ta.seatNumber ? ' / Seat ' + ta.seatNumber : ''}${posInfo ? ' • ' + posInfo.shortPosition : ''}`)}) &amp; position.
                 </p>
               ` : ((!ta.chartPrepared && (ta.ticketStatus === 'RAC' || ta.ticketStatus === 'WL')) ? `
                 <p class="text-[11px] text-amber-200/80 mt-1.5 italic">
@@ -37748,8 +38051,12 @@ Thank you!`;
         const seatChangedTag = (liveAllocForUser && (liveAllocForUser.seatChanged || liveAllocForUser.chartUpdatedSeat))
           ? ' (🎉 New Post-Chart Seat)'
           : '';
+        const modalSeatPos = (userSeatNumber && typeof getTrainSeatPositionDetails === 'function')
+          ? getTrainSeatPositionDetails(userSeatNumber, (liveAllocForUser && liveAllocForUser.journeyClass) || travelClass || 'SL', userCoach, liveAllocForUser ? liveAllocForUser.berthType : '')
+          : null;
+        const posSuffix = modalSeatPos ? ` • ${modalSeatPos.shortPosition}` : '';
         const yourDesc = (userCoach && userSeatNumber)
-          ? `Your Seat: Coach ${userCoach}, Berth ${userSeatNumber}${seatChangedTag}`
+          ? `Your Seat: Coach ${userCoach}, Berth ${userSeatNumber}${posSuffix}${seatChangedTag}`
           : 'Seat Pending Allocation';
         modalSubtitle.textContent = `Coach ${currentCoach} • ${yourDesc}`;
       }
@@ -38875,6 +39182,12 @@ Thank you!`;
         if (berthDesc) berthDesc.textContent = `${BERTH_MAP[data.berthType] || data.berthType || 'Berth'} (${data.berthType || ''})`;
 
         const isUser = activeTrainSeatingState && activeTrainSeatingState.userSeatNumber === data.seatNumber;
+        const seatPosInfo = (typeof getTrainSeatPositionDetails === 'function')
+          ? getTrainSeatPositionDetails(data.seatNumber, data.journeyClass || 'SL', data.coach || activeTrainSeatingState?.selectedCoach || '', data.berthType)
+          : null;
+        const seatPosHtml = seatPosInfo
+          ? escapeHtml(seatPosInfo.detailedPosition)
+          : `${(data.berthType === 'SL' || data.berthType === 'LB') ? '🪟 Direct Window Side' : 'Aisle Side Berth'} • ${BERTH_MAP[data.berthType] || data.berthType}`;
 
         if (content) {
           if (data.studentName) {
@@ -38902,10 +39215,8 @@ Thank you!`;
               ` : ''}
 
               <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-900 space-y-1">
-                <p class="text-[10px] font-extrabold uppercase text-indigo-600">Berth Physical Position</p>
-                <p class="font-bold text-xs">
-                  ${(data.berthType === 'SL' || data.berthType === 'LB') ? '🪟 Direct Window Side' : 'Aisle Side Berth'} • ${BERTH_MAP[data.berthType] || data.berthType}
-                </p>
+                <p class="text-[10px] font-extrabold uppercase text-indigo-600">Seat Physical Position</p>
+                <p class="font-bold text-xs">${seatPosHtml}</p>
               </div>
             `;
           } else {
@@ -38915,10 +39226,8 @@ Thank you!`;
                 <p class="text-[11px] text-slate-400">No student from this trip roster is assigned to this berth.</p>
               </div>
               <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-900 space-y-1">
-                <p class="text-[10px] font-extrabold uppercase text-indigo-600">Berth Physical Position</p>
-                <p class="font-bold text-xs">
-                  ${(data.berthType === 'SL' || data.berthType === 'LB') ? '🪟 Direct Window Side' : 'Aisle Side Berth'} • ${BERTH_MAP[data.berthType] || data.berthType}
-                </p>
+                <p class="text-[10px] font-extrabold uppercase text-indigo-600">Seat Physical Position</p>
+                <p class="font-bold text-xs">${seatPosHtml}</p>
               </div>
             `;
           }
@@ -52832,7 +53141,9 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       formatStationWithCode,
       computeSeatChangeMeta,
       resolveLiveTrainAllocation,
-      refreshParticipantLiveTrainViews
+      refreshParticipantLiveTrainViews,
+      getTrainSeatPositionDetails,
+      renderMiniSeatPositionBayHtml
     });
 
     // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
