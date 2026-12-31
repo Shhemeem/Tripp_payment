@@ -16851,7 +16851,11 @@
         const fresh = payments.find(p => p.id === loggedInParticipant.id);
         if (fresh) {
           loggedInParticipant = fresh;
-          updateParticipantDashboardUI();
+          if (typeof refreshParticipantLiveTrainViews === 'function') {
+            refreshParticipantLiveTrainViews(true);
+          } else {
+            updateParticipantDashboardUI();
+          }
         } else {
           // If not in this trip's roster, keep participant null
           loggedInParticipant = null;
@@ -17026,6 +17030,10 @@
           const freshParticipant = payments.find(p => p.id === loggedInParticipant.id);
           if (freshParticipant) {
             loggedInParticipant = freshParticipant;
+          }
+          if (typeof refreshParticipantLiveTrainViews === 'function') {
+            refreshParticipantLiveTrainViews(true);
+          } else {
             updateParticipantDashboardUI();
           }
         }
@@ -18013,11 +18021,16 @@
       }
 
       // Railway Train Allocation Strip (Onward Journey)
+      const bpModalEl = document.getElementById('boardingPassModal');
+      if (bpModalEl) bpModalEl.dataset.participantId = student.id || '';
       const isStaff = isStaffOrManagerSession();
       const bpTrainSec = document.getElementById('bpRailwaySection');
       if (bpTrainSec) {
-        if (student.trainAllocation && student.trainAllocation.pnrNumber) {
-          const ta = student.trainAllocation;
+        const ta = (typeof resolveLiveTrainAllocation === 'function')
+          ? resolveLiveTrainAllocation(student, false)
+          : student.trainAllocation;
+        if (ta && ta.pnrNumber) {
+          const onwardSeatUpdated = Boolean(ta.seatChanged || ta.chartUpdatedSeat);
           bpTrainSec.style.display = 'block';
           const bpTrainTitle = document.getElementById('bpTrainTitle');
           if (bpTrainTitle) bpTrainTitle.textContent = `${ta.trainNumber || ''} ${ta.trainName || 'Express Train'}`;
@@ -18035,7 +18048,7 @@
           if (bpBerth) bpBerth.textContent = ta.berthType ? (BERTH_MAP[ta.berthType] || ta.berthType) : 'Standard';
           const bpTrainStatus = document.getElementById('bpTrainStatus');
           if (bpTrainStatus) {
-            bpTrainStatus.textContent = ta.ticketStatus || 'CNF';
+            bpTrainStatus.textContent = onwardSeatUpdated ? `NEW SEAT: ${ta.ticketStatus || 'CNF'}` : (ta.ticketStatus || 'CNF');
             bpTrainStatus.style.color = ta.ticketStatus === 'CNF' ? '#059669' : (ta.ticketStatus === 'RAC' ? '#d97706' : '#e11d48');
           }
           const bpTrainRoute = document.getElementById('bpTrainRoute');
@@ -18047,7 +18060,10 @@
               ta.gender ? `${ta.gender}` : '',
               ta.quota ? `Quota: ${ta.quota}` : ''
             ].filter(Boolean).join(' • ');
-            bpTrainRoute.textContent = `${ta.fromStation || 'Origin'} (${ta.departureTime || '--:--'} • ${depDateFormatted}) ➔ ${ta.toStation || 'Destination'} (${ta.arrivalTime || '--:--'} • ${arrDateFormatted})${extraDetails ? ` | ${extraDetails}` : ''}`;
+            const chartChangeNote = onwardSeatUpdated
+              ? ` | 🎉 Chart Updated (Was ${ta.previousCoach || ta.previousTicketStatus || 'WL'}${ta.previousSeatNumber ? '/' + ta.previousSeatNumber : ''} ➔ New ${ta.coach || '-'}/${ta.seatNumber || '-'})`
+              : '';
+            bpTrainRoute.textContent = `${ta.fromStation || 'Origin'} (${ta.departureTime || '--:--'} • ${depDateFormatted}) ➔ ${ta.toStation || 'Destination'} (${ta.arrivalTime || '--:--'} • ${arrDateFormatted})${extraDetails ? ` | ${extraDetails}` : ''}${chartChangeNote}`;
           }
         } else {
           // Explicitly show ONWARD TICKETS NOT CONFIRMED on Boarding Pass
@@ -18077,8 +18093,11 @@
       // Return Railway Train Allocation Strip
       const bpReturnTrainSec = document.getElementById('bpReturnRailwaySection');
       if (bpReturnTrainSec) {
-        if (student.returnTrainAllocation && student.returnTrainAllocation.pnrNumber) {
-          const rta = student.returnTrainAllocation;
+        const rta = (typeof resolveLiveTrainAllocation === 'function')
+          ? resolveLiveTrainAllocation(student, true)
+          : student.returnTrainAllocation;
+        if (rta && rta.pnrNumber) {
+          const returnSeatUpdated = Boolean(rta.seatChanged || rta.chartUpdatedSeat);
           bpReturnTrainSec.style.display = 'block';
           const bpReturnTrainTitle = document.getElementById('bpReturnTrainTitle');
           if (bpReturnTrainTitle) bpReturnTrainTitle.textContent = `${rta.trainNumber || ''} ${rta.trainName || 'Express Train'}`;
@@ -18096,7 +18115,7 @@
           if (bpReturnBerth) bpReturnBerth.textContent = rta.berthType ? (BERTH_MAP[rta.berthType] || rta.berthType) : 'Standard';
           const bpReturnTrainStatus = document.getElementById('bpReturnTrainStatus');
           if (bpReturnTrainStatus) {
-            bpReturnTrainStatus.textContent = rta.ticketStatus || 'CNF';
+            bpReturnTrainStatus.textContent = returnSeatUpdated ? `NEW SEAT: ${rta.ticketStatus || 'CNF'}` : (rta.ticketStatus || 'CNF');
             bpReturnTrainStatus.style.color = rta.ticketStatus === 'CNF' ? '#059669' : (rta.ticketStatus === 'RAC' ? '#d97706' : '#e11d48');
           }
           const bpReturnTrainRoute = document.getElementById('bpReturnTrainRoute');
@@ -18108,7 +18127,10 @@
               rta.gender ? `${rta.gender}` : '',
               rta.quota ? `Quota: ${rta.quota}` : ''
             ].filter(Boolean).join(' • ');
-            bpReturnTrainRoute.textContent = `${rta.fromStation || 'Origin'} (${rta.departureTime || '--:--'} • ${retDepDateFormatted}) ➔ ${rta.toStation || 'Destination'} (${rta.arrivalTime || '--:--'} • ${retArrDateFormatted})${returnExtraDetails ? ` | ${returnExtraDetails}` : ''}`;
+            const retChartChangeNote = returnSeatUpdated
+              ? ` | 🎉 Chart Updated (Was ${rta.previousCoach || rta.previousTicketStatus || 'WL'}${rta.previousSeatNumber ? '/' + rta.previousSeatNumber : ''} ➔ New ${rta.coach || '-'}/${rta.seatNumber || '-'})`
+              : '';
+            bpReturnTrainRoute.textContent = `${rta.fromStation || 'Origin'} (${rta.departureTime || '--:--'} • ${retDepDateFormatted}) ➔ ${rta.toStation || 'Destination'} (${rta.arrivalTime || '--:--'} • ${retArrDateFormatted})${returnExtraDetails ? ` | ${returnExtraDetails}` : ''}${retChartChangeNote}`;
           }
         } else {
           // Explicitly show RETURN TICKETS NOT CONFIRMED on Boarding Pass
@@ -33052,6 +33074,137 @@ Thank you!`;
       return /^\d{10}$/.test(cleaned);
     }
 
+    function computeSeatChangeMeta(prevData, nextData, isChartNowPrepared = false, nowMs = Date.now()) {
+      const cleanVal = (v) => String(v == null ? '' : v).trim().toUpperCase();
+      const prevCoach = cleanVal(prevData?.coach);
+      const prevSeat = cleanVal(prevData?.seatNumber);
+      const prevStatus = cleanVal(prevData?.ticketStatus || prevData?.currentStatus);
+      const prevChart = Boolean(prevData?.chartPrepared);
+
+      const nextCoach = cleanVal(nextData?.coach);
+      const nextSeat = cleanVal(nextData?.seatNumber);
+      const nextStatus = cleanVal(nextData?.ticketStatus || nextData?.currentStatus);
+
+      const hasPrevSeat = Boolean(prevCoach || prevSeat || prevStatus);
+      const didSeatChange = hasPrevSeat && (
+        prevCoach !== nextCoach ||
+        prevSeat !== nextSeat ||
+        (prevStatus && nextStatus && prevStatus !== nextStatus)
+      );
+      const didChartPrepareUpgrade = Boolean(isChartNowPrepared) && !prevChart && Boolean(nextCoach || nextSeat);
+
+      if (didSeatChange || didChartPrepareUpgrade) {
+        return {
+          previousCoach: prevData?.coach || '',
+          previousSeatNumber: prevData?.seatNumber || '',
+          previousTicketStatus: prevData?.ticketStatus || prevData?.currentStatus || '',
+          seatChanged: didSeatChange,
+          chartUpdatedSeat: Boolean(isChartNowPrepared),
+          seatUpdatedAt: nowMs,
+          seatUpdatedAtStr: new Date(nowMs).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+        };
+      }
+
+      // Preserve existing seat-change banner metadata if chart was already prepared and no new change occurred
+      if (prevData && (prevData.seatChanged || prevData.chartUpdatedSeat)) {
+        return {
+          previousCoach: prevData.previousCoach || '',
+          previousSeatNumber: prevData.previousSeatNumber || '',
+          previousTicketStatus: prevData.previousTicketStatus || '',
+          seatChanged: Boolean(prevData.seatChanged),
+          chartUpdatedSeat: Boolean(prevData.chartUpdatedSeat || isChartNowPrepared),
+          seatUpdatedAt: prevData.seatUpdatedAt || nowMs,
+          seatUpdatedAtStr: prevData.seatUpdatedAtStr || ''
+        };
+      }
+
+      return {
+        previousCoach: '',
+        previousSeatNumber: '',
+        previousTicketStatus: '',
+        seatChanged: false,
+        chartUpdatedSeat: false,
+        seatUpdatedAt: null,
+        seatUpdatedAtStr: ''
+      };
+    }
+
+    function resolveLiveTrainAllocation(participant, isReturn = false) {
+      if (!participant) return null;
+      const baseAlloc = isReturn ? participant.returnTrainAllocation : participant.trainAllocation;
+      const targetJourney = isReturn ? 'return' : 'onward';
+      const participantId = participant.id;
+
+      // Look up live PNR record slot for this participant & journey so chart updates immediately reflect in user view
+      let livePnr = null;
+      let liveSlot = null;
+      if (Array.isArray(pnrRecords) && participantId) {
+        for (const rec of pnrRecords) {
+          if ((rec.journeyType || 'onward') !== targetJourney) continue;
+          const slot = (rec.passengerMappings || []).find(m => m.assignedUserId === participantId);
+          if (slot) {
+            livePnr = rec;
+            liveSlot = slot;
+            break;
+          }
+        }
+      }
+
+      if (!baseAlloc && (!livePnr || !liveSlot)) return null;
+
+      const merged = {
+        ...(baseAlloc || {}),
+        ...(livePnr ? {
+          pnrNumber: livePnr.pnrNumber || baseAlloc?.pnrNumber || '',
+          trainNumber: livePnr.trainNumber || baseAlloc?.trainNumber || '',
+          trainName: livePnr.trainName || baseAlloc?.trainName || '',
+          fromStation: livePnr.fromStation || baseAlloc?.fromStation || '',
+          toStation: livePnr.toStation || baseAlloc?.toStation || '',
+          dateOfJourney: livePnr.dateOfJourney || baseAlloc?.dateOfJourney || '',
+          arrivalDate: livePnr.arrivalDate || baseAlloc?.arrivalDate || '',
+          departureTime: livePnr.departureTime || baseAlloc?.departureTime || '',
+          arrivalTime: livePnr.arrivalTime || baseAlloc?.arrivalTime || '',
+          journeyClass: livePnr.journeyClass || baseAlloc?.journeyClass || 'SL',
+          journeyType: livePnr.journeyType || targetJourney,
+          chartPrepared: livePnr.chartPrepared !== undefined ? Boolean(livePnr.chartPrepared) : Boolean(baseAlloc?.chartPrepared)
+        } : {}),
+        ...(liveSlot ? {
+          passengerSlot: liveSlot.passengerIndex || baseAlloc?.passengerSlot || '',
+          bookingStatus: liveSlot.bookingStatus || baseAlloc?.bookingStatus || '',
+          currentStatus: liveSlot.currentStatus || baseAlloc?.currentStatus || '',
+          ticketStatus: liveSlot.ticketStatus || baseAlloc?.ticketStatus || 'CNF',
+          coach: liveSlot.coach !== undefined ? liveSlot.coach : (baseAlloc?.coach || ''),
+          seatNumber: liveSlot.seatNumber !== undefined ? liveSlot.seatNumber : (baseAlloc?.seatNumber || ''),
+          berthType: liveSlot.berthType || baseAlloc?.berthType || '',
+          berthName: liveSlot.berthName || (liveSlot.berthType ? (BERTH_MAP[liveSlot.berthType] || liveSlot.berthType) : '') || baseAlloc?.berthName || '',
+          previousCoach: liveSlot.previousCoach || baseAlloc?.previousCoach || '',
+          previousSeatNumber: liveSlot.previousSeatNumber || baseAlloc?.previousSeatNumber || '',
+          previousTicketStatus: liveSlot.previousTicketStatus || baseAlloc?.previousTicketStatus || '',
+          seatChanged: Boolean(liveSlot.seatChanged || baseAlloc?.seatChanged),
+          chartUpdatedSeat: Boolean(liveSlot.chartUpdatedSeat || baseAlloc?.chartUpdatedSeat),
+          seatUpdatedAt: liveSlot.seatUpdatedAt || baseAlloc?.seatUpdatedAt || null,
+          seatUpdatedAtStr: liveSlot.seatUpdatedAtStr || baseAlloc?.seatUpdatedAtStr || ''
+        } : {})
+      };
+
+      // Also detect live divergence if baseAlloc still had an older coach/seat/status before trip_payments snapshot caught up
+      if (baseAlloc && liveSlot) {
+        const bCoach = String(baseAlloc.coach || '').trim().toUpperCase();
+        const bSeat = String(baseAlloc.seatNumber || '').trim().toUpperCase();
+        const lCoach = String(liveSlot.coach || '').trim().toUpperCase();
+        const lSeat = String(liveSlot.seatNumber || '').trim().toUpperCase();
+        if ((bCoach || bSeat) && (bCoach !== lCoach || bSeat !== lSeat)) {
+          merged.previousCoach = merged.previousCoach || baseAlloc.coach || '';
+          merged.previousSeatNumber = merged.previousSeatNumber || baseAlloc.seatNumber || '';
+          merged.previousTicketStatus = merged.previousTicketStatus || baseAlloc.ticketStatus || '';
+          merged.seatChanged = true;
+          if (merged.chartPrepared) merged.chartUpdatedSeat = true;
+        }
+      }
+
+      return merged;
+    }
+
     function parsePassengerStatus(rawBooking = '', rawCurrent = '', fallbackCoach = '', fallbackBerth = '', fallbackBerthType = '') {
       const cleanToken = (v) => {
         const s = String(v == null ? '' : v).trim();
@@ -34496,11 +34649,28 @@ Thank you!`;
         const batch = writeBatch(db);
         const now = Date.now();
 
-        // 1. Prepare master PNR record
+        // 1. Prepare master PNR record & detect any seat/chart changes vs prior state
+        const existingRecord = pnrRecords.find(r => r.pnrNumber === pnr.pnrNumber);
+        const journeyType = document.getElementById('pnrJourneyTypeSelect')?.value || pnr.journeyType || 'onward';
+        const targetAllocationField = journeyType === 'return' ? 'returnTrainAllocation' : 'trainAllocation';
+
         const mappingsArray = pnr.passengers.map((p, idx) => {
           const assignedId = activePassengerMappings[idx] || '';
           const assignedStudent = payments.find(st => st.id === assignedId);
           const parsed = parsePassengerStatus(p.bookingStatus, p.currentStatus, p.coach, p.seatNumber, p.berthType);
+          const oldSlot = existingRecord && Array.isArray(existingRecord.passengerMappings)
+            ? (existingRecord.passengerMappings.find(om => om.assignedUserId === assignedId || Number(om.passengerIndex) === Number(p.passengerIndex)) || null)
+            : null;
+          const prevStudentAlloc = assignedStudent ? assignedStudent[targetAllocationField] : null;
+          const prevSnapshot = oldSlot
+            ? { ...oldSlot, chartPrepared: Boolean(existingRecord?.chartPrepared) }
+            : (prevStudentAlloc || null);
+          const changeMeta = computeSeatChangeMeta(prevSnapshot, {
+            coach: parsed.coach,
+            seatNumber: parsed.seatNumber,
+            ticketStatus: parsed.status,
+            currentStatus: parsed.currentStatus
+          }, Boolean(pnr.chartPrepared), now);
 
           return {
             passengerIndex: p.passengerIndex,
@@ -34517,11 +34687,11 @@ Thank you!`;
             age: p.age || (assignedStudent && assignedStudent.age) || '',
             gender: p.gender || (assignedStudent && assignedStudent.gender) || '',
             quota: p.quota || pnr.quota || 'GN',
-            fare: p.fare || (pnr.ticketFare ? Math.round(pnr.ticketFare / (pnr.passengers.length || 1)) : '')
+            fare: p.fare || (pnr.ticketFare ? Math.round(pnr.ticketFare / (pnr.passengers.length || 1)) : ''),
+            ...changeMeta
           };
         });
 
-        const journeyType = document.getElementById('pnrJourneyTypeSelect')?.value || pnr.journeyType || 'onward';
         const rawDoj = document.getElementById('pnrEditDojInput')?.value || pnr.dateOfJourney || tripConfig.tripDate || '2026-11-15';
         const rawDepTime = document.getElementById('pnrEditDepTimeInput')?.value || pnr.departureTime || '04:25 PM';
         const rawArrTime = document.getElementById('pnrEditArrTimeInput')?.value || pnr.arrivalTime || '09:55 AM';
@@ -34563,19 +34733,17 @@ Thank you!`;
           distance: pnr.distance || '',
           journeyType: journeyType,
           lastSyncedAt: now,
-          createdAt: now,
+          createdAt: existingRecord?.createdAt || now,
           tripId: currentTripId,
           passengerMappings: mappingsArray
         }, { merge: true });
 
         // 2. Clear previous allocations for any students who were unassigned
-        const existingRecord = pnrRecords.find(r => r.pnrNumber === pnr.pnrNumber);
         const previouslyAssignedIds = (existingRecord && Array.isArray(existingRecord.passengerMappings))
           ? existingRecord.passengerMappings.map(m => m.assignedUserId).filter(Boolean)
           : [];
         const currentAssignedIds = mappingsArray.map(m => m.assignedUserId).filter(Boolean);
         const unassignedIds = previouslyAssignedIds.filter(id => !currentAssignedIds.includes(id));
-        const targetAllocationField = journeyType === 'return' ? 'returnTrainAllocation' : 'trainAllocation';
         const validPaymentIds = await getExistingTripPaymentIds([...unassignedIds, ...currentAssignedIds]);
 
         unassignedIds.forEach(uId => {
@@ -34618,6 +34786,13 @@ Thank you!`;
                 fare: m.fare || '',
                 distance: pnr.distance || '',
                 chartPrepared: pnr.chartPrepared,
+                previousCoach: m.previousCoach || '',
+                previousSeatNumber: m.previousSeatNumber || '',
+                previousTicketStatus: m.previousTicketStatus || '',
+                seatChanged: Boolean(m.seatChanged),
+                chartUpdatedSeat: Boolean(m.chartUpdatedSeat),
+                seatUpdatedAt: m.seatUpdatedAt || now,
+                seatUpdatedAtStr: m.seatUpdatedAtStr || '',
                 updatedAt: now
               }
             });
@@ -35117,11 +35292,28 @@ Thank you!`;
         const batch = writeBatch(db);
         const now = Date.now();
 
-        // 1. Prepare Passenger Mappings Array
+        // 1. Prepare Passenger Mappings Array (preserving & detecting seat changes)
+        const existingManualRecord = pnrRecords.find(r => r.pnrNumber === pnrNumber);
+        const targetManualAllocField = journeyType === 'return' ? 'returnTrainAllocation' : 'trainAllocation';
         const mappingsArray = manualPassengerSlots.map((slot, idx) => {
           const assignedId = slot.assignedUserId || '';
           const assignedStudent = payments.find(st => st.id === assignedId);
           const parsed = parsePassengerStatus(slot.bookingStatus, slot.currentStatus, slot.coach, slot.seatNumber, slot.berthType);
+          const resolvedCoach = (slot.coach || parsed.coach || 'S4').toUpperCase();
+          const resolvedSeat = slot.seatNumber || parsed.seatNumber || '';
+          const resolvedStatus = parsed.status || 'CNF';
+          const oldSlot = existingManualRecord && Array.isArray(existingManualRecord.passengerMappings)
+            ? (existingManualRecord.passengerMappings.find(om => om.assignedUserId === assignedId || Number(om.passengerIndex) === (idx + 1)) || null)
+            : null;
+          const prevSnap = oldSlot
+            ? { ...oldSlot, chartPrepared: Boolean(existingManualRecord?.chartPrepared) }
+            : (assignedStudent ? assignedStudent[targetManualAllocField] : null);
+          const changeMeta = computeSeatChangeMeta(prevSnap, {
+            coach: resolvedCoach,
+            seatNumber: resolvedSeat,
+            ticketStatus: resolvedStatus,
+            currentStatus: slot.currentStatus || parsed.currentStatus || resolvedStatus
+          }, Boolean(chartPrepared), now);
 
           return {
             passengerIndex: idx + 1,
@@ -35130,15 +35322,16 @@ Thank you!`;
             assignedUserPhone: assignedStudent ? assignedStudent.phone : '',
             bookingStatus: slot.bookingStatus || parsed.bookingStatus || 'CNF',
             currentStatus: slot.currentStatus || parsed.currentStatus || 'CNF',
-            ticketStatus: parsed.status || 'CNF',
-            coach: (slot.coach || parsed.coach || 'S4').toUpperCase(),
-            seatNumber: slot.seatNumber || parsed.seatNumber || '',
+            ticketStatus: resolvedStatus,
+            coach: resolvedCoach,
+            seatNumber: resolvedSeat,
             berthType: slot.berthType || parsed.berthType || 'LB',
             berthName: BERTH_MAP[slot.berthType] || parsed.berthName || 'Berth',
             age: assignedStudent?.age || '',
             gender: assignedStudent?.gender || '',
             quota: 'GN',
-            fare: ''
+            fare: '',
+            ...changeMeta
           };
         });
 
@@ -35158,21 +35351,70 @@ Thank you!`;
           chartPrepared,
           journeyType,
           lastSyncedAt: now,
+          createdAt: existingManualRecord?.createdAt || now,
           tripId: currentTripId,
           passengerMappings: mappingsArray
         };
 
-        const pnrDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pnr_records', pnrNumber);
+        const pnrDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pnr_records', existingManualRecord?.id || pnrNumber);
         batch.set(pnrDocRef, pnrRecordData, { merge: true });
 
-        // 3. Atomically sync to student payments / boarding pass records
-        const validManualIds = await getExistingTripPaymentIds(mappingsArray.map(m => m.assignedUserId));
+        // 3. Clear previously assigned users if removed from this PNR & atomically sync trainAllocation / returnTrainAllocation
+        const prevAssignedManual = (existingManualRecord && Array.isArray(existingManualRecord.passengerMappings))
+          ? existingManualRecord.passengerMappings.map(m => m.assignedUserId).filter(Boolean)
+          : [];
+        const currAssignedManual = mappingsArray.map(m => m.assignedUserId).filter(Boolean);
+        const removedManualIds = prevAssignedManual.filter(id => !currAssignedManual.includes(id));
+        const validManualIds = await getExistingTripPaymentIds([...removedManualIds, ...currAssignedManual]);
+
+        removedManualIds.forEach(uId => {
+          if (!validManualIds.has(uId)) return;
+          batch.update(doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', uId), {
+            [targetManualAllocField]: null,
+            updatedAt: now
+          });
+        });
+
         mappingsArray.forEach(m => {
           if (m.assignedUserId && validManualIds.has(m.assignedUserId)) {
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', m.assignedUserId);
             const prefix = journeyType === 'return' ? 'return' : 'railway';
 
             const updateFields = {
+              [targetManualAllocField]: {
+                pnrNumber,
+                trainNumber,
+                trainName,
+                fromStation,
+                toStation,
+                dateOfJourney,
+                arrivalDate,
+                departureTime,
+                arrivalTime,
+                journeyClass,
+                journeyType,
+                passengerSlot: m.passengerIndex,
+                bookingStatus: m.bookingStatus,
+                currentStatus: m.currentStatus,
+                ticketStatus: m.ticketStatus,
+                coach: m.coach,
+                seatNumber: m.seatNumber,
+                berthType: m.berthType,
+                berthName: m.berthName,
+                age: m.age || '',
+                gender: m.gender || '',
+                quota: m.quota || 'GN',
+                fare: m.fare || '',
+                chartPrepared,
+                previousCoach: m.previousCoach || '',
+                previousSeatNumber: m.previousSeatNumber || '',
+                previousTicketStatus: m.previousTicketStatus || '',
+                seatChanged: Boolean(m.seatChanged),
+                chartUpdatedSeat: Boolean(m.chartUpdatedSeat),
+                seatUpdatedAt: m.seatUpdatedAt || now,
+                seatUpdatedAtStr: m.seatUpdatedAtStr || '',
+                updatedAt: now
+              },
               [`${prefix}PNR`]: pnrNumber,
               [`${prefix}TrainNumber`]: trainNumber,
               [`${prefix}TrainName`]: trainName,
@@ -36741,8 +36983,12 @@ Thank you!`;
           };
         };
 
+        const isChartNowPrepared = Boolean(freshDetails && freshDetails.isLiveApi ? freshDetails.chartPrepared : record.chartPrepared);
+        const nowStr = new Date(now).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
         let rawMappings = [];
         const useLiveApiData = Boolean(freshDetails && freshDetails.isLiveApi && Array.isArray(freshDetails.passengers) && freshDetails.passengers.length > 0);
+        const seatChangedRecipients = [];
 
         if (useLiveApiData) {
           const matchedOldIndices = new Set();
@@ -36753,6 +36999,26 @@ Thank you!`;
             const oldMapping = oldIdx !== -1 ? (existingMappings[oldIdx] || {}) : {};
             const parsed = parsePassengerStatus(fp.bookingStatus, fp.currentStatus, fp.coach, fp.seatNumber, fp.berthType);
             const meta = resolveParticipantMeta(oldMapping.assignedUserId || '', oldMapping);
+            const changeMeta = computeSeatChangeMeta(oldMapping, {
+              coach: parsed.coach,
+              seatNumber: parsed.seatNumber,
+              ticketStatus: parsed.status,
+              bookingStatus: parsed.bookingStatus,
+              currentStatus: parsed.currentStatus
+            }, isChartNowPrepared, now);
+
+            if (changeMeta.seatChanged && changeMeta.seatUpdatedAt === now && oldMapping.assignedUserId) {
+              seatChangedRecipients.push({
+                userId: oldMapping.assignedUserId,
+                name: meta.assignedUserName || 'Participant',
+                prevCoach: changeMeta.previousCoach,
+                prevSeat: changeMeta.previousSeatNumber,
+                prevStatus: changeMeta.previousTicketStatus,
+                newCoach: parsed.coach,
+                newSeat: parsed.seatNumber,
+                newStatus: parsed.status
+              });
+            }
 
             return {
               ...oldMapping,
@@ -36766,7 +37032,14 @@ Thank you!`;
               coach: parsed.coach,
               seatNumber: parsed.seatNumber,
               berthType: parsed.berthType,
-              berthName: fp.berthName || oldMapping.berthName || (parsed.berthType ? (BERTH_MAP[parsed.berthType] || parsed.berthType) : 'Standard')
+              berthName: fp.berthName || oldMapping.berthName || (parsed.berthType ? (BERTH_MAP[parsed.berthType] || parsed.berthType) : 'Standard'),
+              previousCoach: changeMeta.previousCoach,
+              previousSeatNumber: changeMeta.previousSeatNumber,
+              previousTicketStatus: changeMeta.previousTicketStatus,
+              seatChanged: changeMeta.seatChanged,
+              chartUpdatedSeat: changeMeta.chartUpdatedSeat,
+              seatUpdatedAt: changeMeta.seatUpdatedAt,
+              seatUpdatedAtStr: changeMeta.seatUpdatedAtStr || (changeMeta.seatChanged ? nowStr : (oldMapping.seatUpdatedAtStr || ''))
             };
           });
 
@@ -36840,7 +37113,29 @@ Thank you!`;
         updatedMappings.forEach(m => {
           if (m.assignedUserId && existingIds.has(m.assignedUserId)) {
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_payments', m.assignedUserId);
+            const studentDoc = (payments || []).find(p => p.id === m.assignedUserId) || (rawPaymentsList || []).find(p => p.id === m.assignedUserId);
+            const existingStudentAlloc = studentDoc ? (studentDoc[targetField] || {}) : {};
+            const mergedChange = m.seatChanged
+              ? {
+                  previousCoach: m.previousCoach || existingStudentAlloc.previousCoach || '',
+                  previousSeatNumber: m.previousSeatNumber || existingStudentAlloc.previousSeatNumber || '',
+                  previousTicketStatus: m.previousTicketStatus || existingStudentAlloc.previousTicketStatus || '',
+                  seatChanged: true,
+                  chartUpdatedSeat: Boolean(m.chartUpdatedSeat || activeChart),
+                  seatUpdatedAt: m.seatUpdatedAt || existingStudentAlloc.seatUpdatedAt || now,
+                  seatUpdatedAtStr: m.seatUpdatedAtStr || existingStudentAlloc.seatUpdatedAtStr || nowStr
+                }
+              : computeSeatChangeMeta(existingStudentAlloc, {
+                  coach: m.coach,
+                  seatNumber: m.seatNumber,
+                  ticketStatus: m.ticketStatus,
+                  bookingStatus: m.bookingStatus,
+                  currentStatus: m.currentStatus
+                }, Boolean(activeChart), now);
+
             batch.update(studentDocRef, {
+              [`${targetField}.pnrNumber`]: pnrNumber,
+              [`${targetField}.journeyType`]: journeyType,
               [`${targetField}.bookingStatus`]: m.bookingStatus || m.ticketStatus || 'CNF',
               [`${targetField}.currentStatus`]: m.currentStatus || m.ticketStatus || 'CNF',
               [`${targetField}.ticketStatus`]: m.ticketStatus || 'CNF',
@@ -36858,6 +37153,13 @@ Thank you!`;
               [`${targetField}.arrivalTime`]: activeArr || '',
               [`${targetField}.arrivalDate`]: activeArrDate || '',
               [`${targetField}.journeyClass`]: activeClass || '',
+              [`${targetField}.previousCoach`]: mergedChange.previousCoach || '',
+              [`${targetField}.previousSeatNumber`]: mergedChange.previousSeatNumber || '',
+              [`${targetField}.previousTicketStatus`]: mergedChange.previousTicketStatus || '',
+              [`${targetField}.seatChanged`]: Boolean(mergedChange.seatChanged),
+              [`${targetField}.chartUpdatedSeat`]: Boolean(mergedChange.chartUpdatedSeat),
+              [`${targetField}.seatUpdatedAt`]: mergedChange.seatUpdatedAt || 0,
+              [`${targetField}.seatUpdatedAtStr`]: mergedChange.seatUpdatedAtStr || '',
               [`${targetField}.updatedAt`]: now
             });
           }
@@ -36873,10 +37175,26 @@ Thank you!`;
             'info'
           );
         } else {
+          seatChangedRecipients.forEach(item => {
+            if (typeof dispatchNotification === 'function') {
+              const prevDesc = (item.prevCoach || item.prevSeat)
+                ? `${item.prevCoach || 'WL'} / ${item.prevSeat || '-'} (${item.prevStatus || 'WL'})`
+                : (item.prevStatus || 'WL/RAC');
+              dispatchNotification({
+                recipientId: item.userId,
+                recipientName: item.name,
+                type: 'ticket_assigned',
+                title: isChartNowPrepared ? '🎉 Chart Updated — New Seat Allotted!' : '🔄 Train Seat Updated!',
+                message: `Your ${journeyType} seat for ${activeTrainNumber || ''} ${activeTrainName || ''} changed from ${prevDesc} to Coach ${item.newCoach || '-'}, Seat ${item.newSeat || '-'} (${item.newStatus || 'CNF'}).`
+              });
+            }
+          });
           showToast(
-            cleanedOrphans > 0
-              ? `PNR ${pnrNumber} refreshed! Cleaned ${cleanedOrphans} deleted participant link(s).`
-              : `PNR ${pnrNumber} refreshed! Mapped student seat allocations updated.`
+            seatChangedRecipients.length > 0
+              ? `🎉 Chart/PNR ${pnrNumber} refreshed! ${seatChangedRecipients.length} participant(s) updated to new seat(s) — User View synced!`
+              : (cleanedOrphans > 0
+                ? `PNR ${pnrNumber} refreshed! Cleaned ${cleanedOrphans} deleted participant link(s).`
+                : `PNR ${pnrNumber} refreshed! Mapped student seat allocations updated.`)
           );
         }
         logSecurityEvent('PNR_STATUS_REFRESHED', pnrNumber, `Live: ${useLiveApiData ? 'YES' : 'SAVED_PRESERVED'}, Chart: ${activeChart ? 'PREPARED' : 'PENDING'}`);
@@ -36949,6 +37267,38 @@ Thank you!`;
 
       const pnrRec = pnrRecords.find(r => r.pnrNumber === ta.pnrNumber);
       const hasTicketPdf = Boolean(pnrRec && pnrRec.ticketPdfUrl);
+      const seatWasUpdated = Boolean(ta && (ta.seatChanged || ta.chartUpdatedSeat));
+      const prevSeatText = (ta.previousCoach || ta.previousSeatNumber)
+        ? `${ta.previousCoach ? 'Coach ' + ta.previousCoach : 'WL'}${ta.previousSeatNumber ? ' / Seat ' + ta.previousSeatNumber : ''}${ta.previousTicketStatus ? ' (' + ta.previousTicketStatus + ')' : ''}`
+        : (ta.previousTicketStatus ? `${ta.previousTicketStatus}` : 'Waitlist / RAC');
+      const newSeatText = `${ta.coach ? 'Coach ' + ta.coach : '-'}${ta.seatNumber ? ' / Seat ' + ta.seatNumber : ''}${ta.ticketStatus ? ' (' + ta.ticketStatus + ')' : ''}`;
+      const seatChangeBannerHtml = seatWasUpdated ? `
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-500/25 via-teal-500/20 to-amber-500/20 border-2 border-emerald-400/60 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 shadow-md">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-emerald-300">🎉 ${ta.chartPrepared ? 'CHART PREPARED — NEW SEAT ALLOTTED' : 'SEAT UPDATED ON PNR'}</span>
+                ${ta.seatUpdatedAtStr ? `<span class="text-[10px] font-mono text-emerald-200/80 bg-black/30 px-2 py-0.5 rounded-full">Updated ${escapeHtml(ta.seatUpdatedAtStr)}</span>` : ''}
+              </div>
+              <p class="text-xs text-white font-bold mt-1 leading-snug">
+                <span class="text-rose-200/90 line-through">${escapeHtml(prevSeatText)}</span>
+                <span class="mx-1.5 text-amber-300 font-black">➔</span>
+                <span class="text-emerald-200 font-black underline decoration-emerald-400/60">New: ${escapeHtml(newSeatText)}</span>
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="openUserTrainSeatingModal('${ta.pnrNumber}', '${ta.coach || ''}', '${ta.seatNumber || ''}', '${isReturn ? 'return' : 'onward'}')"
+            class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-[11px] shadow-md transition shrink-0 flex items-center justify-center gap-1.5"
+          >
+            <i data-lucide="armchair" class="w-3.5 h-3.5"></i> View New Seat
+          </button>
+        </div>
+      ` : '';
 
       const cardGradient = isReturn
         ? 'from-purple-950/90 via-slate-900 to-indigo-950 border-purple-400/50'
@@ -36988,6 +37338,8 @@ Thank you!`;
             </div>
           </div>
 
+          ${seatChangeBannerHtml}
+
           
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             <div class="bg-black/30 rounded-2xl p-4 border border-white/10">
@@ -37016,13 +37368,15 @@ Thank you!`;
 
           
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-black/40 rounded-2xl p-3.5 border border-white/15 text-center">
+            <div class="bg-black/40 rounded-2xl p-3.5 border ${seatWasUpdated ? 'border-emerald-400/70 ring-1 ring-emerald-400/40' : 'border-white/15'} text-center relative">
+              ${seatWasUpdated ? '<span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[9px] uppercase tracking-wider shadow">NEW</span>' : ''}
               <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Coach</p>
               <p class="font-mono text-2xl font-black text-white mt-1">${ta.coach || '-'}</p>
             </div>
-            <div class="bg-black/40 rounded-2xl p-3.5 border border-white/15 text-center cursor-pointer hover:border-amber-400/60 hover:bg-black/60 transition group"
+            <div class="bg-black/40 rounded-2xl p-3.5 border ${seatWasUpdated ? 'border-emerald-400/70 ring-1 ring-emerald-400/40' : 'border-white/15'} text-center cursor-pointer hover:border-amber-400/60 hover:bg-black/60 transition group relative"
                  onclick="openUserTrainSeatingModal('${ta.pnrNumber}', '${ta.coach || ''}', '${ta.seatNumber || ''}', '${isReturn ? 'return' : 'onward'}')"
                  title="Click to view Visual Seating Arrangement">
+              ${seatWasUpdated ? '<span class="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[9px] uppercase tracking-wider shadow">NEW SEAT</span>' : ''}
               <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Seat / Berth</p>
               <p class="font-mono text-2xl font-black text-amber-400 mt-1">${ta.seatNumber || '-'}</p>
             </div>
@@ -37087,11 +37441,15 @@ Thank you!`;
                 <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
                 <span>${statusText}</span>
               </div>
-              ${(!ta.chartPrepared && (ta.ticketStatus === 'RAC' || ta.ticketStatus === 'WL')) ? `
+              ${seatWasUpdated ? `
+                <p class="text-[11px] text-emerald-200/90 mt-1.5 font-semibold">
+                  ✓ Chart updated: your pass &amp; coach map automatically show your new allotted seat (${escapeHtml(newSeatText)}).
+                </p>
+              ` : ((!ta.chartPrepared && (ta.ticketStatus === 'RAC' || ta.ticketStatus === 'WL')) ? `
                 <p class="text-[11px] text-amber-200/80 mt-1.5 italic">
                   * Final coach and seat numbers will update automatically once the railway chart is prepared.
                 </p>
-              ` : ''}
+              ` : '')}
             </div>
 
             <div class="flex items-center gap-2 flex-wrap">
@@ -37277,7 +37635,31 @@ Thank you!`;
       const journeyBadge = document.getElementById('trainSeatingJourneyBadge');
       if (!container) return;
 
-      const { pnrNumber, userCoach, userSeatNumber, journeyType, viewMode, searchQuery } = activeTrainSeatingState;
+      const journeyType = activeTrainSeatingState.journeyType || 'onward';
+      const pnrNumber = activeTrainSeatingState.pnrNumber || '';
+      const viewMode = activeTrainSeatingState.viewMode;
+      const searchQuery = activeTrainSeatingState.searchQuery;
+
+      // Always resolve live user seat from pnrRecords + payments in case chart updated while viewing
+      let liveAllocForUser = null;
+      if (typeof loggedInParticipant !== 'undefined' && loggedInParticipant && typeof resolveLiveTrainAllocation === 'function') {
+        const candidateAlloc = resolveLiveTrainAllocation(loggedInParticipant, journeyType === 'return');
+        if (candidateAlloc && (!pnrNumber || candidateAlloc.pnrNumber === pnrNumber)) {
+          liveAllocForUser = candidateAlloc;
+          const oldCoach = activeTrainSeatingState.userCoach || '';
+          const nextCoach = candidateAlloc.coach ? String(candidateAlloc.coach).trim().toUpperCase() : oldCoach;
+          const nextSeat = candidateAlloc.seatNumber ? (parseInt(candidateAlloc.seatNumber, 10) || activeTrainSeatingState.userSeatNumber) : activeTrainSeatingState.userSeatNumber;
+          if (nextCoach && nextCoach !== oldCoach) {
+            if (!activeTrainSeatingState.selectedCoach || activeTrainSeatingState.selectedCoach === oldCoach) {
+              activeTrainSeatingState.selectedCoach = nextCoach;
+            }
+            activeTrainSeatingState.userCoach = nextCoach;
+          }
+          if (nextSeat) activeTrainSeatingState.userSeatNumber = nextSeat;
+        }
+      }
+      const userCoach = activeTrainSeatingState.userCoach;
+      const userSeatNumber = activeTrainSeatingState.userSeatNumber;
 
       if (journeyBadge) {
         journeyBadge.textContent = journeyType === 'return' ? '🔄 Return Journey' : '🚂 Onward Journey';
@@ -37363,8 +37745,11 @@ Thank you!`;
         modalTitle.textContent = `${trainName} (${trainNum || pnrNumber})`;
       }
       if (modalSubtitle) {
+        const seatChangedTag = (liveAllocForUser && (liveAllocForUser.seatChanged || liveAllocForUser.chartUpdatedSeat))
+          ? ' (🎉 New Post-Chart Seat)'
+          : '';
         const yourDesc = (userCoach && userSeatNumber)
-          ? `Your Seat: Coach ${userCoach}, Berth ${userSeatNumber}`
+          ? `Your Seat: Coach ${userCoach}, Berth ${userSeatNumber}${seatChangedTag}`
           : 'Seat Pending Allocation';
         modalSubtitle.textContent = `Coach ${currentCoach} • ${yourDesc}`;
       }
@@ -38557,8 +38942,10 @@ Thank you!`;
       const container = document.getElementById('userTrainTicketCardContainer');
       if (!container) return;
 
-      const hasOnward = participant && participant.trainAllocation && participant.trainAllocation.pnrNumber;
-      const hasReturn = participant && participant.returnTrainAllocation && participant.returnTrainAllocation.pnrNumber;
+      const onwardAlloc = resolveLiveTrainAllocation(participant, false);
+      const returnAlloc = resolveLiveTrainAllocation(participant, true);
+      const hasOnward = Boolean(onwardAlloc && onwardAlloc.pnrNumber);
+      const hasReturn = Boolean(returnAlloc && returnAlloc.pnrNumber);
 
       if (!hasOnward && !hasReturn) {
         container.innerHTML = `
@@ -38630,9 +39017,9 @@ Thank you!`;
 
       let contentHtml = '<div class="space-y-6">';
 
-      // 1. Render Onward Journey Ticket
+      // 1. Render Onward Journey Ticket (live-merged with pnrRecords)
       if (hasOnward) {
-        contentHtml += renderSingleTrainTicketItem(participant.trainAllocation, false);
+        contentHtml += renderSingleTrainTicketItem(onwardAlloc, false);
       } else {
         contentHtml += `
           <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between shadow-xs">
@@ -38650,9 +39037,9 @@ Thank you!`;
         `;
       }
 
-      // 2. Render Return Journey Ticket
+      // 2. Render Return Journey Ticket (live-merged with pnrRecords)
       if (hasReturn) {
-        contentHtml += renderSingleTrainTicketItem(participant.returnTrainAllocation, true);
+        contentHtml += renderSingleTrainTicketItem(returnAlloc, true);
       } else {
         contentHtml += `
           <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between shadow-xs">
@@ -38674,6 +39061,54 @@ Thank you!`;
       container.innerHTML = contentHtml;
       lucide.createIcons();
       return;
+    }
+
+    function refreshParticipantLiveTrainViews(showSeatToast = false) {
+      if (typeof loggedInParticipant === 'undefined' || !loggedInParticipant) return;
+      const freshParticipant = (typeof payments !== 'undefined' && Array.isArray(payments))
+        ? payments.find(p => p.id === loggedInParticipant.id)
+        : null;
+      if (freshParticipant) {
+        loggedInParticipant = freshParticipant;
+      }
+
+      if (typeof updateParticipantDashboardUI === 'function') {
+        updateParticipantDashboardUI();
+      } else {
+        renderUserTrainTicketCard(loggedInParticipant);
+      }
+
+      // Live-refresh open Boarding Pass modal if showing this participant
+      const bpModal = document.getElementById('boardingPassModal');
+      if (bpModal && !bpModal.classList.contains('hidden')) {
+        const bpOwnerId = bpModal.dataset.participantId || '';
+        if (!bpOwnerId || bpOwnerId === loggedInParticipant.id) {
+          if (typeof openBoardingPassModal === 'function') openBoardingPassModal(loggedInParticipant);
+        }
+      }
+
+      // Live-refresh open 3D/Visual Coach Map modal
+      const seatModal = document.getElementById('userTrainSeatingModal');
+      if (seatModal && !seatModal.classList.contains('hidden') && typeof activeTrainSeatingState !== 'undefined' && activeTrainSeatingState) {
+        renderUserTrainSeatingModalContent();
+      }
+
+      // Toast once per new chart seat update within this session (if recent update <= 15 mins)
+      if (showSeatToast) {
+        window._notifiedSeatKeys = window._notifiedSeatKeys || new Set();
+        [false, true].forEach(isRet => {
+          const live = resolveLiveTrainAllocation(loggedInParticipant, isRet);
+          if (!live || !live.seatChanged || !live.coach || !live.seatNumber) return;
+          const sig = `${loggedInParticipant.id}_${isRet ? 'RET' : 'ONW'}_${live.pnrNumber || ''}_${live.coach}_${live.seatNumber}_${live.seatUpdatedAt || 0}`;
+          const isRecent = live.seatUpdatedAt && (Date.now() - Number(live.seatUpdatedAt)) <= 15 * 60 * 1000;
+          if (isRecent && !window._notifiedSeatKeys.has(sig)) {
+            window._notifiedSeatKeys.add(sig);
+            if (typeof showToast === 'function') {
+              showToast(`🎉 Railway Chart Updated (${isRet ? 'Return' : 'Onward'})! Your new seat is Coach ${live.coach}, Seat ${live.seatNumber} (${live.ticketStatus || 'CNF'}).`);
+            }
+          }
+        });
+      }
     }
 
     function copyPNRToClipboard(pnr, forceFull = false) {
@@ -52394,7 +52829,10 @@ ${[...critList, ...highList].slice(0, 5).map((a, i) => `${i + 1}. **[${a.severit
       getExistingTripPaymentIds,
       getTripPaymentStatusMap,
       buildRapidApiPnrUrl,
-      formatStationWithCode
+      formatStationWithCode,
+      computeSeatChangeMeta,
+      resolveLiveTrainAllocation,
+      refreshParticipantLiveTrainViews
     });
 
     // Comfortable UX Helpers: Scroll-to-top toggle, Esc key modal close, and live Reports badge sync
